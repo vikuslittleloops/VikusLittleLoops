@@ -32,6 +32,8 @@ export default function Reviews({ productId }) {
     queryKey: ["reviews", productId],
     queryFn: () => api.get(`/reviews?product_id=${productId}`).then((r) => r.data),
     enabled: Boolean(productId),
+    staleTime: 0,
+    refetchOnMount: "always",
   });
 
   const [form, setForm] = useState(EMPTY_FORM);

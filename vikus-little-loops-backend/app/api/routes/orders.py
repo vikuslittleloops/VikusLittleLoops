@@ -23,7 +23,8 @@ from app.schemas.order import (
 
 router = APIRouter(prefix="/orders", tags=["orders"])
 
-SHIPPING_FLAT = Decimal("0")  # free shipping (gift wrapping included)
+FREE_DELIVERY_THRESHOLD = Decimal("499")
+DELIVERY_CHARGE = Decimal("99")  # applied when order subtotal is below the free-delivery threshold
 
 
 def _order_number() -> str:
@@ -85,7 +86,8 @@ def create_order(
                     discount = Decimal(str(coupon_obj.value))
                 discount = min(discount, subtotal)
 
-    total = subtotal - discount + SHIPPING_FLAT
+    shipping = Decimal("0") if subtotal >= FREE_DELIVERY_THRESHOLD else DELIVERY_CHARGE
+    total = subtotal - discount + shipping
 
     # Create a Razorpay order (amount in paise = total * 100)
     rzp_client = _razorpay_client()
@@ -110,7 +112,7 @@ def create_order(
         payment_status="unpaid",
         subtotal=subtotal,
         discount_amount=discount,
-        shipping_amount=SHIPPING_FLAT,
+        shipping_amount=shipping,
         total=total,
         coupon_id=coupon_obj.id if coupon_obj else None,
         customer_id=customer.id if customer else None,

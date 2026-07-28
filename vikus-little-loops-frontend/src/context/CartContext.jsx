@@ -2,6 +2,8 @@ import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
 const CartContext = createContext(null);
 const KEY = "vll_cart";
+const FREE_DELIVERY_THRESHOLD = 499;
+const DELIVERY_CHARGE = 99;
 
 export function CartProvider({ children }) {
   const [items, setItems] = useState(() => {
@@ -41,19 +43,24 @@ export function CartProvider({ children }) {
 
   const clear = () => setItems([]);
 
-  const { count, subtotal } = useMemo(() => {
+  const { count, subtotal, deliveryCharge, total } = useMemo(() => {
     let count = 0;
     let subtotal = 0;
     for (const i of items) {
       count += i.quantity;
       subtotal += i.price * i.quantity;
     }
-    return { count, subtotal };
+    const deliveryCharge = subtotal > 0 && subtotal < FREE_DELIVERY_THRESHOLD ? DELIVERY_CHARGE : 0;
+    return { count, subtotal, deliveryCharge, total: subtotal + deliveryCharge };
   }, [items]);
 
   return (
     <CartContext.Provider
-      value={{ items, add, remove, setQty, clear, count, subtotal, open, setOpen }}
+      value={{
+        items, add, remove, setQty, clear, count, subtotal,
+        deliveryCharge, total, freeDeliveryThreshold: FREE_DELIVERY_THRESHOLD,
+        open, setOpen,
+      }}
     >
       {children}
     </CartContext.Provider>

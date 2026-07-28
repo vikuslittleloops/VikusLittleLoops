@@ -6,7 +6,7 @@ import { useCart } from "@/context/CartContext";
 import { inr } from "@/lib/format";
 
 export default function Cart() {
-  const { items, setQty, remove, subtotal } = useCart();
+  const { items, setQty, remove, subtotal, deliveryCharge, total, freeDeliveryThreshold } = useCart();
 
   if (items.length === 0)
     return (
@@ -60,11 +60,19 @@ export default function Cart() {
           <h3 className="font-display text-xl">Order Summary</h3>
           <div className="mt-5 space-y-3 text-ink-soft">
             <div className="flex justify-between"><span>Subtotal</span><span className="text-ink">{inr(subtotal)}</span></div>
-            <div className="flex justify-between"><span>Shipping</span><span className="text-olive-deep">Free</span></div>
+            <div className="flex justify-between">
+              <span>Delivery</span>
+              {deliveryCharge > 0 ? <span className="text-ink">{inr(deliveryCharge)}</span> : <span className="text-olive-deep">Free</span>}
+            </div>
             <div className="flex justify-between"><span>Gift wrapping</span><span className="text-olive-deep">Included</span></div>
+            {deliveryCharge > 0 && (
+              <p className="text-xs text-blush-600">
+                Add {inr(freeDeliveryThreshold - subtotal)} more to unlock free delivery! 🌷
+              </p>
+            )}
           </div>
           <div className="mt-5 flex justify-between border-t border-blush-200/50 pt-5 font-serif text-2xl font-semibold">
-            <span>Total</span><span>{inr(subtotal)}</span>
+            <span>Total</span><span>{inr(total)}</span>
           </div>
           <Button to="/checkout" className="mt-6 w-full justify-center">Proceed to Checkout</Button>
           <Link to="/shop" className="mt-3 block text-center text-sm text-ink-soft hover:text-blush-600">Continue shopping</Link>

@@ -46,7 +46,8 @@ export function useFeaturedReviews(limit = 8) {
   return useQuery({
     queryKey: ["featured-reviews", limit],
     queryFn: () => api.get("/reviews/featured", { params: { limit } }).then((r) => r.data),
-    staleTime: 5 * 60 * 1000,
+    staleTime: 0,
+    refetchOnMount: "always",
   });
 }
 

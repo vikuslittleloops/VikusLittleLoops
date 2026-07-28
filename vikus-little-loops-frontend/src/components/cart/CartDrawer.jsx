@@ -5,7 +5,7 @@ import { useCart } from "@/context/CartContext";
 import { inr } from "@/lib/format";
 
 export default function CartDrawer() {
-  const { items, open, setOpen, setQty, remove, subtotal, count } = useCart();
+  const { items, open, setOpen, setQty, remove, subtotal, deliveryCharge, total, freeDeliveryThreshold, count } = useCart();
 
   return (
     <AnimatePresence>
@@ -73,11 +73,25 @@ export default function CartDrawer() {
                 </div>
 
                 <div className="border-t border-blush-200/50 px-6 py-5">
-                  <div className="flex items-center justify-between font-serif text-lg">
+                  <div className="flex items-center justify-between text-sm text-ink-soft">
                     <span>Subtotal</span>
-                    <span className="font-semibold">{inr(subtotal)}</span>
+                    <span>{inr(subtotal)}</span>
                   </div>
-                  <p className="mt-1 text-xs text-ink-soft">Free shipping & gift wrapping 🌸</p>
+                  <div className="mt-1 flex items-center justify-between text-sm text-ink-soft">
+                    <span>Delivery</span>
+                    {deliveryCharge > 0 ? <span>{inr(deliveryCharge)}</span> : <span className="text-olive-deep">Free</span>}
+                  </div>
+                  <div className="mt-2 flex items-center justify-between border-t border-blush-200/50 pt-2 font-serif text-lg">
+                    <span>Total</span>
+                    <span className="font-semibold">{inr(total)}</span>
+                  </div>
+                  {deliveryCharge > 0 ? (
+                    <p className="mt-1 text-xs text-blush-600">
+                      Add {inr(freeDeliveryThreshold - subtotal)} more for free delivery! 🌷
+                    </p>
+                  ) : (
+                    <p className="mt-1 text-xs text-ink-soft">Free delivery & gift wrapping 🌸</p>
+                  )}
                   <Link
                     to="/checkout"
                     onClick={() => setOpen(false)}

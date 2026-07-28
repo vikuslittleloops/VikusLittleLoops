@@ -51,7 +51,7 @@ function openRazorpay({ keyId, razorpayOrderId, amount, name, email, phone, orde
 }
 
 export default function Checkout() {
-  const { items, subtotal, clear } = useCart();
+  const { items, subtotal, deliveryCharge, total, freeDeliveryThreshold, clear } = useCart();
   const { customer, loading: authLoading, updateProfile } = useCustomerAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -330,11 +330,19 @@ export default function Checkout() {
           </div>
           <div className="mt-5 space-y-2 border-t border-blush-200/50 pt-5 text-ink-soft">
             <div className="flex justify-between"><span>Subtotal</span><span className="text-ink">{inr(subtotal)}</span></div>
-            <div className="flex justify-between"><span>Shipping</span><span className="text-olive-deep">Free</span></div>
+            <div className="flex justify-between">
+              <span>Delivery</span>
+              {deliveryCharge > 0 ? <span className="text-ink">{inr(deliveryCharge)}</span> : <span className="text-olive-deep">Free</span>}
+            </div>
             <div className="flex justify-between"><span>Payment</span><span className="text-ink">Razorpay</span></div>
+            {deliveryCharge > 0 && (
+              <p className="text-xs text-blush-600">
+                Add {inr(freeDeliveryThreshold - subtotal)} more to unlock free delivery! 🌷
+              </p>
+            )}
           </div>
           <div className="mt-4 flex justify-between border-t border-blush-200/50 pt-4 font-serif text-2xl font-semibold">
-            <span>Total</span><span>{inr(subtotal)}</span>
+            <span>Total</span><span>{inr(total)}</span>
           </div>
           <Link to="/cart" className="mt-4 block text-center text-sm text-ink-soft hover:text-blush-600">Edit cart</Link>
         </div>

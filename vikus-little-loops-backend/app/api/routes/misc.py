@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -30,7 +30,8 @@ router = APIRouter(tags=["misc"])
 
 # ---------------- Reviews ----------------
 @router.get("/reviews", response_model=list[ReviewOut])
-def list_reviews(product_id: int, db: Session = Depends(get_db)):
+def list_reviews(product_id: int, response: Response, db: Session = Depends(get_db)):
+    response.headers["Cache-Control"] = "no-store"
     return db.scalars(
         select(Review)
         .where(Review.product_id == product_id, Review.is_approved.is_(True))
@@ -50,8 +51,9 @@ def create_review(payload: ReviewCreate, db: Session = Depends(get_db)):
 
 
 @router.get("/reviews/featured", response_model=list[ReviewOut])
-def featured_reviews(limit: int = 8, db: Session = Depends(get_db)):
+def featured_reviews(response: Response, limit: int = 8, db: Session = Depends(get_db)):
     """Public — latest approved reviews across all products (homepage testimonials)."""
+    response.headers["Cache-Control"] = "no-store"
     return db.scalars(
         select(Review)
         .where(Review.is_approved.is_(True))
