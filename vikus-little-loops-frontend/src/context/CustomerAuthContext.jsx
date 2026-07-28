@@ -59,9 +59,34 @@ export function CustomerAuthProvider({ children }) {
     setCustomer(null);
   };
 
+  const resendVerification = () =>
+    customerApi.post("/customer/resend-verification").then((r) => r.data);
+
+  const forgotPassword = (email) =>
+    customerApi.post("/customer/forgot-password", { email }).then((r) => r.data);
+
+  const resetPassword = (token, new_password) =>
+    customerApi.post("/customer/reset-password", { token, new_password }).then((r) => r.data);
+
+  const verifyEmail = (token) =>
+    customerApi.post("/customer/verify-email", { token }).then((r) => r.data);
+
   return (
     <CustomerAuthContext.Provider
-      value={{ customer, loading, register, login, googleLogin, updateProfile, logout, isAuthed: Boolean(customer) }}
+      value={{
+        customer,
+        loading,
+        register,
+        login,
+        googleLogin,
+        updateProfile,
+        logout,
+        resendVerification,
+        forgotPassword,
+        resetPassword,
+        verifyEmail,
+        isAuthed: Boolean(customer),
+      }}
     >
       {children}
     </CustomerAuthContext.Provider>

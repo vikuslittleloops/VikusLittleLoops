@@ -29,6 +29,11 @@ class Settings(BaseSettings):
     # Google OAuth (customer sign-in)
     GOOGLE_CLIENT_ID: str = ""
 
+    # Email (Resend — https://resend.com)
+    RESEND_API_KEY: str = ""
+    EMAIL_FROM: str = "Viku's Little Loops <onboarding@resend.dev>"
+    FRONTEND_URL: str = "http://localhost:5173"
+
     # Razorpay
     RAZORPAY_KEY_ID: str = ""
     RAZORPAY_KEY_SECRET: str = ""

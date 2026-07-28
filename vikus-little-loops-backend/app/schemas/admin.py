@@ -43,6 +43,11 @@ class CustomerOut(BaseModel):
     name: str
     email: EmailStr
     phone: str | None = None
+    address: str | None = None
+    city: str | None = None
+    state: str | None = None
+    pincode: str | None = None
+    is_email_verified: bool
     is_active: bool
     created_at: datetime
 

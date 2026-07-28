@@ -84,6 +84,11 @@ export default function Login() {
             onChange={(e) => setForm({ ...form, email: e.target.value })} required />
           <input type="password" className={field} placeholder="Password" value={form.password}
             onChange={(e) => setForm({ ...form, password: e.target.value })} required />
+          {mode === "login" && (
+            <p className="text-right">
+              <Link to="/forgot-password" className="text-xs text-blush-600 hover:underline">Forgot password?</Link>
+            </p>
+          )}
           {mode === "register" && (
             <input className={field} placeholder="Phone (optional)" value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })} />

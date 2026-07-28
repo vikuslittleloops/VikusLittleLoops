@@ -31,8 +31,30 @@ class CustomerProfile(BaseModel):
     email: EmailStr
     phone: str | None = None
     avatar_url: str | None = None
+    is_email_verified: bool
+    address: str | None = None
+    city: str | None = None
+    state: str | None = None
+    pincode: str | None = None
 
 
 class CustomerUpdate(BaseModel):
     name: str | None = None
     phone: str | None = None
+    address: str | None = None
+    city: str | None = None
+    state: str | None = None
+    pincode: str | None = None
+
+
+class EmailVerifyIn(BaseModel):
+    token: str
+
+
+class ForgotPasswordIn(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordIn(BaseModel):
+    token: str
+    new_password: str

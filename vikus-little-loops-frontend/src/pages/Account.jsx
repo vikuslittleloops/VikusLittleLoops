@@ -82,11 +82,12 @@ function PayPrompt({ order, onDone }) {
 }
 
 export default function Account() {
-  const { customer, loading, logout, updateProfile } = useCustomerAuth();
+  const { customer, loading, logout, updateProfile, resendVerification } = useCustomerAuth();
   const { toast } = useToast();
   const qc = useQueryClient();
   const [edit, setEdit] = useState(false);
-  const [form, setForm] = useState({ name: "", phone: "" });
+  const [form, setForm] = useState({ name: "", phone: "", address: "", city: "", state: "", pincode: "" });
+  const [resending, setResending] = useState(false);
 
   const { data: orders = [], isLoading } = useQuery({
     queryKey: ["my-orders"],
@@ -102,11 +103,33 @@ export default function Account() {
     );
   if (!customer) return <Navigate to="/login" replace />;
 
-  const startEdit = () => { setForm({ name: customer.name, phone: customer.phone || "" }); setEdit(true); };
+  const startEdit = () => {
+    setForm({
+      name: customer.name,
+      phone: customer.phone || "",
+      address: customer.address || "",
+      city: customer.city || "",
+      state: customer.state || "",
+      pincode: customer.pincode || "",
+    });
+    setEdit(true);
+  };
   const save = async () => {
     await updateProfile(form);
     toast("Profile updated 🌸");
     setEdit(false);
+  };
+
+  const resend = async () => {
+    setResending(true);
+    try {
+      await resendVerification();
+      toast("Verification email sent — check your inbox 💌");
+    } catch {
+      toast("Couldn't send the email, please try again", "info");
+    } finally {
+      setResending(false);
+    }
   };
 
   const field = "w-full rounded-2xl border border-blush-300/50 bg-white/80 px-5 py-3 text-sm outline-none focus:border-blush-500";
@@ -132,6 +155,19 @@ export default function Account() {
         </button>
       </div>
 
+      {!customer.is_email_verified && (
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/60 px-5 py-4 text-sm">
+          <span className="text-amber-800">Your email isn't verified yet — check your inbox for the link.</span>
+          <button
+            onClick={resend}
+            disabled={resending}
+            className="rounded-full border border-amber-300 bg-white/70 px-4 py-1.5 text-xs uppercase tracking-wide text-amber-800 hover:bg-white disabled:opacity-60"
+          >
+            {resending ? "Sending…" : "Resend email"}
+          </button>
+        </div>
+      )}
+
       <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr]">
         {/* Profile */}
         <div className="h-fit rounded-xl2 border border-blush-200/50 bg-ivory/80 p-7 shadow-soft">
@@ -143,6 +179,12 @@ export default function Account() {
             <div className="mt-4 space-y-3">
               <input className={field} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Name" />
               <input className={field} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="Phone" />
+              <textarea rows={2} className={field} value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} placeholder="Address (house/flat no., street, area)" />
+              <div className="grid grid-cols-2 gap-3">
+                <input className={field} value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} placeholder="City" />
+                <input className={field} value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} placeholder="State" />
+              </div>
+              <input className={field} value={form.pincode} onChange={(e) => setForm({ ...form, pincode: e.target.value })} placeholder="Pincode" maxLength={6} />
               <div className="flex gap-3">
                 <Button size="sm" onClick={save}>Save</Button>
                 <button onClick={() => setEdit(false)} className="text-sm text-ink-soft">Cancel</button>
@@ -152,6 +194,11 @@ export default function Account() {
             <div className="mt-4 space-y-2 font-serif text-lg text-ink-soft">
               <p>{customer.name}</p>
               <p>{customer.phone || "No phone added"}</p>
+              <p className="border-t border-blush-200/50 pt-2 text-base">
+                {customer.address
+                  ? `${customer.address}, ${customer.city || ""} ${customer.state || ""} ${customer.pincode || ""}`.replace(/\s+/g, " ").trim()
+                  : "No saved address yet"}
+              </p>
             </div>
           )}
         </div>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -52,13 +52,15 @@ function openRazorpay({ keyId, razorpayOrderId, amount, name, email, phone, orde
 
 export default function Checkout() {
   const { items, subtotal, clear } = useCart();
-  const { customer, loading: authLoading } = useCustomerAuth();
+  const { customer, loading: authLoading, updateProfile } = useCustomerAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
   const [placed, setPlaced] = useState(null);
   const [error, setError] = useState("");
+  const [useSaved, setUseSaved] = useState(Boolean(customer?.address));
+  const [saveAddress, setSaveAddress] = useState(true);
 
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
+  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
       name: customer?.name || "",
@@ -66,6 +68,24 @@ export default function Checkout() {
       phone: customer?.phone || "",
     },
   });
+
+  // Prefill (and re-fill on toggle) once the customer profile is available.
+  useEffect(() => {
+    if (!customer) return;
+    const withSaved = useSaved && customer.address;
+    reset({
+      name: customer.name || "",
+      email: customer.email || "",
+      phone: customer.phone || "",
+      address: withSaved ? customer.address : "",
+      city: withSaved ? customer.city || "" : "",
+      state: withSaved ? customer.state || "" : "",
+      pincode: withSaved ? customer.pincode || "" : "",
+      coupon_code: "",
+      notes: "",
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [customer, useSaved]);
 
   // ── Success screen ──────────────────────────────────────────────────────────
   if (placed) {
@@ -200,7 +220,16 @@ export default function Checkout() {
       return;
     }
 
-    // 4️⃣ All good — clear cart and show success.
+    // 4️⃣ Optionally save this address to the profile for next time.
+    if (!useSaved && saveAddress) {
+      try {
+        await updateProfile({ address: form.address, city: form.city, state: form.state, pincode: form.pincode });
+      } catch {
+        // Non-critical — the order already succeeded.
+      }
+    }
+
+    // 5️⃣ All good — clear cart and show success.
     clear();
     setPlaced(order);
   };
@@ -219,12 +248,45 @@ export default function Checkout() {
             <Field label="Email" error={errors.email}><input type="email" className={field} placeholder="your@email.com" {...register("email")} /></Field>
             <Field label="Phone" error={errors.phone}><input className={field} placeholder="10-digit mobile number" {...register("phone")} /></Field>
           </div>
-          <Field label="Address" error={errors.address}><textarea rows={2} className={field} placeholder="House/flat no., Street, Area" {...register("address")} /></Field>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="City" error={errors.city}><input className={field} placeholder="City" {...register("city")} /></Field>
-            <Field label="State" error={errors.state}><input className={field} placeholder="State" {...register("state")} /></Field>
-          </div>
-          <Field label="Pincode" error={errors.pincode}><input className={field} placeholder="6-digit pincode" maxLength={6} {...register("pincode")} /></Field>
+          {customer?.address && (
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => setUseSaved(true)}
+                className={`rounded-full border px-4 py-2 text-xs uppercase tracking-wide transition ${useSaved ? "border-blush-500 bg-blush-500/15 text-blush-700" : "border-blush-300/50 text-ink-soft"}`}
+              >
+                Use my saved address
+              </button>
+              <button
+                type="button"
+                onClick={() => setUseSaved(false)}
+                className={`rounded-full border px-4 py-2 text-xs uppercase tracking-wide transition ${!useSaved ? "border-blush-500 bg-blush-500/15 text-blush-700" : "border-blush-300/50 text-ink-soft"}`}
+              >
+                Ship to a different address
+              </button>
+            </div>
+          )}
+
+          {useSaved && customer?.address ? (
+            <div className="rounded-2xl border border-blush-200/50 bg-white/60 px-5 py-4 text-sm text-ink-soft">
+              {customer.address}, {customer.city} {customer.state} {customer.pincode}
+            </div>
+          ) : (
+            <>
+              <Field label="Address" error={errors.address}><textarea rows={2} className={field} placeholder="House/flat no., Street, Area" {...register("address")} /></Field>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="City" error={errors.city}><input className={field} placeholder="City" {...register("city")} /></Field>
+                <Field label="State" error={errors.state}><input className={field} placeholder="State" {...register("state")} /></Field>
+              </div>
+              <Field label="Pincode" error={errors.pincode}><input className={field} placeholder="6-digit pincode" maxLength={6} {...register("pincode")} /></Field>
+              {customer && (
+                <label className="flex items-center gap-2 text-sm text-ink-soft">
+                  <input type="checkbox" checked={saveAddress} onChange={(e) => setSaveAddress(e.target.checked)} />
+                  Save this address to my profile
+                </label>
+              )}
+            </>
+          )}
           <Field label="Coupon code (optional)"><input className={`${field} uppercase`} {...register("coupon_code")} /></Field>
           <Field label="Order notes (optional)"><textarea rows={2} className={field} {...register("notes")} /></Field>
 

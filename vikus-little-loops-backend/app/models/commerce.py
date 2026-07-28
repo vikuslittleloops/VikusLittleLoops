@@ -31,6 +31,21 @@ class Customer(Base, TimestampMixin):
     avatar_url: Mapped[str | None] = mapped_column(String(500))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
+    # Email verification
+    is_email_verified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    email_verification_token: Mapped[str | None] = mapped_column(String(64), index=True)
+    email_verification_expires: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    # Password reset
+    password_reset_token: Mapped[str | None] = mapped_column(String(64), index=True)
+    password_reset_expires: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    # Saved shipping address (reused at checkout)
+    address: Mapped[str | None] = mapped_column(Text)
+    city: Mapped[str | None] = mapped_column(String(80))
+    state: Mapped[str | None] = mapped_column(String(80))
+    pincode: Mapped[str | None] = mapped_column(String(16))
+
     orders: Mapped[list["Order"]] = relationship(back_populates="customer")
     cart: Mapped["Cart"] = relationship(back_populates="customer", uselist=False)
     wishlist_items: Mapped[list["Wishlist"]] = relationship(back_populates="customer")

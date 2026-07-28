@@ -16,6 +16,9 @@ import Checkout from "@/pages/Checkout";
 import Wishlist from "@/pages/Wishlist";
 import Login from "@/pages/Login";
 import Account from "@/pages/Account";
+import VerifyEmail from "@/pages/VerifyEmail";
+import ForgotPassword from "@/pages/ForgotPassword";
+import ResetPassword from "@/pages/ResetPassword";
 import NotFound from "@/pages/NotFound";
 import AdminApp from "@/admin/AdminApp";
 import CartDrawer from "@/components/cart/CartDrawer";
@@ -64,6 +67,9 @@ function AnimatedRoutes() {
           <Route path="/wishlist" element={<Wishlist />} />
           <Route path="/login" element={<Login />} />
           <Route path="/account" element={<Account />} />
+          <Route path="/verify-email" element={<VerifyEmail />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </motion.div>

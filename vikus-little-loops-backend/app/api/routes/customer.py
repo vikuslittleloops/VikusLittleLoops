@@ -1,3 +1,6 @@
+import secrets
+from datetime import datetime, timedelta, timezone
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session, selectinload
@@ -5,6 +8,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.api.deps import get_current_customer
 from app.core.config import settings
 from app.core.database import get_db
+from app.core.email import send_password_reset_email, send_verification_email
 from app.core.security import create_access_token, hash_password, verify_password
 from app.models.commerce import Customer, Order
 from app.schemas.customer import (
@@ -13,11 +17,21 @@ from app.schemas.customer import (
     CustomerRegister,
     CustomerToken,
     CustomerUpdate,
+    EmailVerifyIn,
+    ForgotPasswordIn,
     GoogleAuthRequest,
+    ResetPasswordIn,
 )
 from app.schemas.order import OrderPublic
 
 router = APIRouter(prefix="/customer", tags=["customer"])
+
+VERIFICATION_EXPIRE_HOURS = 24
+RESET_EXPIRE_HOURS = 1
+
+
+def _new_token() -> str:
+    return secrets.token_urlsafe(32)
 
 
 def _claim_guest_orders(db: Session, customer: Customer):
@@ -44,11 +58,17 @@ def register(payload: CustomerRegister, db: Session = Depends(get_db)):
         email=payload.email,
         phone=payload.phone,
         hashed_password=hash_password(payload.password),
+        email_verification_token=_new_token(),
+        email_verification_expires=datetime.now(timezone.utc) + timedelta(hours=VERIFICATION_EXPIRE_HOURS),
     )
     db.add(customer)
     db.commit()
     db.refresh(customer)
     _claim_guest_orders(db, customer)
+    try:
+        send_verification_email(customer.email, customer.name, customer.email_verification_token)
+    except Exception:
+        pass  # never block signup on an email-delivery failure
     return _token_for(customer)
 
 
@@ -88,6 +108,7 @@ def google_login(payload: GoogleAuthRequest, db: Session = Depends(get_db)):
             email=email,
             google_id=info.get("sub"),
             avatar_url=info.get("picture"),
+            is_email_verified=True,  # Google already confirmed this address
         )
         db.add(customer)
         db.commit()
@@ -98,6 +119,7 @@ def google_login(payload: GoogleAuthRequest, db: Session = Depends(get_db)):
             customer.google_id = info.get("sub")
         if not customer.avatar_url:
             customer.avatar_url = info.get("picture")
+        customer.is_email_verified = True
         db.commit()
 
     _claim_guest_orders(db, customer)
@@ -133,3 +155,64 @@ def my_orders(
         .where(Order.customer_id == current.id)
         .order_by(Order.created_at.desc())
     ).all()
+
+
+# ---------------- Email verification ----------------
+@router.post("/verify-email")
+def verify_email(payload: EmailVerifyIn, db: Session = Depends(get_db)):
+    customer = db.scalar(select(Customer).where(Customer.email_verification_token == payload.token))
+    if (
+        not customer
+        or not customer.email_verification_expires
+        or customer.email_verification_expires < datetime.now(timezone.utc)
+    ):
+        raise HTTPException(status_code=400, detail="This verification link is invalid or has expired")
+    customer.is_email_verified = True
+    customer.email_verification_token = None
+    customer.email_verification_expires = None
+    db.commit()
+    return {"detail": "Email verified"}
+
+
+@router.post("/resend-verification")
+def resend_verification(
+    db: Session = Depends(get_db),
+    current: Customer = Depends(get_current_customer),
+):
+    if current.is_email_verified:
+        return {"detail": "Email already verified"}
+    current.email_verification_token = _new_token()
+    current.email_verification_expires = datetime.now(timezone.utc) + timedelta(hours=VERIFICATION_EXPIRE_HOURS)
+    db.commit()
+    send_verification_email(current.email, current.name, current.email_verification_token)
+    return {"detail": "Verification email sent"}
+
+
+# ---------------- Password reset ----------------
+@router.post("/forgot-password")
+def forgot_password(payload: ForgotPasswordIn, db: Session = Depends(get_db)):
+    customer = db.scalar(select(Customer).where(Customer.email == payload.email))
+    if customer:
+        customer.password_reset_token = _new_token()
+        customer.password_reset_expires = datetime.now(timezone.utc) + timedelta(hours=RESET_EXPIRE_HOURS)
+        db.commit()
+        send_password_reset_email(customer.email, customer.name, customer.password_reset_token)
+    # Same response whether or not the email exists, to avoid account enumeration.
+    return {"detail": "If an account exists for that email, a reset link has been sent"}
+
+
+@router.post("/reset-password")
+def reset_password(payload: ResetPasswordIn, db: Session = Depends(get_db)):
+    customer = db.scalar(select(Customer).where(Customer.password_reset_token == payload.token))
+    if (
+        not customer
+        or not customer.password_reset_expires
+        or customer.password_reset_expires < datetime.now(timezone.utc)
+    ):
+        raise HTTPException(status_code=400, detail="This reset link is invalid or has expired")
+    customer.hashed_password = hash_password(payload.new_password)
+    customer.password_reset_token = None
+    customer.password_reset_expires = None
+    customer.is_email_verified = True
+    db.commit()
+    return {"detail": "Password reset — you can now sign in"}
