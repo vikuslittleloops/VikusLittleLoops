@@ -52,11 +52,12 @@ def create_review(payload: ReviewCreate, db: Session = Depends(get_db)):
 
 @router.get("/reviews/featured", response_model=list[ReviewOut])
 def featured_reviews(response: Response, limit: int = 8, db: Session = Depends(get_db)):
-    """Public — latest approved reviews across all products (homepage testimonials)."""
+    """Public — approved general reviews (not tied to a product) for homepage testimonials.
+    Product-specific reviews are shown on that product's page only, via GET /reviews."""
     response.headers["Cache-Control"] = "no-store"
     return db.scalars(
         select(Review)
-        .where(Review.is_approved.is_(True))
+        .where(Review.is_approved.is_(True), Review.product_id.is_(None))
         .order_by(Review.rating.desc(), Review.created_at.desc())
         .limit(min(limit, 20))
     ).all()

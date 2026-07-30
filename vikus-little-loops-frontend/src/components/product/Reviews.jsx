@@ -105,7 +105,7 @@ export default function Reviews({ productId }) {
                   <div>
                     <b className="font-display text-lg font-medium">{r.author_name}</b>
                     {r.title && (
-                      <p className="mt-0.5 font-display text-base font-semibold text-ink">{r.title}</p>
+                      <p className="mt-1 font-display text-base font-semibold text-blush-600">{r.title}</p>
                     )}
                   </div>
                   <span className="shrink-0 text-blush-500">{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</span>
