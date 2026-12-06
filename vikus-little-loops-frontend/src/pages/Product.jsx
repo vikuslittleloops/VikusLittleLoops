@@ -14,6 +14,7 @@ import { pushRecentlyViewed } from "@/lib/recentlyViewed";
 import Reviews from "@/components/product/Reviews";
 import RecentlyViewed from "@/components/product/RecentlyViewed";
 import Seo from "@/components/Seo";
+import { INSTAGRAM_DM_URL } from "@/lib/instagram";
 
 export default function Product() {
   const { slug } = useParams();
@@ -47,6 +48,24 @@ export default function Product() {
           <p className="text-6xl">🧶</p>
           <p className="mt-4 font-serif text-2xl text-ink-soft">We couldn't find that piece.</p>
           <div className="mt-6"><Button to="/shop">Back to Shop</Button></div>
+        </div>
+      </main>
+    );
+
+  // Hidden pieces (e.g. from Instagram, price not set yet) can't be bought here yet.
+  if (data.is_published === false)
+    return (
+      <main className="container-lux grid min-h-[60vh] place-items-center pt-36 text-center">
+        <div>
+          <p className="text-6xl">🧶</p>
+          <p className="mt-4 font-display text-3xl font-bold text-ink">{data.name}</p>
+          <p className="mx-auto mt-3 max-w-md font-serif text-xl text-ink-soft">
+            Coming to the shop very soon! Until then, message us on Instagram to order this piece. ♡
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <a href={INSTAGRAM_DM_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-full bg-blush-400 px-7 py-3.5 font-display font-semibold text-white shadow-squish">💌 DM to order</a>
+            <Button to="/shop" variant="ghost">Back to Shop</Button>
+          </div>
         </div>
       </main>
     );

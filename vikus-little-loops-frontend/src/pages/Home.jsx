@@ -5,6 +5,7 @@ import FeaturedCategories from "@/components/home/FeaturedCategories";
 import BestSellers from "@/components/home/BestSellers";
 import Testimonials from "@/components/home/Testimonials";
 import Newsletter from "@/components/home/Newsletter";
+import InstagramFeed from "@/components/home/InstagramFeed";
 import Seo from "@/components/Seo";
 import { useHomepage } from "@/lib/hooks";
 
@@ -47,6 +48,7 @@ export default function Home() {
       <WhyChooseUs />
       <FeaturedCategories />
       <BestSellers />
+      <InstagramFeed />
       <Testimonials />
       <Newsletter />
 
