@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
-import { FiHeart, FiShoppingBag, FiEye, FiZap } from "react-icons/fi";
+import { FiHeart, FiEye } from "react-icons/fi";
 import { fadeUp } from "@/lib/motion";
 import { productView, inr } from "@/lib/format";
 import { useCart } from "@/context/CartContext";
@@ -137,18 +137,16 @@ export default function ProductCard({ product }) {
             <button
               onClick={addToCart}
               disabled={out}
-              className="flex items-center justify-center gap-1 rounded-full border-2 border-blush-300 bg-white py-2 text-[0.66rem] font-semibold uppercase tracking-[0.06em] text-blush-700 transition-colors hover:bg-blush-50 disabled:opacity-40 sm:gap-1.5 sm:py-2.5 sm:text-[0.74rem] sm:tracking-[0.1em]"
+              className="flex items-center justify-center gap-1 rounded-full border-2 border-blush-300 bg-white py-2 text-[0.66rem] font-semibold uppercase tracking-[0.06em] text-blush-700 transition-colors hover:bg-blush-50 disabled:opacity-40 whitespace-nowrap sm:gap-1.5 sm:py-2.5 sm:text-[0.7rem] sm:tracking-[0.04em]"
             >
-              <FiShoppingBag size={13} className="hidden shrink-0 sm:block" />
               <span className="sm:hidden">{out ? "Sold" : "Add"}</span>
               <span className="hidden sm:inline">{out ? "Sold out" : "Add to Cart"}</span>
             </button>
             <button
               onClick={buyNow}
               disabled={out}
-              className="flex items-center justify-center gap-1 rounded-full bg-blush-500 py-2 text-[0.66rem] font-semibold uppercase tracking-[0.06em] text-white shadow-[0_3px_0_0_#E57FA3] transition-colors hover:bg-blush-600 disabled:opacity-40 sm:gap-1.5 sm:py-2.5 sm:text-[0.74rem] sm:tracking-[0.1em]"
+              className="flex items-center justify-center gap-1 rounded-full bg-blush-500 py-2 text-[0.66rem] font-semibold uppercase tracking-[0.06em] text-white shadow-[0_3px_0_0_#E57FA3] transition-colors hover:bg-blush-600 disabled:opacity-40 whitespace-nowrap sm:gap-1.5 sm:py-2.5 sm:text-[0.7rem] sm:tracking-[0.04em]"
             >
-              <FiZap size={13} className="hidden shrink-0 sm:block" />
               Buy Now
             </button>
           </div>
