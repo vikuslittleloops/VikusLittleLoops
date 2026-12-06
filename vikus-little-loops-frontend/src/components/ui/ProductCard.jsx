@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
-import { FiHeart, FiShoppingBag, FiEye } from "react-icons/fi";
+import { Link, useNavigate } from "react-router-dom";
+import { FiHeart, FiShoppingBag, FiEye, FiZap } from "react-icons/fi";
 import { fadeUp } from "@/lib/motion";
 import { productView, inr } from "@/lib/format";
 import { useCart } from "@/context/CartContext";
@@ -14,6 +14,7 @@ export default function ProductCard({ product }) {
   const { has, toggle } = useWishlist();
   const { toast } = useToast();
   const { open: openQuickView } = useQuickView();
+  const navigate = useNavigate();
   const wished = has(p.id);
   const out = p.stock === 0;
 
@@ -33,6 +34,14 @@ export default function ProductCard({ product }) {
     if (out) return;
     add(mini);
     toast(`${p.name} added to cart`);
+  };
+
+  const buyNow = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (out) return;
+    add(mini);
+    navigate("/cart");
   };
 
   const toggleWish = (e) => {
@@ -92,15 +101,6 @@ export default function ProductCard({ product }) {
               </span>
             )}
 
-            <button
-              onClick={addToCart}
-              disabled={out}
-              className="absolute inset-x-2 bottom-2 z-10 flex translate-y-0 items-center justify-center gap-1.5 rounded-xl bg-ink/90 py-2.5 text-center text-[0.68rem] uppercase tracking-[0.1em] text-white opacity-100 backdrop-blur transition-all duration-500 ease-lux hover:bg-blush-600 sm:inset-x-4 sm:bottom-4 sm:translate-y-5 sm:rounded-2xl sm:py-3.5 sm:text-[0.74rem] sm:tracking-[0.12em] sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 disabled:opacity-40"
-            >
-              <FiShoppingBag size={13} className="shrink-0" />
-              <span className="sm:hidden">{out ? "Sold" : "Add"}</span>
-              <span className="hidden sm:inline">{out ? "Sold out" : "Add to Cart"}</span>
-            </button>
           </div>
         </Link>
 
@@ -131,6 +131,26 @@ export default function ProductCard({ product }) {
             {p.oldPrice && (
               <span className="ml-1.5 text-xs font-normal text-warmgray line-through sm:ml-2 sm:text-base">{inr(p.oldPrice)}</span>
             )}
+          </div>
+
+          <div className="mt-2.5 grid grid-cols-2 gap-1.5 sm:mt-4 sm:gap-2">
+            <button
+              onClick={addToCart}
+              disabled={out}
+              className="flex items-center justify-center gap-1 rounded-full border-2 border-blush-300 bg-white py-2 text-[0.66rem] font-semibold uppercase tracking-[0.06em] text-blush-700 transition-colors hover:bg-blush-50 disabled:opacity-40 sm:gap-1.5 sm:py-2.5 sm:text-[0.74rem] sm:tracking-[0.1em]"
+            >
+              <FiShoppingBag size={13} className="hidden shrink-0 sm:block" />
+              <span className="sm:hidden">{out ? "Sold" : "Add"}</span>
+              <span className="hidden sm:inline">{out ? "Sold out" : "Add to Cart"}</span>
+            </button>
+            <button
+              onClick={buyNow}
+              disabled={out}
+              className="flex items-center justify-center gap-1 rounded-full bg-blush-500 py-2 text-[0.66rem] font-semibold uppercase tracking-[0.06em] text-white shadow-[0_3px_0_0_#E57FA3] transition-colors hover:bg-blush-600 disabled:opacity-40 sm:gap-1.5 sm:py-2.5 sm:text-[0.74rem] sm:tracking-[0.1em]"
+            >
+              <FiZap size={13} className="hidden shrink-0 sm:block" />
+              Buy Now
+            </button>
           </div>
         </div>
       </motion.div>
