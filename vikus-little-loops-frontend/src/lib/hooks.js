@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 
 // ---- Products ----
@@ -6,6 +6,18 @@ export function useProducts(params = {}) {
   return useQuery({
     queryKey: ["products", params],
     queryFn: () => api.get("/products", { params }).then((r) => r.data),
+  });
+}
+
+// Pages through every product (for the shop grid).
+export function useAllProducts(params = {}) {
+  return useInfiniteQuery({
+    queryKey: ["products-all", params],
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) =>
+      api.get("/products", { params: { ...params, page: pageParam } }).then((r) => r.data),
+    getNextPageParam: (last) =>
+      last.page * last.page_size < last.total ? last.page + 1 : undefined,
   });
 }
 
