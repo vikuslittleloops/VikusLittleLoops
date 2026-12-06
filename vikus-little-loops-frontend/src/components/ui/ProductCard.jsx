@@ -49,17 +49,17 @@ export default function ProductCard({ product }) {
   };
 
   return (
-    <div className="rounded-xl2 border border-blush-300 shadow-soft transition-shadow duration-500 hover:shadow-lift">
+    <div className="rounded-xl2 border-[3px] border-white bg-white shadow-[0_6px_0_0_#FFC9DC] ring-1 ring-blush-200 transition-shadow duration-300 hover:shadow-[0_10px_0_0_#FFAECA]">
       <motion.div
         variants={fadeUp}
-        whileHover={{ y: -12 }}
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        className="group relative overflow-hidden rounded-xl2 bg-ivory"
+        whileHover={{ y: -8, rotate: -1 }}
+        transition={{ type: "spring", stiffness: 260, damping: 16 }}
+        className="group relative overflow-hidden rounded-[24px] bg-ivory"
       >
         <Link to={`/product/${p.slug}`} className="block">
           {/* Image frame — strictly 4:3 */}
           <div
-            className={`relative w-full overflow-hidden bg-gradient-to-br ${p.gradient}`}
+            className={`relative m-2 overflow-hidden rounded-[20px] bg-gradient-to-br ${p.gradient}`}
             style={{ aspectRatio: "4/3" }}
           >
             {p.image ? (
@@ -77,10 +77,11 @@ export default function ProductCard({ product }) {
 
             {p.badge && (
               <span
-                className={`absolute left-4 top-4 z-10 rounded-full px-3.5 py-1.5 text-[0.64rem] font-medium uppercase tracking-[0.12em] shadow-soft backdrop-blur ${
-                  p.badge.includes("%") ? "bg-olive text-white" : "bg-white/90 text-blush-700"
+                className={`absolute left-3 top-3 z-10 -rotate-6 rounded-full border-2 border-white px-3 py-1 font-display text-[0.72rem] font-semibold shadow-sticker ${
+                  p.badge.includes("%") ? "bg-butter text-ink" : "bg-blush-400 text-white"
                 }`}
               >
+                {p.badge.includes("%") ? "✦ " : "♡ "}
                 {p.badge}
               </span>
             )}

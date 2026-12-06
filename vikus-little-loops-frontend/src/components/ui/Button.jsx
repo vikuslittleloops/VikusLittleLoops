@@ -1,22 +1,23 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 
+// Chunky, squishy candy buttons: a solid "lip" shadow that presses in on click.
 const base =
-  "relative inline-flex items-center justify-center gap-2 rounded-full font-sans uppercase tracking-[0.12em] text-[0.82rem] transition-shadow duration-500 ease-lux select-none";
+  "relative inline-flex items-center justify-center gap-2 rounded-full font-display font-semibold tracking-wide text-[0.98rem] transition-all duration-200 ease-bouncy select-none active:translate-y-[3px] disabled:opacity-50";
 
 const sizes = {
-  md: "px-9 py-4",
-  sm: "px-6 py-3 text-[0.74rem]",
-  lg: "px-10 py-5 text-[0.9rem]",
+  md: "px-8 py-3.5",
+  sm: "px-5 py-2.5 text-[0.86rem]",
+  lg: "px-10 py-4 text-[1.08rem]",
 };
 
 const variants = {
   primary:
-    "bg-gradient-to-br from-blush-400 to-blush-600 text-white shadow-soft hover:shadow-lift",
+    "bg-gradient-to-b from-blush-400 to-blush-500 text-white shadow-squish hover:brightness-105 active:shadow-none",
   ghost:
-    "bg-white/60 text-ink border border-blush-300/60 hover:bg-white hover:shadow-soft",
+    "bg-white text-blush-700 border-2 border-blush-200 shadow-[0_5px_0_0_#FFC9DC] hover:bg-blush-50 active:shadow-none",
   olive:
-    "bg-gradient-to-br from-olive to-olive-deep text-white shadow-soft hover:shadow-lift",
+    "bg-gradient-to-b from-olive to-olive-deep text-white shadow-[0_5px_0_0_#2F7A58] hover:brightness-105 active:shadow-none",
 };
 
 export default function Button({
