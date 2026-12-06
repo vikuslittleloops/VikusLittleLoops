@@ -6,6 +6,8 @@ import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useCustomerAuth } from "@/context/CustomerAuthContext";
 import { useHomepage } from "@/lib/hooks";
+import { FaInstagram } from "react-icons/fa";
+import { INSTAGRAM_URL } from "@/lib/instagram";
 
 const links = [
   { to: "/shop", label: "Shop" },
@@ -46,7 +48,7 @@ export default function Navbar() {
             : ""
         }`}
       >
-        <Link to="/" className="flex items-center gap-2.5 lg:gap-3">
+        <Link to="/" className="mr-2 flex shrink-0 items-center gap-2.5 lg:gap-3">
           {logoUrl ? (
             <img
               src={logoUrl}
@@ -60,7 +62,7 @@ export default function Navbar() {
               className="h-9 w-9 animate-wiggle lg:h-11 lg:w-11"
             />
           )}
-          <span className="font-display text-lg font-bold leading-tight text-blush-700 lg:text-2xl">
+          <span className="whitespace-nowrap font-display text-lg font-bold leading-tight text-blush-700 lg:text-2xl">
             Viku's <span className="font-cute text-[1.15em] font-bold text-blush-500">Little Loops</span>
           </span>
         </Link>
@@ -81,12 +83,15 @@ export default function Navbar() {
         {/* Icons */}
         <div className="flex items-center gap-2 sm:gap-4">
           {/* Quick links — visible on phones, hidden once the full menu appears */}
-          <NavLink to="/shop" className="text-[0.78rem] uppercase tracking-[0.08em] text-ink-soft transition-colors hover:text-blush-700 lg:hidden">
+          <NavLink to="/shop" className="hidden text-[0.78rem] uppercase tracking-[0.08em] text-ink-soft transition-colors hover:text-blush-700 min-[520px]:inline lg:hidden">
             Shop
           </NavLink>
-          <NavLink to="/about" className="text-[0.78rem] uppercase tracking-[0.08em] text-ink-soft transition-colors hover:text-blush-700 lg:hidden">
+          <NavLink to="/about" className="hidden text-[0.78rem] uppercase tracking-[0.08em] text-ink-soft transition-colors hover:text-blush-700 min-[520px]:inline lg:hidden">
             Story
           </NavLink>
+          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram @vikuslittleloops" className="hidden h-11 w-11 items-center justify-center text-ink-soft transition-all hover:-rotate-12 hover:text-blush-600 sm:flex">
+            <FaInstagram size={20} />
+          </a>
           <Link to={isAuthed ? "/account" : "/login"} aria-label="Account" className="flex h-11 w-11 items-center justify-center text-ink-soft transition-colors hover:text-blush-600">
             <FiUser size={20} />
           </Link>
