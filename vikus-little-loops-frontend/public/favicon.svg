@@ -1,10 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#E88BA1"/>
-      <stop offset="1" stop-color="#DC6B86"/>
-    </linearGradient>
-  </defs>
-  <circle cx="32" cy="32" r="30" fill="url(#g)"/>
-  <text x="32" y="42" font-size="30" text-anchor="middle" fill="#fff" font-family="serif">✿</text>
+  <!-- Cute yarn ball -->
+  <circle cx="32" cy="33" r="26" fill="#FF8FB5"/>
+  <g fill="none" stroke="#FFE1EC" stroke-width="3" stroke-linecap="round">
+    <path d="M12 24 Q32 34 52 22"/>
+    <path d="M9 36 Q32 46 55 33"/>
+    <path d="M22 9 Q30 33 20 56"/>
+    <path d="M38 8 Q48 32 40 58"/>
+  </g>
+  <path d="M50 52 Q58 58 60 50" fill="none" stroke="#F7709E" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="24" cy="38" r="2.4" fill="#4A2C3A"/>
+  <circle cx="40" cy="38" r="2.4" fill="#4A2C3A"/>
+  <path d="M29 43 Q32 46 35 43" fill="none" stroke="#4A2C3A" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="19" cy="43" r="3" fill="#F7709E" opacity=".6"/>
+  <circle cx="45" cy="43" r="3" fill="#F7709E" opacity=".6"/>
 </svg>
