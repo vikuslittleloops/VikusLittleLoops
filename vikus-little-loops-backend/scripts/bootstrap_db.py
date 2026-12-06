@@ -17,7 +17,7 @@ from sqlalchemy import inspect
 
 from app.core.database import Base, engine
 import app.models  # noqa: F401  (register every table on Base.metadata)
-from scripts import ensure_admin
+from scripts import ensure_admin, import_instagram
 
 BACKEND_ROOT = Path(__file__).resolve().parent.parent
 
@@ -35,6 +35,7 @@ def main() -> None:
         command.upgrade(cfg, "head")
 
     ensure_admin.main()
+    import_instagram.main()
 
 
 if __name__ == "__main__":
