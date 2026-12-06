@@ -16,19 +16,36 @@
     -webkit-tap-highlight-color: transparent;
   }
   ::selection {
-    @apply bg-blush-500 text-white;
+    @apply bg-blush-400 text-white;
   }
-  /* Soft layered pink background */
+  /* Strawberry-milk background with tiny polka dots + pastel glows */
   body::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: -2;
     background:
-      radial-gradient(closest-side at 16% 20%, rgba(248, 205, 214, 0.6), transparent 68%),
-      radial-gradient(closest-side at 84% 26%, rgba(233, 224, 242, 0.55), transparent 68%),
-      radial-gradient(closest-side at 72% 82%, rgba(148, 160, 111, 0.14), transparent 70%),
-      linear-gradient(180deg, #FFF6F6, #FCEEF0);
+      radial-gradient(circle at 1px 1px, rgba(247, 112, 158, 0.16) 1.6px, transparent 2px) 0 0 / 26px 26px,
+      radial-gradient(closest-side at 14% 18%, rgba(255, 201, 220, 0.7), transparent 70%),
+      radial-gradient(closest-side at 86% 24%, rgba(234, 223, 255, 0.7), transparent 70%),
+      radial-gradient(closest-side at 22% 84%, rgba(255, 241, 184, 0.55), transparent 70%),
+      radial-gradient(closest-side at 80% 80%, rgba(201, 240, 221, 0.5), transparent 70%),
+      linear-gradient(180deg, #FFF7F9, #FFEFF5);
+  }
+  /* Cute candy scrollbar */
+  ::-webkit-scrollbar { width: 12px; }
+  ::-webkit-scrollbar-track { background: #FFF0F5; }
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(#FFAECA, #F7709E);
+    border-radius: 999px;
+    border: 3px solid #FFF0F5;
+  }
+  input, textarea, select {
+    border-radius: 18px;
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(247, 112, 158, 0.18);
   }
 }
 
@@ -42,6 +59,23 @@
   /* Animated decorative blobs */
   .blob {
     @apply pointer-events-none fixed -z-10 rounded-full blur-3xl opacity-60;
+  }
+  /* Little rounded "sticker" label */
+  .sticker {
+    @apply inline-flex items-center gap-2 rounded-full border-2 border-white bg-white/80 px-4 py-1.5 font-display text-sm font-medium text-blush-700 shadow-sticker backdrop-blur;
+  }
+  /* Hand-drawn squiggle underline for highlighted words */
+  .squiggle {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 8'%3E%3Cpath d='M0 4 Q 5 0 10 4 T 20 4 T 30 4 T 40 4' fill='none' stroke='%23FF8FB5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    background-position: 0 100%;
+    background-size: 26px 7px;
+    padding-bottom: 0.18em;
+  }
+  /* Stitched (dashed) border, like crochet edging */
+  .stitched {
+    outline: 2px dashed rgba(247, 112, 158, 0.45);
+    outline-offset: -8px;
   }
 }
 
