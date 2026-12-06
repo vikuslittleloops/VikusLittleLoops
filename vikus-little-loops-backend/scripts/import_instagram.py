@@ -240,6 +240,76 @@ PRICE_UPDATES = {
 }
 
 
+# Round 3: Viku's own product photos (from her photo folder).
+MARKER_KEY_V3 = "own_photos_v3"
+
+PRODUCTS_V3 = [
+    dict(slug="cherry-bow-phone-case", name="Cherry Bow Phone Case", cat="charms-phone-cases",
+         price="749", post="", flags=(),
+         short="A cherry-red crochet phone case with a cream scalloped border and a big cream bow.",
+         long="A cherry-red crochet phone case with a cream scalloped border and a big cream bow — "
+              "soft, grippy and very coquette.\n\nHandmade to order by Viku — tell us your phone model "
+              "at checkout. Want a different colour? Mention it at checkout or DM us on Instagram."),
+    dict(slug="baby-blue-bow-phone-case", name="Baby Blue Bow Phone Case", cat="charms-phone-cases",
+         price="749", post="", flags=(),
+         short="A baby-blue crochet phone case with pink scalloped edges and a sweet bow.",
+         long="A baby-blue crochet phone case with pink scalloped edges and a sweet bow.\n\n"
+              "Handmade to order by Viku — tell us your phone model at checkout. Want a different "
+              "colour? Mention it at checkout or DM us on Instagram."),
+]
+
+# slug -> photo names in /ig/ (first one becomes the main photo).
+OWN_PHOTOS = {
+    "cherry-bow-phone-case": ["cherry-bow-phone-case-p1", "cherry-bow-phone-case-p2", "cherry-bow-phone-case-p3"],
+    "baby-blue-bow-phone-case": ["baby-blue-bow-phone-case-p1", "baby-blue-bow-phone-case-p2"],
+    "bear-coasters-pair": ["bear-coasters-pair-p1", "bear-coasters-pair-p2"],
+    "lemon-coaster": ["lemon-coaster-p1", "lemon-coaster-p2"],
+    "tomato-coaster": ["tomato-coaster-p1", "tomato-coaster-p2"],
+    "sunflower-coaster": ["sunflower-coaster-p1", "sunflower-coaster-p2", "sunflower-coaster-p3"],
+    "pinteresty-phone-case": ["pinteresty-phone-case-p1"],
+    "garden-phone-bag": ["garden-phone-bag-p1"],
+    "cat-ear-fur-beanie-white": ["cat-ear-fur-beanie-white-p1"],
+    "crochet-cap": ["crochet-cap-p1"],
+    "handmade-winter-muffler": ["handmade-winter-muffler-p1"],
+    "rose-bag-small": ["rose-bag-p1"],
+    "rose-bag-medium": ["rose-bag-p1"],
+    "rose-bag-large": ["rose-bag-p1"],
+    "midnight-sunflowers-phone-case": ["midnight-sunflowers-phone-case-p1",
+                                       "midnight-sunflowers-phone-case-p2",
+                                       "midnight-sunflowers-phone-case-p3"],
+}
+
+
+def _attach_own_photos(db) -> bool:
+    """Put Viku's own photos first (main photo); older photos stay as extras.
+    Returns True once every product has its photos."""
+    all_done = True
+    for slug, names in OWN_PHOTOS.items():
+        product = db.query(Product).filter_by(slug=slug).first()
+        if not product:
+            continue
+        urls = [_photo_url(n) for n in names]
+        existing = db.query(ProductImage).filter_by(product_id=product.id).all()
+        have = {img.url for img in existing}
+        missing = [u for u in urls if u not in have]
+        if not missing:
+            continue
+        if not all(_photo_exists(u) for u in missing):
+            all_done = False  # site not deployed yet; try again next start
+            continue
+        for img in existing:
+            if img.url not in urls:
+                img.is_primary = False
+                img.sort_order = (img.sort_order or 0) + len(urls)
+        for i, u in enumerate(urls):
+            if u in have:
+                continue
+            db.add(ProductImage(product_id=product.id, url=u, is_primary=(i == 0),
+                                sort_order=i, alt_text=product.name))
+        print(f"Own photos: {len(missing)} added for {slug}")
+    return all_done
+
+
 def _photo_url(slug: str) -> str:
     return f"{settings.FRONTEND_URL.rstrip('/')}/ig/{slug}.jpg"
 
@@ -276,7 +346,7 @@ def _create_catalog(db, categories=CATEGORIES, products=PRODUCTS, marker=MARKER_
             name=p["name"], slug=p["slug"],
             price=Decimal(p["price"] or "0"),
             short_description=p["short"],
-            long_description=f"{long}\n\nSee it on Instagram: {IG}/{p['post']}/",
+            long_description=f"{long}\n\nSee it on Instagram: {IG}/{p['post']}/" if p["post"] else long,
             category_id=cats[p["cat"]].id if cats.get(p["cat"]) else None,
             stock=10,
             material="Handmade crochet",
@@ -324,6 +394,12 @@ def main() -> None:
             _apply_price_updates(db)
             db.flush()
         _attach_photos(db)
+        if not db.query(HomepageSection).filter_by(key=MARKER_KEY_V3).first():
+            if not db.query(HomepageSection).filter_by(key=MARKER_KEY_V3 + "_products").first():
+                _create_catalog(db, [], PRODUCTS_V3, MARKER_KEY_V3 + "_products")
+                db.flush()
+            if _attach_own_photos(db):
+                db.add(HomepageSection(key=MARKER_KEY_V3, title="Own photos done", content={}, is_active=False))
         db.commit()
     except Exception as exc:  # never block the site from starting
         db.rollback()
