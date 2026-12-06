@@ -1,0 +1,40 @@
+# Render Blueprint — free backend for Viku's Little Loops.
+# Render dashboard → New → Blueprint → pick this repo.
+services:
+  - type: web
+    name: vikus-little-loops-api
+    runtime: python
+    plan: free
+    rootDir: vikus-little-loops-backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m scripts.bootstrap_db && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: DATABASE_URL # Neon connection string (postgresql://...?sslmode=require)
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: BACKEND_CORS_ORIGINS
+        value: https://vikuslittleloops.com,https://www.vikuslittleloops.com
+      - key: FRONTEND_URL
+        value: https://vikuslittleloops.com
+      - key: FIRST_ADMIN_EMAIL
+        sync: false
+      - key: FIRST_ADMIN_PASSWORD
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
