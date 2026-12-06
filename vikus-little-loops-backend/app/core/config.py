@@ -37,6 +37,7 @@ class Settings(BaseSettings):
     # Razorpay
     RAZORPAY_KEY_ID: str = ""
     RAZORPAY_KEY_SECRET: str = ""
+    RAZORPAY_WEBHOOK_SECRET: str = ""  # set the same value in Razorpay -> Webhooks
 
     # First admin (seed)
     FIRST_ADMIN_EMAIL: str = "admin@vikuslittleloops.com"
