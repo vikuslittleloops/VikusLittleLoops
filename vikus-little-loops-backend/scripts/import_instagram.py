@@ -107,6 +107,139 @@ PRODUCTS = [
 ]
 
 
+# ---- Round 2: everything else found on the Instagram posts and reels ----
+MARKER_KEY_V2 = "instagram_import_v2"
+
+CATEGORIES_V2 = [
+    ("Earrings & Jewellery", "earrings-jewellery", "💍", 6),
+    ("Hair Accessories", "hair-accessories", "🎀", 7),
+    ("Flowers & Bouquets", "flowers-bouquets", "🌷", 8),
+    ("Decor & Desk Buddies", "decor-desk", "🐙", 9),
+    ("Gifts & Hampers", "gifts-hampers", "🎁", 10),
+]
+
+# slug, name, category, price (None = hidden until priced), post, short description
+_V2 = [
+    # Earrings & jewellery
+    ("aurora-bracelet-pink", "Aurora Sakura Bracelet (Pink)", "earrings-jewellery", "249", "p/DWGb5j2EcBg", "Adjustable pink sakura bracelet finished with pearl drops. 🌸"),
+    ("cinderella-bracelet-blue", "Cinderella Sakura Bracelet (Blue)", "earrings-jewellery", "249", "p/DWGb5j2EcBg", "Adjustable royal-blue sakura bracelet with pearl drops. 💙"),
+    ("aurora-earrings", "Aurora Sakura Earrings", "earrings-jewellery", "139", "p/DWGb5j2EcBg", "Pink cherry-blossom earrings on gold-tone hooks."),
+    ("aurora-headband-choker", "Aurora Sakura Headband / Choker", "earrings-jewellery", "299", "p/DWGb5j2EcBg", "A sakura chain you can wear as a headband or a choker."),
+    ("sakura-headband-choker", "Sakura Headband / Choker", "earrings-jewellery", "300", "p/DVssJ_JESOX", "Pink blossoms all in a row — wear it in your hair or around your neck."),
+    ("sakura-earrings", "Sakura Earrings", "earrings-jewellery", "200", "p/DVp4TzNkfui", "Soft pink sakura earrings for a dreamy spring look."),
+    ("sakura-bracelet", "Sakura Bracelet", "earrings-jewellery", "200", "p/DVp4TzNkfui", "A chunky sakura bracelet to match your earrings."),
+    ("sakura-ring", "Sakura Ring", "earrings-jewellery", "100", "p/DViP_I7kf37", "A single crochet cherry blossom for your finger."),
+    ("cherry-blossom-ring-bracelet", "Cherry Blossom Ring Bracelet", "earrings-jewellery", "300", "p/DViP_I7kf37", "A ring and bracelet joined by a blossom chain — hand jewellery in bloom."),
+    ("cherry-blossom-earrings", "Cherry Blossom Earrings", "earrings-jewellery", "139", "p/DVfyo06EcNi", "Pink cherry blossoms with red centres on gold-tone hooks."),
+    ("blue-cherry-blossom-bracelet", "Adjustable Blue Sakura Bracelet", "earrings-jewellery", "249", "reel/DWG3Fi6kZVu", "Deep-blue sakura flowers with white centres; adjustable tie."),
+    ("red-pearls-earrings", "Red Pearls Earrings", "earrings-jewellery", "99", "p/DdBWPCOETVn", "Bold red round crochet earrings."),
+    ("cinderella-earrings", "Cinderella Earrings", "earrings-jewellery", "109", "p/Dc8i0F7EnVJ", "Bright blue flower earrings fit for a ball."),
+    ("pink-diamonds-earrings", "Pink Diamonds Earrings", "earrings-jewellery", "109", "p/DcskbLtEaa4", "Hot-pink hexagon earrings with a lacy centre."),
+    ("pearl-noir-earrings", "Pearl Noir Earrings", "earrings-jewellery", "129", "p/DciA17_EY-g", "Black crochet shell earrings with a pearl."),
+    ("sunflower-earrings", "Sunflower Earrings", "earrings-jewellery", "149", "p/DcQpsUbkT6p", "Little sunflowers to brighten your day. 🌻"),
+    ("blush-blossom-earrings", "Blush Blossom Earrings", "earrings-jewellery", "139", "p/DcOWlh4kVRu", "Blush-pink half-moon blossom earrings."),
+    ("micro-crochet-ring", "Micro Crochet Flower Ring", "earrings-jewellery", "499", "p/DXBR7GQkST-", "A tiny white flower ring made with micro crochet."),
+    ("customisable-earrings", "Customisable Earrings", "earrings-jewellery", None, "p/DVV_0WMEXhu", "Earrings made in the colours and shapes you choose."),
+    ("sunflower-earrings-choker-set", "Sunflower Earrings & Choker Set", "earrings-jewellery", "299", "p/DUzqUwwERre", "Matching sunflower earrings and choker."),
+    # Hair accessories
+    ("sakura-hair-clips", "Sakura Hair Clips", "hair-accessories", "200", "p/DVssJ_JESOX", "Pink sakura hair clips."),
+    ("bow-hairclip", "Bow Hair Clip", "hair-accessories", "99", "p/DWBpNKNEUlo", "A sweet crochet bow on a clip."),
+    ("sunflower-hanging-hairtie", "Sunflower Hanging Hair Tie", "hair-accessories", "199", "p/DWlGKuWEZed", "A hair tie with a bow and a dangling sunflower."),
+    ("tulip-scrunchie", "Tulip Scrunchie", "hair-accessories", "149", "p/DUnVvglkZt4", "A puffy tulip-stitch scrunchie."),
+    ("two-color-scrunchie", "Two-Colour Scrunchie", "hair-accessories", "149", "p/DWQnfYtEfBr", "A ruffled scrunchie with a contrast edge."),
+    ("mesh-headband", "Mesh Headband", "hair-accessories", "299", "reel/DdJYFe6SqhZ", "A lacy mesh tie-up headband."),
+    ("sunflower-clips-headband-set", "Sunflower Clips & Headband Set", "hair-accessories", "299", "p/DUzqUwwERre", "Sunflower hair clips with a matching headband."),
+    ("two-in-one-bandana", "2-in-1 Bandana", "hair-accessories", "399", "p/DW3bPF_kUyr", "A crochet bandana you can wear two ways."),
+    ("hairband-jeans-belt", "Hairband / Jeans Belt", "hair-accessories", "189", "p/DWX-CBRkSgu", "Wear it as a hairband or thread it through your jeans."),
+    ("mini-luffy-hat-hairclip", "Mini Straw Hat Hair Clip", "hair-accessories", "99", "p/DXJCwqzEQDH", "A teeny straw hat on a hair clip."),
+    # Winter wear
+    ("crochet-cap", "Crochet Cap", "winter-wear", "599", "p/DWDyBZQEYtj", "A ribbed cap — pair it with the matching muffler."),
+    ("crochet-beanie", "Crochet Beanie", "winter-wear", "600", "p/DVBp4JekTN5", "A slouchy ribbed beanie for chilly days."),
+    ("cat-ear-fur-beanie", "Cat Ear Fur Beanie", "winter-wear", "1100", "p/DUw8uPLkUlQ", "A fluffy beanie with cat ears. 🐱"),
+    ("cat-ear-fur-beanie-white", "Cat Ear Fur Beanie (White)", "winter-wear", "1600", "p/DUw8uPLkUlQ", "The cat ear beanie in snowy white faux fur."),
+    ("wrist-warmers", "Wrist Warmers", "winter-wear", "400", "p/DUX9fIYkWjV", "Fingerless wrist warmers — the warmth in the world."),
+    # Charms & phone cases
+    ("tulip-keyring", "Tulip Keyring", "charms-phone-cases", "149", "p/DVLt_Y0kaPL", "Two little tulips on a keyring."),
+    ("tulip-bagcharm", "Tulip Bag Charm", "charms-phone-cases", None, "p/DVYwLk6ETYR", "White tulips with leaves to hang on your bag."),
+    ("sunflower-bagcharm", "Sunflower Bag Charm", "charms-phone-cases", "249", "p/DUudrxXkSv2", "A sunny bag charm. 🌻"),
+    ("versatile-bag-charm", "Versatile Sunflower Charm", "charms-phone-cases", "250", "reel/DUgcHCuktYX", "Bag charm, curtain tie, gift topper — one sunflower, many uses."),
+    ("octopus-charm", "Octopus Charm", "charms-phone-cases", "329", "reel/DeCInZfSPg_", "A squishy baby octopus charm with beads."),
+    ("octopus-keyring", "Octopus Keyring", "charms-phone-cases", "229", "reel/DeCInZfSPg_", "A baby octopus on a keyring."),
+    ("musical-note-keyring", "Musical Note Keyring", "charms-phone-cases", "79", "p/DcWAebnEmO1", "A musical note on a ball-chain keyring. 🎵"),
+    ("musical-note-phone-charm", "Musical Note Phone Charm", "charms-phone-cases", "149", "p/DcV--bJkrYb", "A beaded musical note phone charm."),
+    ("musical-note-bagcharm", "Musical Note Bag Charm", "charms-phone-cases", "199", "p/DcV96jdkpOi", "A musical note bag charm with a star clasp."),
+    ("star-bow-bag-charm", "Star Bow Bag Charm", "charms-phone-cases", "179", "p/DbK0jTCRS9G", "A cream bow with a star clasp and pearls."),
+    ("whimsy-bow-phone-charm", "Whimsy Bow Phone Charm", "charms-phone-cases", "139", "p/DbDbf-wEY_a", "A dainty bow phone charm."),
+    ("cross-bookmark-bagcharm", "Cross Bookmark / Bag Charm", "charms-phone-cases", "119", "p/DXTQ9T2ERE2", "A lacy cross — use it as a bookmark or a bag charm."),
+    ("narutomaki-cable-organiser", "Cable Organiser", "charms-phone-cases", "79", "reel/DddgQkUR__3", "The cutest way to keep your cables tidy."),
+    ("pinteresty-phone-case", "Bow Phone Case", "charms-phone-cases", None, "p/DaHtrh2x6Uq", "A pink crochet phone case with a big white bow."),
+    ("spiderman-earbuds-case", "Spider Earbuds Case", "charms-phone-cases", None, "reel/DYfX5A1v-6z", "A red earbuds case with a superhero mask."),
+    ("mini-luffy-hat-bagcharm", "Mini Straw Hat Bag Charm", "charms-phone-cases", "99", "p/DXJCwqzEQDH", "A teeny straw hat for your bag."),
+    # Bags & pouches
+    ("popcorn-tote", "Popcorn Stitch Tote", "bags-pouches", "2000", "p/DUsz_pCEXyr", "A bobbly popcorn-stitch shoulder tote with a sunflower."),
+    ("mini-drawstring-pouch", "Mini Drawstring Pouch", "bags-pouches", "200", "p/DUfIzB6kSQv", "A small drawstring pouch for your bits and bobs."),
+    ("bow-pouch", "Bow Pouch", "bags-pouches", "349", "reel/DdG27gGSap3", "A white pouch with a pink edge and bow."),
+    ("cutesy-drawstring-pouch", "Cutesy Drawstring Pouch", "bags-pouches", "299", "reel/DZFiivByVcl", "A pink drawstring pouch with flower toggles."),
+    ("tomato-drawstring-pouch", "Tomato Drawstring Pouch", "bags-pouches", None, "p/DbcnWvYEbXg", "A drawstring pouch with a little tomato. 🍅"),
+    ("rose-bag-small", "Rose Bag (Small)", "bags-pouches", "699", "p/DX82xOREfaK", "A layered rose bag — small."),
+    ("rose-bag-medium", "Rose Bag (Medium)", "bags-pouches", "1399", "p/DX82xOREfaK", "A layered rose bag — medium."),
+    ("rose-bag-large", "Rose Bag (Large)", "bags-pouches", "1599", "p/DX82xOREfaK", "A layered rose bag — large."),
+    ("phone-bag", "Phone Sling Bag", "bags-pouches", "550", "p/DWLoKwQETUY", "A crossbody phone bag with a button flap."),
+    ("garden-phone-bag", "Garden Phone Bag", "bags-pouches", None, "p/DZ78q6Jkhxf", "A green phone bag with a big flower and a clover."),
+    ("specs-case", "Specs Case", "bags-pouches", "349", "p/DWgH3ADkSwP", "A sunflower or kiwi case for your glasses."),
+    ("card-wallet", "Card Wallet", "bags-pouches", "379", "reel/DY1Ru2QRPc3", "A card wallet with a pink bow."),
+    ("hello-kitty-specs-holder", "Kitty Specs Holder", "bags-pouches", "400", "p/DUiZ4RIEbgj", "A kitty-face holder for your glasses."),
+    # Coasters
+    ("kitty-coaster", "Kitty Coaster", "coasters", "200", "p/DUd3Ma_kl4s", "A cat-shaped coaster / trinket tray."),
+    ("bear-coasters-pair", "Bear Coasters (Pair)", "coasters", "250", "p/DUYjFA6kl-t", "Two teddy-bear coasters."),
+    ("pumpkin-coaster", "Pumpkin Coaster", "coasters", None, "p/DUbIWQ8ktf3", "A cheerful pumpkin coaster. 🎃"),
+    ("lily-bouquet-coaster", "Lily Bouquet Coaster", "coasters", "449", "reel/Dej4jIdScx_", "A lily bouquet that's also a coaster."),
+    ("gardenia-bouquet-coaster", "Gardenia Bouquet Coaster", "coasters", "199", "reel/DdjFl63yQfb", "Pretty AND useful — a gardenia bouquet coaster."),
+    ("snowflake-coaster", "Snowflake Coaster", "coasters", "99", "reel/DdETvy1SnmP", "A lacy snowflake coaster. ❄️"),
+    ("lemon-coaster", "Lemon Coaster", "coasters", "99", "p/Da5at07kanY", "A zesty lemon coaster. 🍋"),
+    ("tomato-coaster", "Tomato Coaster", "coasters", "109", "p/DbxJAsjkTF-", "A juicy tomato coaster. 🍅"),
+    ("blueberry-coaster", "Blueberry Coaster", "coasters", "149", "reel/DeWp-bbSOMm", "A blueberry coaster from the fruit collection."),
+    ("mango-coaster", "Mango Coaster", "coasters", "179", "reel/DeWp-bbSOMm", "A mango coaster from the fruit collection. 🥭"),
+    ("strawberry-coaster", "Strawberry Coaster", "coasters", "119", "reel/DeWp-bbSOMm", "A strawberry coaster from the fruit collection. 🍓"),
+    ("orange-coaster", "Orange Coaster", "coasters", "169", "reel/DeWp-bbSOMm", "An orange slice coaster from the fruit collection. 🍊"),
+    ("sunflower-coaster", "Sunflower Coaster", "coasters", None, "p/DUdzmPqEk3B", "A frilly sunflower coaster for your chai. 🌻"),
+    # Flowers & bouquets
+    ("forever-tulip", "Forever Tulip", "flowers-bouquets", "200", "p/DU-73PMEX9z", "A single tulip that never wilts. 🌷"),
+    ("two-tulip-bouquet", "Two Tulip Bouquet", "flowers-bouquets", "379", "p/DWTJ5z_ERz7", "Two tulips and a little flower, wrapped up."),
+    ("five-flower-bouquet", "Forever Flowers Bouquet (5)", "flowers-bouquets", "949", "reel/DWs0gsuEZ8X", "A bouquet of five forever flowers."),
+    ("ten-flower-bouquet", "Forever Flowers Bouquet (10)", "flowers-bouquets", "1799", "reel/DWs0gsuEZ8X", "A bouquet of ten forever flowers."),
+    ("tulip-pot", "Tulip Pot", "flowers-bouquets", "349", "p/DXOGqNhkVIc", "A smiley pot with a tulip that lasts forever."),
+    ("sunflower-pot", "Sunflower Pot Deskmate", "flowers-bouquets", "349", "p/DWx9cBiEa-V", "A smiley pot with a big sunflower."),
+    ("rose-bud-bouquet", "Rose Bud Bouquet", "flowers-bouquets", "249", "reel/DdTPIZXRCpV", "A bunch of little crochet roses."),
+    ("crochet-rose", "Crochet Rose", "flowers-bouquets", None, "p/DUfJlBkkXL7", "A single crochet rose."),
+    # Decor & desk buddies
+    ("baby-krishna", "Baby Krishna", "decor-desk", "899", "p/DYJTXj0EYZ3", "A crochet baby Krishna with a peacock-feather crown."),
+    ("hanuman-ji-showpiece", "Hanuman Ji Showpiece", "decor-desk", "799", "reel/Dd3Rb4dxx3G", "A crochet Hanuman ji for your shelf."),
+    ("hanuman-ji-car-hanging", "Hanuman Ji Car Hanging", "decor-desk", "849", "reel/Dd3Rb4dxx3G", "A crochet Hanuman ji to hang in your car."),
+    ("butterfly-wind-chime", "Butterfly Wind Chime", "decor-desk", "459", "p/DYZwh1fEZ7c", "A pink butterfly with dangling flowers."),
+    ("mini-octopus-deskmate", "Mini Octopus Deskmate", "decor-desk", "229", "p/DYl03yTkU4b", "A pink octopus to keep you company at your desk. 🐙"),
+    ("morpankh-bookmark", "Morpankh Bookmark", "decor-desk", "249", "p/DXitxCFkQLq", "A peacock-feather bookmark."),
+    ("mini-luffy-hat", "Mini Straw Hat", "decor-desk", "79", "p/DXJCwqzEQDH", "A teeny crochet straw hat."),
+    # Gifts & hampers
+    ("sunflower-hamper", "Sunflower Hamper", "gifts-hampers", "1200", "p/DU5DOUokY8f", "Bag charm, earrings, clips, pouch, choker and coaster — all sunflowers."),
+    ("gift-combo", "Sunflower Gift Combo", "gifts-hampers", "500", "p/DUk1pjnkRuB", "A sunflower combo, ready to gift."),
+    ("birthday-hamper", "Birthday Hamper", "gifts-hampers", "1899", "reel/DWhOPwNkm8J", "A birthday box full of crochet goodies."),
+]
+
+PRODUCTS_V2 = [
+    dict(slug=s, name=n, cat=c, price=pr, post=po, short=sh, flags=())
+    for s, n, c, pr, po, sh in _V2
+]
+
+# Prices found later for round-1 products that were created hidden.
+PRICE_UPDATES = {
+    "handmade-winter-muffler": "799",
+    "apple-coaster": "129",
+    "fruit-coasters": "950",
+    "sunflower-bouquet-coaster": "199",
+}
+
+
 def _photo_url(slug: str) -> str:
     return f"{settings.FRONTEND_URL.rstrip('/')}/ig/{slug}.jpg"
 
@@ -120,9 +253,9 @@ def _photo_exists(url: str) -> bool:
         return False
 
 
-def _create_catalog(db) -> None:
+def _create_catalog(db, categories=CATEGORIES, products=PRODUCTS, marker=MARKER_KEY) -> None:
     cats = {}
-    for name, slug, emoji, sort in CATEGORIES:
+    for name, slug, emoji, sort in categories:
         cat = db.query(Category).filter_by(slug=slug).first()
         if not cat:
             cat = Category(name=name, slug=slug, emoji=emoji, sort_order=sort)
@@ -130,7 +263,9 @@ def _create_catalog(db) -> None:
             db.flush()
         cats[slug] = cat
 
-    for p in PRODUCTS:
+    for p in products:
+        if p["cat"] not in cats:
+            cats[p["cat"]] = db.query(Category).filter_by(slug=p["cat"]).first()
         if db.query(Product).filter_by(slug=p["slug"]).first():
             continue
         long = p.get("long") or (
@@ -142,7 +277,7 @@ def _create_catalog(db) -> None:
             price=Decimal(p["price"] or "0"),
             short_description=p["short"],
             long_description=f"{long}\n\nSee it on Instagram: {IG}/{p['post']}/",
-            category_id=cats[p["cat"]].id,
+            category_id=cats[p["cat"]].id if cats.get(p["cat"]) else None,
             stock=10,
             material="Handmade crochet",
             care_instructions=CARE,
@@ -152,12 +287,22 @@ def _create_catalog(db) -> None:
             **{f: True for f in p["flags"]},
         ))
 
-    db.add(HomepageSection(key=MARKER_KEY, title="Instagram import done", content={}, is_active=False))
-    print(f"Instagram import: added {len(CATEGORIES)} categories and {len(PRODUCTS)} products.")
+    db.add(HomepageSection(key=marker, title="Instagram import done", content={}, is_active=False))
+    print(f"Instagram import ({marker}): {len(categories)} categories, {len(products)} products.")
+
+
+def _apply_price_updates(db) -> None:
+    """Price + publish round-1 products that are still hidden at price 0 (admin edits win)."""
+    for slug, price in PRICE_UPDATES.items():
+        product = db.query(Product).filter_by(slug=slug).first()
+        if product and not product.is_published and not product.price:
+            product.price = Decimal(price)
+            product.is_published = True
+            print(f"Instagram import: priced {slug} at {price}")
 
 
 def _attach_photos(db) -> None:
-    for p in PRODUCTS:
+    for p in PRODUCTS + PRODUCTS_V2:
         product = db.query(Product).filter_by(slug=p["slug"]).first()
         if not product or product.images:
             continue
@@ -173,6 +318,10 @@ def main() -> None:
     try:
         if not db.query(HomepageSection).filter_by(key=MARKER_KEY).first():
             _create_catalog(db)
+            db.flush()
+        if not db.query(HomepageSection).filter_by(key=MARKER_KEY_V2).first():
+            _create_catalog(db, CATEGORIES_V2, PRODUCTS_V2, MARKER_KEY_V2)
+            _apply_price_updates(db)
             db.flush()
         _attach_photos(db)
         db.commit()
