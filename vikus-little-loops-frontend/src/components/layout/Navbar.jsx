@@ -35,14 +35,17 @@ export default function Navbar() {
       initial={{ y: -40, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
-        solid
-          ? "bg-cream/80 py-3 shadow-[0_1px_0_rgba(242,176,191,0.3)] backdrop-blur-xl"
-          : "py-4 lg:py-6"
-      }`}
+      className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${solid ? "py-2.5" : "py-4 lg:py-5"}`}
       style={{ paddingTop: solid ? undefined : "max(env(safe-area-inset-top, 0px), 1rem)" }}
     >
-      <div className="container-lux flex items-center justify-between">
+      {/* Floating bubble bar */}
+      <div
+        className={`container-lux flex items-center justify-between rounded-full transition-all duration-500 ${
+          solid
+            ? "max-w-[1160px] border-2 border-white bg-white/80 py-1.5 shadow-[0_6px_0_0_#FFE1EC] backdrop-blur-xl"
+            : ""
+        }`}
+      >
         <Link to="/" className="flex items-center gap-2.5 lg:gap-3">
           {logoUrl ? (
             <img
@@ -51,25 +54,26 @@ export default function Navbar() {
               className="h-9 w-9 rounded-full object-cover shadow-soft lg:h-10 lg:w-10"
             />
           ) : (
-            <span className="grid h-9 w-9 lg:h-10 lg:w-10 animate-spin-slow place-items-center rounded-full bg-[conic-gradient(from_210deg,#DC6B86,#F8CDD6,#FBE0CF,#94A06F,#DC6B86)] text-white shadow-soft">
-              ✿
-            </span>
+            <img
+              src="/favicon.svg"
+              alt=""
+              className="h-9 w-9 animate-wiggle lg:h-11 lg:w-11"
+            />
           )}
-          <span className="font-display text-base lg:text-xl font-semibold leading-tight">
-            Viku's Little Loops
+          <span className="font-display text-lg font-bold leading-tight text-blush-700 lg:text-2xl">
+            Viku's <span className="font-cute text-[1.15em] font-bold text-blush-500">Little Loops</span>
           </span>
         </Link>
 
         {/* Desktop links */}
-        <div className="hidden items-center gap-9 lg:flex">
+        <div className="hidden items-center gap-1 lg:flex">
           {links.map((l) => (
             <NavLink
               key={l.label}
               to={l.to}
-              className="group relative text-[0.82rem] uppercase tracking-[0.08em] text-ink-soft transition-colors hover:text-blush-700"
+              className="rounded-full px-4 py-2 font-display text-[0.98rem] font-medium text-ink-soft transition-all duration-300 ease-bouncy hover:-translate-y-0.5 hover:bg-blush-100 hover:text-blush-700"
             >
               {l.label}
-              <span className="absolute -bottom-1 left-0 h-px w-0 bg-blush-600 transition-all duration-500 ease-lux group-hover:w-full" />
             </NavLink>
           ))}
         </div>
