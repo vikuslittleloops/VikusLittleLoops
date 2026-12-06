@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { FiSearch } from "react-icons/fi";
 import ProductCard from "@/components/ui/ProductCard";
 import Seo from "@/components/Seo";
 import { stagger } from "@/lib/motion";
-import { useProducts, useCategories } from "@/lib/hooks";
+import { useAllProducts, useCategories } from "@/lib/hooks";
 
 const SORTS = [
   ["featured", "Featured"],
@@ -23,13 +23,27 @@ export default function Shop() {
   const sort = searchParams.get("sort") || "featured";
 
   const { data: categories } = useCategories();
-  const { data, isLoading, isError } = useProducts({
+  const { data, isLoading, isError, hasNextPage, fetchNextPage, isFetchingNextPage } = useAllProducts({
     page_size: 24,
     sort,
     ...(categoryId ? { category_id: Number(categoryId) } : {}),
     ...(search ? { search } : {}),
   });
-  const products = data?.items || [];
+  const products = data?.pages.flatMap((pg) => pg.items) || [];
+  const total = data?.pages[0]?.total ?? 0;
+
+  // Load the next batch automatically when the user nears the bottom.
+  const sentinel = useRef(null);
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el || !hasNextPage) return;
+    const io = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting && !isFetchingNextPage) fetchNextPage(); },
+      { rootMargin: "600px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage, products.length]);
 
   const setParam = (key, value) => {
     const next = new URLSearchParams(searchParams);
@@ -111,6 +125,23 @@ export default function Shop() {
             <ProductCard key={p.id} product={p} />
           ))}
         </motion.div>
+      )}
+
+      {products.length > 0 && (
+        <div ref={sentinel} className="mt-10 flex flex-col items-center gap-3 sm:mt-14">
+          <p className="text-sm text-warmgray">
+            Showing {products.length} of {total} pieces
+          </p>
+          {hasNextPage && (
+            <button
+              onClick={() => fetchNextPage()}
+              disabled={isFetchingNextPage}
+              className="rounded-full border-[1.5px] border-blush-400 bg-white px-7 py-2.5 text-sm font-semibold text-blush-700 transition-colors hover:bg-blush-50 disabled:opacity-60"
+            >
+              {isFetchingNextPage ? "Loading more…" : "Show more"}
+            </button>
+          )}
+        </div>
       )}
     </main>
   );
