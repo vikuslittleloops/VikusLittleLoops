@@ -29,13 +29,13 @@ export default function Home() {
       <Hero />
 
       {/* Marquee strip */}
-      <div className="overflow-hidden whitespace-nowrap bg-ink py-4 text-cream">
-        <div className="flex w-max animate-[scrollx_28s_linear_infinite] font-serif text-xl tracking-wide will-change-transform">
+      <div className="relative -rotate-1 overflow-hidden whitespace-nowrap border-y-4 border-white bg-gradient-to-r from-blush-300 via-blush-400 to-blush-300 py-3.5 text-white shadow-soft">
+        <div className="flex w-max animate-[scrollx_28s_linear_infinite] font-display text-lg font-semibold tracking-wide will-change-transform">
           {[0, 1].map((k) => (
             <span key={k} className="flex items-center" aria-hidden={k === 1}>
               {items.map((t, i) => (
                 <span key={i} className="px-6">
-                  <b className="font-normal text-blush-300">✿</b> {t}
+                  <b className="mr-1 font-normal text-butter">{["♡", "✿", "✦", "🧶"][i % 4]}</b> {t}
                 </span>
               ))}
             </span>
