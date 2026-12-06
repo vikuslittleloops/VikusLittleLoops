@@ -139,7 +139,10 @@ def run():
             ))
             # one variant per color (medium) with inventory
             for color in color_objs[:3]:
-                v = ProductVariant(product_id=product.id, color_id=color.id, size_id=size_objs[1].id)
+                v = ProductVariant(
+                    product_id=product.id, variant_name=color.name,
+                    color_id=color.id, size_id=size_objs[1].id,
+                )
                 db.add(v)
                 db.flush()
                 db.add(Inventory(variant_id=v.id, quantity=4))
