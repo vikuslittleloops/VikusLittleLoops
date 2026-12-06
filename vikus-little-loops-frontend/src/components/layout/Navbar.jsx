@@ -57,9 +57,9 @@ export default function Navbar() {
             />
           ) : (
             <img
-              src="/favicon.svg"
-              alt=""
-              className="h-9 w-9 animate-wiggle lg:h-11 lg:w-11"
+              src="/logo-192.png"
+              alt="Viku's Little Loops"
+              className="h-9 w-9 rounded-full object-cover shadow-soft ring-2 ring-blush-200 lg:h-11 lg:w-11"
             />
           )}
           <span className="whitespace-nowrap font-display text-lg font-bold leading-tight text-blush-700 lg:text-2xl">
