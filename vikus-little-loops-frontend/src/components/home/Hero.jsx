@@ -2,6 +2,8 @@ import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import Button from "@/components/ui/Button";
 import Slideshow from "@/components/ui/Slideshow";
+import Mascot from "@/components/ui/Mascot";
+import { INSTAGRAM_URL } from "@/lib/instagram";
 import { easeLux } from "@/lib/motion";
 import { useHomepage } from "@/lib/hooks";
 
@@ -106,6 +108,27 @@ export default function Hero() {
       ))}
 
       <div className="container-lux">
+        {/* Viku — the girl from the Instagram profile picture */}
+        <motion.a
+          href={INSTAGRAM_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Say hi to Viku on Instagram"
+          initial={{ opacity: 0, scale: 0.6, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ type: "spring", stiffness: 180, damping: 14, delay: 0.2 }}
+          className="group relative mx-auto mb-6 flex w-fit items-end gap-3"
+        >
+          <span className="relative block">
+            <span className="absolute -inset-1.5 rounded-full bg-[conic-gradient(#F7709E,#FFD36E,#B9A2F2,#7CCBA6,#F7709E)] opacity-90 transition-transform duration-700 group-hover:rotate-180" />
+            <Mascot className="relative h-24 w-24 animate-bob border-4 border-white bg-white sm:h-28 sm:w-28" />
+          </span>
+          <span className="relative mb-6 -rotate-3 rounded-2xl rounded-bl-sm border-2 border-white bg-white px-4 py-2 text-left font-cute text-xl leading-tight text-blush-600 shadow-sticker transition-transform group-hover:-rotate-1 group-hover:scale-105">
+            Hi, I'm Viku! ♡
+            <span className="block font-sans text-xs font-semibold text-ink-soft">say hi @vikuslittleloops</span>
+          </span>
+        </motion.a>
+
         <motion.span
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
