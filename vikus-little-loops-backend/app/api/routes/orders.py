@@ -1,11 +1,13 @@
 import hashlib
 import hmac
+import json
+import logging
 import secrets
 from datetime import datetime, timezone
 from decimal import Decimal
 
 import razorpay
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
@@ -22,6 +24,7 @@ from app.schemas.order import (
 )
 
 router = APIRouter(prefix="/orders", tags=["orders"])
+log = logging.getLogger(__name__)
 
 FREE_DELIVERY_THRESHOLD = Decimal("499")
 DELIVERY_CHARGE = Decimal("99")  # applied when order subtotal is below the free-delivery threshold
@@ -138,6 +141,51 @@ def create_order(
     result = OrderPublic.model_validate(order)
     result.razorpay_key_id = settings.RAZORPAY_KEY_ID
     return result
+
+
+@router.post("/razorpay/webhook", include_in_schema=False)
+async def razorpay_webhook(request: Request, db: Session = Depends(get_db)):
+    """Razorpay calls this on payment events, so an order is marked paid even
+    if the customer closed the browser before the site could confirm it."""
+    secret = settings.RAZORPAY_WEBHOOK_SECRET
+    if not secret:
+        raise HTTPException(status_code=503, detail="Webhook not configured")
+
+    body = await request.body()
+    expected = hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(expected, request.headers.get("X-Razorpay-Signature", "")):
+        raise HTTPException(status_code=400, detail="Invalid webhook signature")
+
+    try:
+        event = json.loads(body)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid JSON")
+    if event.get("event") not in ("payment.captured", "order.paid"):
+        return {"status": "ignored"}
+
+    payment = (event.get("payload", {}).get("payment") or {}).get("entity") or {}
+    rzp_order_id = payment.get("order_id") or (
+        (event.get("payload", {}).get("order") or {}).get("entity") or {}
+    ).get("id")
+    if not rzp_order_id:
+        return {"status": "ignored"}
+
+    order = db.scalar(select(Order).where(Order.razorpay_order_id == rzp_order_id))
+    if not order:
+        return {"status": "unknown order"}  # not ours; 200 so Razorpay stops retrying
+    if order.payment_status == "paid":
+        return {"status": "already paid"}
+
+    if payment.get("amount") is not None and int(payment["amount"]) != int(Decimal(str(order.total)) * 100):
+        log.warning("Webhook amount mismatch for %s: got %s paise", order.order_number, payment["amount"])
+        return {"status": "amount mismatch"}
+
+    order.payment_reference = payment.get("id") or order.payment_reference
+    order.payment_status = "paid"
+    order.status = "confirmed"
+    db.commit()
+    log.info("Webhook marked %s paid", order.order_number)
+    return {"status": "paid"}
 
 
 @router.post("/{order_number}/payment/verify", response_model=OrderPublic)
