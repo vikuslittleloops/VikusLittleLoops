@@ -6,12 +6,22 @@ import { easeLux } from "@/lib/motion";
 import { useHomepage } from "@/lib/hooks";
 
 const florals = [
-  { e: "🧶", c: "left-[7%] top-[18%] text-3xl" },
-  { e: "🌷", c: "right-[9%] top-[22%] text-5xl" },
-  { e: "🌸", c: "left-[12%] bottom-[20%] text-4xl" },
-  { e: "🧶", c: "right-[13%] bottom-[26%] text-3xl" },
-  { e: "🌼", c: "left-[4%] top-[48%] text-2xl" },
-  { e: "🌷", c: "right-[5%] top-[54%] text-3xl" },
+  { e: "🧶", c: "left-[7%] top-[18%] text-4xl" },
+  { e: "🌷", c: "right-[9%] top-[20%] text-5xl" },
+  { e: "🎀", c: "left-[12%] bottom-[20%] text-4xl" },
+  { e: "🌸", c: "right-[13%] bottom-[24%] text-4xl" },
+  { e: "☁️", c: "left-[3%] top-[46%] text-4xl" },
+  { e: "🍓", c: "right-[5%] top-[52%] text-3xl" },
+];
+
+// Tiny twinkling sparkles & hearts sprinkled around the hero
+const sparkles = [
+  { e: "✦", c: "left-[22%] top-[14%] text-butter text-2xl", d: "0s" },
+  { e: "♡", c: "right-[24%] top-[12%] text-blush-300 text-3xl", d: "-1s" },
+  { e: "✦", c: "left-[18%] bottom-[34%] text-blush-300 text-xl", d: "-.6s" },
+  { e: "♡", c: "right-[20%] bottom-[16%] text-lavender text-2xl", d: "-1.6s" },
+  { e: "✧", c: "left-[30%] bottom-[10%] text-olive text-2xl", d: "-2s" },
+  { e: "✦", c: "right-[30%] top-[34%] text-peach text-xl", d: "-.3s" },
 ];
 
 // Letter-by-letter reveal helper
@@ -19,7 +29,7 @@ function SplitText({ text, className = "", delay = 0 }) {
   return (
     <span className={className} aria-label={text}>
       {text.split(" ").map((word, wi) => (
-        <span key={wi} className="inline-block overflow-hidden align-top">
+        <span key={wi} className="inline-block overflow-hidden px-[0.06em] pb-[0.08em] align-top">
           {[...word].map((ch, ci) => (
             <motion.span
               key={ci}
@@ -63,14 +73,26 @@ export default function Hero() {
   return (
     <header className="relative grid min-h-[100svh] place-items-center overflow-hidden px-4 pb-16 pt-24 text-center sm:px-6 sm:pt-32 sm:pb-20">
       {/* Animated blobs */}
-      <div className="blob h-[420px] w-[420px] animate-blob bg-[radial-gradient(circle,#F8CDD6,transparent_70%)]" style={{ top: -80, left: -100 }} />
-      <div className="blob h-[360px] w-[360px] animate-blob bg-[radial-gradient(circle,#E9E0F2,transparent_70%)]" style={{ top: "40%", right: -120, animationDelay: "-6s" }} />
+      <div className="blob h-[420px] w-[420px] animate-blob bg-[radial-gradient(circle,#FFC9DC,transparent_70%)]" style={{ top: -80, left: -100 }} />
+      <div className="blob h-[360px] w-[360px] animate-blob bg-[radial-gradient(circle,#EADFFF,transparent_70%)]" style={{ top: "40%", right: -120, animationDelay: "-6s" }} />
+      <div className="blob h-[300px] w-[300px] animate-blob bg-[radial-gradient(circle,#FFF1B8,transparent_70%)]" style={{ bottom: -60, left: "30%", animationDelay: "-12s" }} />
+
+      {sparkles.map((s, i) => (
+        <span
+          key={`s${i}`}
+          aria-hidden="true"
+          className={`pointer-events-none absolute hidden animate-twinkle select-none sm:block ${s.c}`}
+          style={{ animationDelay: s.d }}
+        >
+          {s.e}
+        </span>
+      ))}
 
       {/* Floating florals with parallax - hidden on small screens to avoid overlap */}
       {florals.map((f, i) => (
         <motion.span
           key={i}
-          className={`pointer-events-none absolute hidden select-none opacity-60 sm:block ${f.c}`}
+          className={`pointer-events-none absolute hidden select-none opacity-80 drop-shadow-[0_6px_10px_rgba(247,112,158,0.25)] sm:block ${f.c}`}
           style={{ x: mouse.x * ((i % 3) + 1) * 18, y: mouse.y * ((i % 3) + 1) * 18 }}
         >
           <motion.span
@@ -88,16 +110,21 @@ export default function Hero() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: easeLux }}
-          className="mb-7 inline-flex items-center gap-2.5 rounded-full border border-blush-300/50 bg-white/60 px-5 py-2 text-[0.72rem] uppercase tracking-[0.25em] text-blush-700"
+          className="sticker mb-7 -rotate-2"
         >
-          <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-olive" />
+          <span className="h-2 w-2 animate-pulse-dot rounded-full bg-blush-400" />
           {eyebrow}
+          <span aria-hidden="true">🧶</span>
         </motion.span>
 
-        <h1 key={titleLine + titleAccent} className="heading-display text-balance text-[clamp(2.6rem,7.2vw,5.8rem)] font-bold leading-[1.03]">
+        <h1 key={titleLine + titleAccent} className="heading-display text-balance text-[clamp(2.6rem,7.2vw,5.6rem)] font-bold leading-[1.05]">
           <SplitText text={titleLine} />
           <br />
-          <SplitText text={titleAccent} className="italic font-medium text-blush-600" delay={0.4} />
+          <SplitText
+            text={titleAccent}
+            className="squiggle font-cute text-[1.18em] font-bold text-blush-500 drop-shadow-[0_3px_0_#FFE1EC]"
+            delay={0.4}
+          />
         </h1>
 
         <motion.p
@@ -114,13 +141,21 @@ export default function Hero() {
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.9, ease: easeLux, delay: 1.0 }}
-            className="mx-auto mt-8 w-full max-w-[280px] sm:mt-10 sm:max-w-[320px]"
+            className="relative mx-auto mt-10 w-full max-w-[280px] rotate-2 sm:mt-12 sm:max-w-[320px]"
           >
-            <Slideshow
-              photos={slides}
-              interval={1000}
-              className="aspect-[4/5] w-full rounded-xl3 border border-blush-200/60 shadow-lift"
-            />
+            {/* Washi-tape corners */}
+            <span aria-hidden="true" className="absolute -left-5 -top-3 z-10 h-7 w-20 -rotate-[28deg] rounded-sm bg-blush-200/90 shadow-sm" />
+            <span aria-hidden="true" className="absolute -right-5 -top-3 z-10 h-7 w-20 rotate-[28deg] rounded-sm bg-butter/90 shadow-sm" />
+            <div className="rounded-xl3 border-[6px] border-white bg-white shadow-[0_10px_0_0_#FFC9DC]">
+              <Slideshow
+                photos={slides}
+                interval={1000}
+                className="aspect-[4/5] w-full rounded-[32px]"
+              />
+            </div>
+            <span aria-hidden="true" className="absolute -bottom-5 -right-5 grid h-14 w-14 animate-bob place-items-center rounded-full border-4 border-white bg-blush-400 text-2xl text-white shadow-soft">
+              ♡
+            </span>
           </motion.div>
         )}
 
@@ -140,16 +175,16 @@ export default function Hero() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1.5 }}
-        className="mt-10 flex flex-col items-center gap-2 text-[0.66rem] uppercase tracking-[0.25em] text-warmgray"
+        className="mt-10 flex flex-col items-center gap-1 font-cute text-xl text-blush-500"
       >
-        <span className="flex h-9 w-6 justify-center rounded-full border border-warmgray/50 pt-2">
-          <motion.span
-            className="h-1.5 w-0.5 rounded-full bg-blush-600"
-            animate={{ y: [0, 10, 0], opacity: [1, 0, 1] }}
-            transition={{ duration: 1.6, repeat: Infinity, ease: easeLux }}
-          />
-        </span>
-        Scroll
+        <motion.span
+          className="text-3xl"
+          animate={{ y: [0, 10, 0], rotate: [0, 20, 0] }}
+          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+        >
+          🧶
+        </motion.span>
+        scroll for cuteness
       </motion.div>
     </header>
   );
