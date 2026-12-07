@@ -33,6 +33,7 @@ class Settings(BaseSettings):
     RESEND_API_KEY: str = ""
     EMAIL_FROM: str = "Viku's Little Loops <onboarding@resend.dev>"
     FRONTEND_URL: str = "http://localhost:5173"
+    ORDER_ALERT_EMAIL: str = ""  # where new-order alerts go (defaults to FIRST_ADMIN_EMAIL)
 
     # Razorpay
     RAZORPAY_KEY_ID: str = ""
