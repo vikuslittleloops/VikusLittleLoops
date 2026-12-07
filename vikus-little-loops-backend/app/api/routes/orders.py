@@ -7,13 +7,14 @@ from datetime import datetime, timezone
 from decimal import Decimal
 
 import razorpay
-from fastapi import APIRouter, Depends, HTTPException, Request, status
-from sqlalchemy import select
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import get_optional_customer
 from app.core.config import settings
 from app.core.database import get_db
+from app.core.email import order_snapshot, send_order_emails
 from app.models.catalog import Product
 from app.models.commerce import Coupon, Customer, Order, OrderItem
 from app.schemas.order import (
@@ -32,6 +33,23 @@ DELIVERY_CHARGE = Decimal("99")  # applied when order subtotal is below the free
 
 def _order_number() -> str:
     return "VLL-" + secrets.token_hex(3).upper()
+
+
+def _mark_paid(db: Session, order: Order, payment_id: str | None, background: BackgroundTasks) -> bool:
+    """Flip an order to paid exactly once (safe if the browser and the webhook
+    race) and queue the confirmation emails. Returns False if it was already paid."""
+    res = db.execute(
+        update(Order)
+        .where(Order.id == order.id, Order.payment_status != "paid")
+        .values(payment_status="paid", status="confirmed",
+                payment_reference=payment_id or Order.payment_reference)
+    )
+    db.commit()
+    if res.rowcount != 1:
+        return False
+    fresh = db.scalar(select(Order).options(selectinload(Order.items)).where(Order.id == order.id))
+    background.add_task(send_order_emails, order_snapshot(fresh))
+    return True
 
 
 def _razorpay_client() -> razorpay.Client:
@@ -144,7 +162,7 @@ def create_order(
 
 
 @router.post("/razorpay/webhook", include_in_schema=False)
-async def razorpay_webhook(request: Request, db: Session = Depends(get_db)):
+async def razorpay_webhook(request: Request, background: BackgroundTasks, db: Session = Depends(get_db)):
     """Razorpay calls this on payment events, so an order is marked paid even
     if the customer closed the browser before the site could confirm it."""
     secret = settings.RAZORPAY_WEBHOOK_SECRET
@@ -180,10 +198,8 @@ async def razorpay_webhook(request: Request, db: Session = Depends(get_db)):
         log.warning("Webhook amount mismatch for %s: got %s paise", order.order_number, payment["amount"])
         return {"status": "amount mismatch"}
 
-    order.payment_reference = payment.get("id") or order.payment_reference
-    order.payment_status = "paid"
-    order.status = "confirmed"
-    db.commit()
+    if not _mark_paid(db, order, payment.get("id"), background):
+        return {"status": "already paid"}
     log.info("Webhook marked %s paid", order.order_number)
     return {"status": "paid"}
 
@@ -192,6 +208,7 @@ async def razorpay_webhook(request: Request, db: Session = Depends(get_db)):
 def verify_payment(
     order_number: str,
     payload: RazorpayVerifyIn,
+    background: BackgroundTasks,
     db: Session = Depends(get_db),
 ):
     """Verify the Razorpay payment signature returned by the frontend widget.
@@ -216,10 +233,7 @@ def verify_payment(
     if not hmac.compare_digest(expected, payload.razorpay_signature):
         raise HTTPException(status_code=400, detail="Payment verification failed — invalid signature")
 
-    order.payment_reference = payload.razorpay_payment_id
-    order.payment_status = "paid"
-    order.status = "confirmed"
-    db.commit()
+    _mark_paid(db, order, payload.razorpay_payment_id, background)
 
     order = db.scalar(
         select(Order).options(selectinload(Order.items)).where(Order.id == order.id)
