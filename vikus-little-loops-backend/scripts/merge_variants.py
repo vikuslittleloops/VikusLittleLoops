@@ -96,20 +96,55 @@ def _merge_group(db, keep_slug, new_slug, name, label, short, members) -> None:
     print(f"Merge: {name} now has {len(members)} {label.lower()} options")
 
 
+# Round 2: the single coasters become one product, one design per option.
+# Sets and bouquets (fruit set, lily/gardenia/sunflower bouquets, bear pair) stay separate.
+GROUPS_V2 = [
+    ("apple-coaster", "crochet-coaster", "Crochet Coaster", "Design",
+     "Pick your favourite crochet coaster — fruity, flowery or cute. 🍎🍋🌻",
+     [("apple-coaster", "Apple", "129", "apple-coaster"),
+      ("lemon-coaster", "Lemon", "99", "lemon-coaster-p1"),
+      ("tomato-coaster", "Tomato", "109", "tomato-coaster-p1"),
+      ("strawberry-coaster", "Strawberry", "119", "strawberry-coaster"),
+      ("orange-coaster", "Orange", "169", "orange-coaster"),
+      ("mango-coaster", "Mango", "179", "mango-coaster"),
+      ("blueberry-coaster", "Blueberry", "149", "blueberry-coaster"),
+      ("sunflower-coaster", "Sunflower", "99", "sunflower-coaster-p1"),
+      ("snowflake-coaster", "Snowflake", "99", "snowflake-coaster"),
+      ("pumpkin-coaster", "Pumpkin", "200", "pumpkin-coaster"),
+      ("kitty-coaster", "Kitty", "200", "kitty-coaster")]),
+]
+LONG_V2 = {
+    "crochet-coaster": (
+        "A handmade crochet coaster for your chai or coffee — choose a design above: apple, lemon, "
+        "tomato, strawberry, orange, mango, blueberry, sunflower, snowflake, pumpkin or kitty.\n\n"
+        "Handmade to order by Viku in small batches — every piece is a little different. Want a "
+        "different colour? Mention it at checkout or DM us on Instagram."
+    ),
+}
+
+ROUNDS = [(MARKER_KEY, GROUPS, {}), ("merge_variants_v2_coasters", GROUPS_V2, LONG_V2)]
+
+
 def main() -> None:
-    db = SessionLocal()
-    try:
-        if db.query(HomepageSection).filter_by(key=MARKER_KEY).first():
-            return
-        for group in GROUPS:
-            _merge_group(db, *group)
-        db.add(HomepageSection(key=MARKER_KEY, title="Size/option merge done", content={}, is_active=False))
-        db.commit()
-    except Exception as exc:  # never block the site from starting
-        db.rollback()
-        print(f"Merge skipped: {exc}")
-    finally:
-        db.close()
+    for marker, groups, longs in ROUNDS:
+        db = SessionLocal()
+        try:
+            if db.query(HomepageSection).filter_by(key=marker).first():
+                continue
+            for group in groups:
+                _merge_group(db, *group)
+            db.flush()  # the session doesn't autoflush; save renamed slugs before looking them up
+            for slug, text in longs.items():
+                product = db.query(Product).filter_by(slug=slug).first()
+                if product:
+                    product.long_description = text
+            db.add(HomepageSection(key=marker, title="Size/option merge done", content={}, is_active=False))
+            db.commit()
+        except Exception as exc:  # never block the site from starting
+            db.rollback()
+            print(f"Merge {marker} skipped: {exc}")
+        finally:
+            db.close()
 
 
 if __name__ == "__main__":
