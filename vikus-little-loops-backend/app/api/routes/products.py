@@ -72,10 +72,14 @@ def list_products(
         stmt = stmt.order_by(Product.is_best_seller.desc(), Product.created_at.desc())
     else:  # featured
         stmt = stmt.order_by(Product.is_featured.desc(), Product.created_at.desc())
+    # Tiebreaker: many products share a created_at (bulk imports), and without a
+    # unique last key Postgres may return the same row on two pages.
+    stmt = stmt.order_by(Product.id.desc())
 
     total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
     rows = db.scalars(
-        stmt.options(selectinload(Product.images), selectinload(Product.category))
+        stmt.options(selectinload(Product.images), selectinload(Product.category),
+                     selectinload(Product.variants))
         .offset((page - 1) * page_size)
         .limit(page_size)
     ).all()

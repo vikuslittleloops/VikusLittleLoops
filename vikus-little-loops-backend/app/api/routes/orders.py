@@ -15,7 +15,7 @@ from app.api.deps import get_optional_customer
 from app.core.config import settings
 from app.core.database import get_db
 from app.core.email import order_snapshot, send_order_emails
-from app.models.catalog import Product
+from app.models.catalog import Product, ProductVariant
 from app.models.commerce import Coupon, Customer, Order, OrderItem
 from app.schemas.order import (
     CheckoutRequest,
@@ -79,15 +79,25 @@ def create_order(
                 status_code=409,
                 detail=f"Only {product.stock} left of {product.name}. Please update your cart.",
             )
-        unit = Decimal(str(product.price))
+        # Products sold in options (size, flower count, ...) must name one, and
+        # that option's own price is what the customer pays.
+        variant = None
+        if item.variant_id is not None:
+            variant = db.get(ProductVariant, item.variant_id)
+            if not variant or variant.product_id != product.id:
+                raise HTTPException(status_code=422, detail=f"That option of {product.name} is no longer available")
+        elif product.variants:
+            raise HTTPException(status_code=422, detail=f"Please choose an option for {product.name}")
+        base = variant.price_override if variant and variant.price_override is not None else product.price
+        unit = Decimal(str(base))
         if product.discount_percent:
             unit = (unit * (Decimal(100) - product.discount_percent) / Decimal(100)).quantize(Decimal("0.01"))
         subtotal += unit * item.quantity
         product.stock -= item.quantity  # reserve inventory
         order_items.append(OrderItem(
             product_id=product.id,
-            variant_id=item.variant_id,
-            product_name=product.name,
+            variant_id=variant.id if variant else None,
+            product_name=f"{product.name} — {variant.variant_name}" if variant else product.name,
             unit_price=unit,
             quantity=item.quantity,
         ))
