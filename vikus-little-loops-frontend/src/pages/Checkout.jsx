@@ -6,7 +6,7 @@ import { z } from "zod";
 import { motion } from "framer-motion";
 import { FiCheckCircle, FiShield, FiCreditCard } from "react-icons/fi";
 import Button from "@/components/ui/Button";
-import { useCart } from "@/context/CartContext";
+import { cartKey, useCart } from "@/context/CartContext";
 import { useCustomerAuth } from "@/context/CustomerAuthContext";
 import { useToast } from "@/context/ToastContext";
 import { inr } from "@/lib/format";
@@ -176,7 +176,7 @@ export default function Checkout() {
     try {
       const payload = {
         ...form,
-        items: items.map((i) => ({ product_id: i.product_id, quantity: i.quantity })),
+        items: items.map((i) => ({ product_id: i.product_id, variant_id: i.variant_id ?? null, quantity: i.quantity })),
       };
       const { data } = await customerApi.post("/orders", payload);
       order = data;
@@ -316,13 +316,13 @@ export default function Checkout() {
           <h3 className="font-display text-xl">Your Order</h3>
           <div className="mt-5 space-y-4">
             {items.map((i) => (
-              <div key={i.product_id} className="flex items-center gap-3">
+              <div key={cartKey(i)} className="flex items-center gap-3">
                 <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-lg bg-blush-100">
                   {i.image ? <img src={i.image} alt="" className="h-full w-full object-cover" /> : <span className="text-2xl">{i.emoji}</span>}
                 </span>
                 <div className="flex-1 text-sm">
                   <p className="font-medium">{i.name}</p>
-                  <p className="text-ink-soft">Qty {i.quantity}</p>
+                  <p className="text-ink-soft">{i.variant_name ? `${i.option_label || "Option"}: ${i.variant_name} · ` : ""}Qty {i.quantity}</p>
                 </div>
                 <span className="font-serif font-medium">{inr(i.price * i.quantity)}</span>
               </div>

@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { FiMinus, FiPlus, FiTrash2 } from "react-icons/fi";
 import Button from "@/components/ui/Button";
-import { useCart } from "@/context/CartContext";
+import { cartKey, useCart } from "@/context/CartContext";
 import { inr } from "@/lib/format";
 
 export default function Cart() {
@@ -27,7 +27,7 @@ export default function Cart() {
         <div className="space-y-4">
           {items.map((i) => (
             <motion.div
-              key={i.product_id}
+              key={cartKey(i)}
               layout
               className="flex items-start gap-4 rounded-xl2 border border-blush-200/50 bg-ivory/70 p-4 shadow-soft sm:items-center sm:gap-5 sm:p-5"
             >
@@ -39,14 +39,15 @@ export default function Cart() {
                   <Link to={`/product/${i.slug}`} className="font-display text-base leading-snug sm:text-lg">{i.name}</Link>
                   <p className="shrink-0 font-serif text-base font-semibold sm:text-xl">{inr(i.price * i.quantity)}</p>
                 </div>
+                {i.variant_name && <p className="text-sm text-ink">{i.option_label || "Option"}: {i.variant_name}</p>}
                 <p className="text-sm text-ink-soft">{inr(i.price)}</p>
                 <div className="mt-2 flex items-center gap-3">
                   <div className="flex items-center rounded-full border border-blush-300/60 bg-white/60">
-                    <button onClick={() => setQty(i.product_id, i.quantity - 1)} className="flex h-9 w-9 items-center justify-center"><FiMinus size={14} /></button>
+                    <button onClick={() => setQty(cartKey(i), i.quantity - 1)} className="flex h-9 w-9 items-center justify-center"><FiMinus size={14} /></button>
                     <span className="w-7 text-center text-sm">{i.quantity}</span>
-                    <button onClick={() => setQty(i.product_id, i.quantity + 1)} className="flex h-9 w-9 items-center justify-center"><FiPlus size={14} /></button>
+                    <button onClick={() => setQty(cartKey(i), i.quantity + 1)} className="flex h-9 w-9 items-center justify-center"><FiPlus size={14} /></button>
                   </div>
-                  <button onClick={() => remove(i.product_id)} className="flex items-center gap-1.5 text-sm text-warmgray hover:text-blush-600">
+                  <button onClick={() => remove(cartKey(i))} className="flex items-center gap-1.5 text-sm text-warmgray hover:text-blush-600">
                     <FiTrash2 size={15} /> Remove
                   </button>
                 </div>

@@ -28,6 +28,14 @@ export default function Product() {
   const [activeImg, setActiveImg] = useState(0);
   const [qty, setQty] = useState(1);
   const [selectedVariant, setSelectedVariant] = useState(null);
+  const [nudge, setNudge] = useState(false);
+
+  // A new product page starts with no option chosen.
+  useEffect(() => {
+    setSelectedVariant(null);
+    setNudge(false);
+    setActiveImg(0);
+  }, [slug]);
 
   // Track recently viewed once the product loads.
   useEffect(() => {
@@ -77,10 +85,21 @@ export default function Product() {
 
   const productVariants = (data.variants || []).filter((v) => v.variant_name);
 
-  // Effective price: use variant's price_override if one is selected, else base price.
-  const effectivePrice = selectedVariant?.price_override
-    ? Number(selectedVariant.price_override)
-    : p.displayPrice;
+  // Products sold in options (size, flower count, ...): the shopper must pick
+  // one, and each option can carry its own price. All options of a product
+  // share one label, stored on each option as color_label (e.g. "Size").
+  const hasOptions = productVariants.length > 0;
+  const labels = [...new Set(productVariants.map((v) => v.color_label).filter(Boolean))];
+  const optionLabel = labels.length === 1 ? labels[0] : "Option";
+  const showChipLabel = labels.length > 1;
+  const discount = Number(data.discount_percent || 0);
+  const optionPrice = (v) =>
+    v?.price_override != null
+      ? Math.round(Number(v.price_override) * (100 - discount)) / 100
+      : p.displayPrice;
+  const fromPrice = hasOptions ? Math.min(...productVariants.map(optionPrice)) : p.displayPrice;
+  const needsOption = hasOptions && !selectedVariant;
+  const effectivePrice = selectedVariant ? optionPrice(selectedVariant) : fromPrice;
 
   // Active image: variant photo takes priority when a variant is selected
   const activeImageUrl = selectedVariant?.image_url
@@ -93,16 +112,29 @@ export default function Product() {
     product_id: p.id,
     slug: p.slug,
     name: p.name,
-    image: p.image,
+    image: selectedVariant?.image_url || p.image,
     emoji: p.emoji,
     price: effectivePrice,
     stock: p.stock,
+    ...(selectedVariant && {
+      variant_id: selectedVariant.id,
+      variant_name: selectedVariant.variant_name,
+      option_label: optionLabel,
+    }),
   };
 
+  // Returns false (and points the shopper at the picker) when an option is needed.
   const addToCart = () => {
-    if (out) return;
+    if (out) return false;
+    if (needsOption) {
+      setNudge(true);
+      toast(`Please choose a ${optionLabel.toLowerCase()} first`);
+      document.getElementById("option-picker")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return false;
+    }
     add(mini, qty);
-    toast(`${p.name} added to cart`);
+    toast(`${p.name}${selectedVariant ? ` (${selectedVariant.variant_name})` : ""} added to cart`);
+    return true;
   };
 
   const toggleWish = () => {
@@ -164,11 +196,9 @@ export default function Product() {
           </motion.h1>
 
           <motion.div variants={fadeUp} className="mt-5 font-serif text-3xl font-semibold">
+            {needsOption && <span className="mr-2 text-lg font-normal text-ink-soft">From</span>}
             {inr(effectivePrice)}
-            {p.oldPrice && <span className="ml-3 text-xl font-normal text-warmgray line-through">{inr(p.oldPrice)}</span>}
-            {selectedVariant?.price_override && (
-              <span className="ml-3 text-sm font-normal text-olive-deep">(variant price)</span>
-            )}
+            {p.oldPrice && !hasOptions && <span className="ml-3 text-xl font-normal text-warmgray line-through">{inr(p.oldPrice)}</span>}
           </motion.div>
 
           <motion.p variants={fadeUp} className="mt-3 text-sm">
@@ -192,44 +222,48 @@ export default function Product() {
             </motion.p>
           )}
 
-          {/* Variants */}
-          {productVariants.length > 0 && (
-            <motion.div variants={fadeUp} className="mt-6">
+          {/* Options (size, flower count, ...) */}
+          {hasOptions && (
+            <motion.div variants={fadeUp} id="option-picker" className="mt-6">
               <p className="mb-3 text-[0.72rem] uppercase tracking-[0.18em] text-ink-soft">
-                Available options
+                {optionLabel}
+                {selectedVariant ? (
+                  <span className="ml-2 normal-case tracking-normal text-ink">: {selectedVariant.variant_name}</span>
+                ) : (
+                  <span className={`ml-2 normal-case tracking-normal ${nudge ? "font-semibold text-blush-700" : "text-ink-soft"}`}>
+                    — please choose one
+                  </span>
+                )}
               </p>
-              <div className="flex flex-wrap gap-2">
+              <div className={`flex flex-wrap gap-2 rounded-2xl transition ${nudge && needsOption ? "ring-2 ring-blush-400 ring-offset-4 ring-offset-cream" : ""}`}>
                 {productVariants.map((v) => {
                   const active = selectedVariant?.id === v.id;
                   return (
                     <button
                       key={v.id}
                       type="button"
-                      onClick={() => setSelectedVariant(active ? null : v)}
-                      className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition-all duration-200 ${
+                      aria-pressed={active}
+                      onClick={() => { setSelectedVariant(v); setNudge(false); }}
+                      className={`flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm transition-all duration-200 ${
                         active
-                          ? "border-blush-500 bg-blush-500/10 text-blush-600 font-medium shadow-glow"
+                          ? "border-blush-500 bg-blush-500/10 font-medium text-blush-700 shadow-glow"
                           : "border-blush-200/60 bg-white/60 text-ink hover:border-blush-400 hover:bg-white"
                       }`}
                     >
                       {v.image_url && (
-                        <img src={v.image_url} alt="" className="h-6 w-6 rounded-full object-cover border border-blush-200/60" />
+                        <img src={v.image_url} alt="" className="h-6 w-6 rounded-full border border-blush-200/60 object-cover" />
                       )}
                       <span>{v.variant_name}</span>
-                      {v.color_label && (
+                      {showChipLabel && v.color_label && (
                         <span className="text-xs text-ink-soft opacity-70">· {v.color_label}</span>
                       )}
-                      {active && <span className="ml-0.5 text-blush-500">✓</span>}
+                      <span className={`text-xs ${active ? "text-blush-700" : "text-ink-soft"}`}>{inr(optionPrice(v))}</span>
                     </button>
                   );
                 })}
               </div>
-              {selectedVariant?.price_override && (
-                <p className="mt-2 text-xs text-olive-deep">Price updated for this variant</p>
-              )}
             </motion.div>
           )}
-
           {/* Quantity */}
           <motion.div variants={fadeUp} className="mt-7 flex items-center gap-4">
             <div className="flex items-center rounded-full border border-blush-300/60 bg-white/60">
@@ -246,7 +280,7 @@ export default function Product() {
               {out ? "Sold Out" : "Add to Cart"}
             </Button>
             <button
-              onClick={() => { addToCart(); navigate("/cart"); }}
+              onClick={() => { if (addToCart()) navigate("/cart"); }}
               disabled={out}
               className="flex-1 rounded-full border border-blush-300/60 bg-white/60 px-5 py-4 text-[0.84rem] uppercase tracking-[0.12em] text-ink transition hover:bg-white disabled:opacity-50 sm:flex-none sm:px-7"
             >
