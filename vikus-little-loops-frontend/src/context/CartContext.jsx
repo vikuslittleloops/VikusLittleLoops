@@ -5,6 +5,8 @@ const KEY = "vll_cart";
 const FREE_DELIVERY_THRESHOLD = 499;
 const DELIVERY_CHARGE = 99;
 
+export const cartKey = (i) => `${i.product_id}:${i.variant_id ?? ""}`;
+
 export function CartProvider({ children }) {
   const [items, setItems] = useState(() => {
     try {
@@ -19,12 +21,14 @@ export function CartProvider({ children }) {
     localStorage.setItem(KEY, JSON.stringify(items));
   }, [items]);
 
+  // A product bought in two options (e.g. Small and Large) is two cart lines.
   const add = (product, qty = 1) => {
+    const key = cartKey(product);
     setItems((prev) => {
-      const found = prev.find((i) => i.product_id === product.product_id);
+      const found = prev.find((i) => cartKey(i) === key);
       if (found) {
         return prev.map((i) =>
-          i.product_id === product.product_id ? { ...i, quantity: i.quantity + qty } : i
+          cartKey(i) === key ? { ...i, quantity: i.quantity + qty } : i
         );
       }
       return [...prev, { ...product, quantity: qty }];
@@ -32,12 +36,12 @@ export function CartProvider({ children }) {
     setOpen(true);
   };
 
-  const remove = (product_id) => setItems((prev) => prev.filter((i) => i.product_id !== product_id));
+  const remove = (key) => setItems((prev) => prev.filter((i) => cartKey(i) !== key));
 
-  const setQty = (product_id, quantity) =>
+  const setQty = (key, quantity) =>
     setItems((prev) =>
       prev
-        .map((i) => (i.product_id === product_id ? { ...i, quantity: Math.max(1, quantity) } : i))
+        .map((i) => (cartKey(i) === key ? { ...i, quantity: Math.max(1, quantity) } : i))
         .filter((i) => i.quantity > 0)
     );
 

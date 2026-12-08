@@ -68,11 +68,21 @@ function QuickViewModal({ slug, onClose }) {
                   <p className="text-[0.7rem] uppercase tracking-[0.16em] text-olive-deep">{p.categoryName}</p>
                   <h3 className="mt-1 font-display text-2xl">{p.name}</h3>
                   <div className="mt-3 font-serif text-2xl font-semibold">
+                    {data.variants?.some((v) => v.variant_name) && <span className="mr-1.5 text-base font-normal text-ink-soft">From</span>}
                     {inr(p.displayPrice)}
                     {p.oldPrice && <span className="ml-2 text-base font-normal text-warmgray line-through">{inr(p.oldPrice)}</span>}
                   </div>
                   {data.short_description && <p className="mt-4 font-serif text-base text-ink-soft">{data.short_description}</p>}
                   <div className="mt-6 flex items-center gap-3">
+                    {data.variants?.some((v) => v.variant_name) ? (
+                    <Link
+                      to={`/product/${p.slug}`}
+                      onClick={onClose}
+                      className="flex items-center gap-2 rounded-full bg-gradient-to-br from-blush-400 to-blush-600 px-7 py-3.5 text-sm uppercase tracking-[0.12em] text-white transition hover:shadow-lift"
+                    >
+                      <FiShoppingBag size={16} /> Choose options
+                    </Link>
+                    ) : (
                     <button
                       onClick={() => { add({ product_id: p.id, slug: p.slug, name: p.name, image: p.image, emoji: p.emoji, price: p.displayPrice, stock: p.stock }); toast(`${p.name} added to cart`); onClose(); }}
                       disabled={p.stock === 0}
@@ -80,6 +90,8 @@ function QuickViewModal({ slug, onClose }) {
                     >
                       <FiShoppingBag size={16} /> {p.stock === 0 ? "Sold out" : "Add to Cart"}
                     </button>
+                    )}
+
                     <button
                       onClick={() => { toggle({ product_id: p.id, slug: p.slug, name: p.name, image: p.image, emoji: p.emoji, price: p.displayPrice }); toast(has(p.id) ? "Removed from wishlist" : "Saved to wishlist", "wish"); }}
                       className="grid h-12 w-12 place-items-center rounded-full border border-blush-300/60 bg-white/60 text-ink-soft hover:text-blush-600"
