@@ -17,6 +17,11 @@ export default function ProductCard({ product }) {
   const navigate = useNavigate();
   const wished = has(p.id);
   const out = p.stock === 0;
+  // Sold in options (size, flower count, ...): the shopper picks one on the product page.
+  const options = (product.variants || []).filter((v) => v.variant_name);
+  const hasOptions = options.length > 0;
+  const labels = [...new Set(options.map((v) => v.color_label).filter(Boolean))];
+  const optionLabel = (labels.length === 1 ? labels[0] : "option").toLowerCase();
 
   const mini = {
     product_id: p.id,
@@ -32,6 +37,7 @@ export default function ProductCard({ product }) {
     e.preventDefault();
     e.stopPropagation();
     if (out) return;
+    if (hasOptions) return navigate(`/product/${p.slug}`);
     add(mini);
     toast(`${p.name} added to cart`);
   };
@@ -40,6 +46,7 @@ export default function ProductCard({ product }) {
     e.preventDefault();
     e.stopPropagation();
     if (out) return;
+    if (hasOptions) return navigate(`/product/${p.slug}`);
     add(mini);
     navigate("/cart");
   };
@@ -127,8 +134,9 @@ export default function ProductCard({ product }) {
             <Link to={`/product/${p.slug}`}>{p.name}</Link>
           </h3>
           <div className="mt-1 font-serif text-base font-semibold sm:mt-2 sm:text-2xl">
+            {hasOptions && <span className="mr-1 text-xs font-normal text-ink-soft sm:text-sm">From</span>}
             {inr(p.displayPrice)}
-            {p.oldPrice && (
+            {p.oldPrice && !hasOptions && (
               <span className="ml-1.5 text-xs font-normal text-warmgray line-through sm:ml-2 sm:text-base">{inr(p.oldPrice)}</span>
             )}
           </div>
@@ -140,7 +148,7 @@ export default function ProductCard({ product }) {
               className="flex h-9 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border-[1.5px] border-blush-400 bg-white text-[0.78rem] font-semibold text-blush-700 transition-all duration-200 hover:border-blush-500 hover:bg-blush-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blush-300 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:h-11 sm:text-sm"
             >
               <FiShoppingBag size={15} className="shrink-0" />
-              {out ? "Sold out" : "Add to cart"}
+              {out ? "Sold out" : hasOptions ? `Choose ${optionLabel}` : "Add to cart"}
             </button>
             {!out && (
               <button
