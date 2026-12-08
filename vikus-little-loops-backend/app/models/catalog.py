@@ -124,7 +124,7 @@ class Product(Base, TimestampMixin):
         back_populates="product", cascade="all, delete-orphan", order_by="ProductImage.sort_order"
     )
     variants: Mapped[list["ProductVariant"]] = relationship(
-        back_populates="product", cascade="all, delete-orphan"
+        back_populates="product", cascade="all, delete-orphan", order_by="ProductVariant.id"
     )
     reviews: Mapped[list["Review"]] = relationship(back_populates="product", cascade="all, delete-orphan")  # type: ignore[name-defined]  # noqa: F821
 
