@@ -221,6 +221,7 @@ class ProductListOut(BaseModel):
     is_new_arrival: bool
     category: CategoryMini | None = None
     images: list[ProductImageOut] = []
+    variants: list[ProductVariantOut] = []
 
 
 class Paginated(BaseModel):
