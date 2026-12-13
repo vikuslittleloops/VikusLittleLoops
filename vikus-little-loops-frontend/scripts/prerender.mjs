@@ -29,6 +29,7 @@ const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const money = (n) => `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
 const abs = (u) => (!u ? null : u.startsWith("http") ? u : SITE_URL + u);
+const webp = (u) => (u ? u.replace(/(\/ig\/[^?#]+)\.jpe?g$/i, "$1.webp") : u); // half-size copies made from the shop photos
 const ld = (obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, "\\u003c")}</script>`;
 
 async function get(path, tries = 4) {
@@ -113,7 +114,7 @@ const organization = {
   name: SITE_NAME,
   url: SITE_URL + "/",
   logo: `${SITE_URL}/logo-192.png`,
-  image: `${SITE_URL}/mascot.png`,
+  image: `${SITE_URL}/og-image.jpg`,
   description: HOME_DESCRIPTION,
   founder: { "@type": "Person", name: MAKER },
   sameAs: [INSTAGRAM_URL],
@@ -144,7 +145,7 @@ function productCards(products) {
     const prices = optionPrices(p);
     const from = Math.min(...prices);
     const img = primaryImage(p);
-    return `<li><a href="/product/${esc(p.slug)}">${img ? `<img src="${esc(img)}" alt="Handmade crochet ${esc(p.name)}" width="300" height="225" loading="lazy" />` : ""}<span>${esc(p.name)}</span></a> — ${prices.length > 1 ? "from " : ""}${money(from)}</li>`;
+    return `<li><a href="/product/${esc(p.slug)}">${img ? `<img src="${esc(webp(img))}" alt="Handmade crochet ${esc(p.name)}" width="300" height="225" loading="lazy" decoding="async" />` : ""}<span>${esc(p.name)}</span></a> — ${prices.length > 1 ? "from " : ""}${money(from)}</li>`;
   }).join("")}</ul>`;
 }
 
@@ -216,7 +217,7 @@ function productPage(p, categories) {
 <h1>${esc(p.name)}</h1>
 <p>${opts.length ? "From " : ""}${money(low)}${opts.length ? ` — ${opts.map((v, i) => `${esc(v.variant_name)}: ${money(prices[i])}`).join(", ")}` : ""}</p>
 <p>${inStock ? "In stock — made to order" : "Currently sold out"}</p>
-${images.slice(0, 4).map((u, i) => `<img src="${esc(u)}" alt="Handmade crochet ${esc(p.name)}${i ? ` — photo ${i + 1}` : ""}" width="800" height="600" ${i ? 'loading="lazy"' : ""} />`).join("\n")}
+${images.slice(0, 4).map((u, i) => `<img src="${esc(webp(u))}" alt="Handmade crochet ${esc(p.name)}${i ? ` — photo ${i + 1}` : ""}" width="800" height="600" ${i ? 'loading="lazy"' : ""} />`).join("\n")}
 ${p.short_description ? `<p>${esc(p.short_description)}</p>` : ""}
 ${longText}
 ${opts.length ? `<p>${esc(optionLabel[0] || "Options")}: ${opts.map((v) => esc(v.variant_name)).join(", ")}</p>` : ""}
@@ -257,7 +258,7 @@ ${productCards(products)}</main>`,
 
 function shopPage(categories, products) {
   return {
-    path: "/shop", title: SHOP_TITLE, description: SHOP_DESCRIPTION, image: primaryImage(products[0] || {}),
+    path: "/shop", title: SHOP_TITLE, description: SHOP_DESCRIPTION, image: "/og-image.jpg",
     body: `<main><h1>Shop All Handmade Crochet</h1>
 <p>Handmade crochet gifts, made to order: flower bouquets, gift hampers, phone cases, bags, earrings and more.</p>
 ${categoryNav(categories)}${productCards(products)}</main>`,
@@ -268,7 +269,7 @@ ${categoryNav(categories)}${productCards(products)}</main>`,
 function homePage(categories, products) {
   const picks = products.filter((p) => p.is_best_seller || p.is_featured || p.is_new_arrival).slice(0, 12);
   return {
-    path: "/", title: HOME_TITLE, description: HOME_DESCRIPTION, image: "/mascot.png",
+    path: "/", title: HOME_TITLE, description: HOME_DESCRIPTION, image: "/og-image.jpg",
     body: `<main><h1>Handmade Crochet Gifts by ${esc(SITE_NAME)}</h1>
 <p>${esc(HOME_DESCRIPTION)}</p>
 <h2>Shop by category</h2>${categoryNav(categories)}
@@ -297,7 +298,7 @@ ${faqs.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join("\n")}
 }
 
 function simplePage(path, title, description) {
-  return { path, title: `${title} | ${SITE_NAME}`, description, body: "" };
+  return { path, title: `${title} | ${SITE_NAME}`, description, image: "/og-image.jpg", body: "" };
 }
 
 function llmsTxt(categories, byCat) {
