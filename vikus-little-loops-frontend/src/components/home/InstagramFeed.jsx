@@ -20,7 +20,7 @@ function PostTile({ p, i }) {
         <div className="relative aspect-square overflow-hidden rounded-[20px]" style={{ background: p.tint }}>
           {!noPhoto ? (
             <img
-              src={`/ig/${p.slug}.jpg`}
+              src={`/ig/${p.slug}.webp`}
               alt={p.title}
               loading="lazy"
               onError={() => setNoPhoto(true)}

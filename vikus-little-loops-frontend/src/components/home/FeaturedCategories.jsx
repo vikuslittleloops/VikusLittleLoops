@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { fadeUp, stagger, reveal } from "@/lib/motion";
 import { useCategories } from "@/lib/hooks";
+import { img } from "@/lib/format";
 
 // Subtle mouse-follow 3D tilt.
 function TiltCard({ children }) {
@@ -72,7 +73,7 @@ export default function FeaturedCategories() {
                 className={`group relative flex min-h-[280px] flex-col justify-end overflow-hidden rounded-xl2 bg-gradient-to-br ${GRADIENTS[i % GRADIENTS.length]} p-8 text-ink shadow-soft transition-shadow duration-500 ease-lux hover:shadow-lift`}
               >
                 {c.image_url ? (
-                  <img src={c.image_url} alt={c.name} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                  <img src={img(c.image_url)} alt={c.name} loading="lazy" decoding="async"  className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                 ) : (
                   <span className="absolute right-7 top-7 text-6xl opacity-90 transition-transform duration-700 ease-lux group-hover:-rotate-12 group-hover:scale-110">
                     {c.emoji || "🧶"}
