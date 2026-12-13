@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { img } from "@/lib/format";
 
 /**
  * Crossfading slideshow — cycles through photos automatically.
@@ -20,7 +21,7 @@ export default function Slideshow({ photos = [], interval = 1000, className = ""
       {photos.map((src, i) => (
         <img
           key={src + i}
-          src={src}
+          src={img(src)}
           alt=""
           loading={i === 0 ? "eager" : "lazy"}
           className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
