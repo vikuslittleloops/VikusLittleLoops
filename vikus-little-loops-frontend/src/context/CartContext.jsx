@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { gaItem, track } from "@/lib/analytics";
 
 const CartContext = createContext(null);
 const KEY = "vll_cart";
@@ -34,6 +35,8 @@ export function CartProvider({ children }) {
       return [...prev, { ...product, quantity: qty }];
     });
     setOpen(true);
+    const it = gaItem(product, qty);
+    track("add_to_cart", { currency: "INR", value: it.price * qty, items: [it] });
   };
 
   const remove = (key) => setItems((prev) => prev.filter((i) => cartKey(i) !== key));
