@@ -7,6 +7,7 @@ import Button from "@/components/ui/Button";
 import Seo from "@/components/Seo";
 import { fadeUp, stagger, reveal } from "@/lib/motion";
 import { useFaqs } from "@/lib/hooks";
+import { FAQS } from "@/lib/seoContent";
 
 const schema = z.object({
   name: z.string().min(2, "Please enter your name"),
@@ -14,12 +15,9 @@ const schema = z.object({
   message: z.string().min(10, "Tell us a little more"),
 });
 
-/* Fallback until FAQs are added in Admin → Site Content. */
-const DEFAULT_FAQS = [
-  ["How long does a custom order take?", "Usually 1–2 weeks depending on complexity. We'll always share a timeline before starting."],
-  ["Do you ship worldwide?", "Yes! Shipping is calculated at checkout, with free gift wrapping on every order."],
-  ["Can I request a specific colour?", "Absolutely — use the Custom Order page or message us on Instagram."],
-];
+/* Fallback until FAQs are added in Admin → Site Content. Shared with the
+   build-time page generator, which publishes them as FAQ structured data. */
+const DEFAULT_FAQS = FAQS;
 
 export default function Contact() {
   const { data: apiFaqs } = useFaqs();
@@ -29,7 +27,7 @@ export default function Contact() {
 
   return (
     <main className="container-lux pb-16 pt-28 sm:pb-28 sm:pt-36">
-      <Seo title="Contact" description="Questions, custom ideas, or just want to say hi? Reach Viku's Little Loops via Instagram, WhatsApp, or email." />
+      <Seo title="Contact & FAQ — Delivery, Gift Wrapping, Custom Crochet Orders" description="Answers about delivery times, free gift wrapping, custom colours and crochet phone cases — or reach Viku's Little Loops via Instagram, WhatsApp or email." url="/contact" />
       <header className="text-center">
         <span className="text-[0.72rem] uppercase tracking-[0.2em] text-olive-deep">Say Hello</span>
         <h1 className="heading-display mt-3 text-[clamp(2.4rem,5.5vw,4rem)]">Let's Chat</h1>

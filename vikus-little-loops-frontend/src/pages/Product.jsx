@@ -15,6 +15,7 @@ import Reviews from "@/components/product/Reviews";
 import RecentlyViewed from "@/components/product/RecentlyViewed";
 import Seo from "@/components/Seo";
 import { INSTAGRAM_DM_URL } from "@/lib/instagram";
+import { categoryPath, productDescription, productTitle } from "@/lib/seoContent";
 
 export default function Product() {
   const { slug } = useParams();
@@ -145,12 +146,23 @@ export default function Product() {
   return (
     <main className="container-lux pb-16 pt-28 sm:pb-28 sm:pt-36">
       <Seo
-        title={p.name}
-        description={data.short_description || data.long_description || `${p.name} — handmade crochet by Viku's Little Loops.`}
+        title={productTitle(data)}
+        description={productDescription(data, fromPrice)}
+        url={`/product/${data.slug}`}
         image={p.image}
         type="product"
       />
-      <Link to="/shop" className="text-sm text-ink-soft hover:text-blush-600">← Back to shop</Link>
+      <nav aria-label="Breadcrumb" className="text-sm text-ink-soft">
+        <Link to="/shop" className="hover:text-blush-600">Shop</Link>
+        {data.category?.slug && (
+          <>
+            <span className="mx-1.5 text-warmgray">/</span>
+            <Link to={categoryPath(data.category.slug)} className="hover:text-blush-600">{data.category.name}</Link>
+          </>
+        )}
+        <span className="mx-1.5 text-warmgray">/</span>
+        <span className="text-ink">{p.name}</span>
+      </nav>
 
       <div className="mt-6 grid gap-12 lg:grid-cols-2">
         {/* Gallery */}
@@ -163,7 +175,7 @@ export default function Product() {
             style={{ aspectRatio: "4/3" }}
           >
             {activeImageUrl ? (
-              <img src={activeImageUrl} alt={p.name} className="h-full w-full object-cover" />
+              <img src={activeImageUrl} alt={`Handmade crochet ${p.name}${selectedVariant ? ` — ${selectedVariant.variant_name}` : ""}`} className="h-full w-full object-cover" />
             ) : (
               <span className="absolute inset-0 grid place-items-center text-[9rem]">{p.emoji}</span>
             )}
@@ -179,7 +191,7 @@ export default function Product() {
                     activeImg === i ? "border-blush-500" : "border-transparent opacity-70"
                   }`}
                 >
-                  <img src={im.url} alt="" className="h-full w-full object-cover" />
+                  <img src={im.url} alt={`${p.name} — photo ${i + 1}`} loading="lazy" className="h-full w-full object-cover" />
                 </button>
               ))}
             </div>

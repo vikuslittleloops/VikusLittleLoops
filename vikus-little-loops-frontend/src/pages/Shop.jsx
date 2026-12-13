@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { FiSearch } from "react-icons/fi";
 import ProductCard from "@/components/ui/ProductCard";
 import Seo from "@/components/Seo";
 import { stagger } from "@/lib/motion";
 import { useAllProducts, useCategories } from "@/lib/hooks";
+import { CATEGORY_SEO, SHOP_DESCRIPTION, SHOP_TITLE, categoryPath } from "@/lib/seoContent";
 
 const SORTS = [
   ["featured", "Featured"],
@@ -18,18 +19,40 @@ const SORTS = [
 export default function Shop() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState("");
+  const navigate = useNavigate();
+  const { slug } = useParams(); // set on /category/:slug pages
 
-  const categoryId = searchParams.get("category") || "";
   const sort = searchParams.get("sort") || "featured";
-
   const { data: categories } = useCategories();
-  const { data, isLoading, isError, hasNextPage, fetchNextPage, isFetchingNextPage } = useAllProducts({
+  const category = slug ? categories?.find((c) => c.slug === slug) : null;
+  const categoryId = category ? String(category.id) : "";
+  const unknownCategory = Boolean(slug && categories && !category);
+  const waitingForCategory = Boolean(slug && !categories);
+  const seo = category ? CATEGORY_SEO[category.slug] : null;
+
+  // Old links (/shop?category=3) move to the category's own page.
+  const legacyId = searchParams.get("category");
+  useEffect(() => {
+    if (!legacyId || !categories) return;
+    const c = categories.find((x) => String(x.id) === legacyId);
+    const next = new URLSearchParams(searchParams);
+    next.delete("category");
+    const qs = next.toString();
+    navigate((c ? categoryPath(c.slug) : "/shop") + (qs ? `?${qs}` : ""), { replace: true });
+  }, [legacyId, categories]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const goCategory = (c) => {
+    const qs = searchParams.toString();
+    navigate((c ? categoryPath(c.slug) : "/shop") + (qs ? `?${qs}` : ""));
+  };
+  const { data, isLoading: loadingProducts, isError, hasNextPage, fetchNextPage, isFetchingNextPage } = useAllProducts({
     page_size: 24,
     sort,
     ...(categoryId ? { category_id: Number(categoryId) } : {}),
     ...(search ? { search } : {}),
   });
-  const products = data?.pages.flatMap((pg) => pg.items) || [];
+  const isLoading = loadingProducts || waitingForCategory;
+  const products = unknownCategory ? [] : data?.pages.flatMap((pg) => pg.items) || [];
   const total = data?.pages[0]?.total ?? 0;
 
   // Load the next batch automatically when the user nears the bottom.
@@ -54,22 +77,42 @@ export default function Shop() {
 
   return (
     <main className="container-lux pb-16 pt-28 sm:pb-28 sm:pt-36">
-      <Seo title="Shop" description="Browse all handmade crochet pieces — tulips, sakura charms, hairbands, bag charms, rings, and curated gift sets." />
+      {category ? (
+        <Seo
+          title={seo?.title || `Handmade Crochet ${category.name}`}
+          description={seo?.intro || SHOP_DESCRIPTION}
+          url={categoryPath(category.slug)}
+        />
+      ) : (
+        <Seo title={SHOP_TITLE} description={SHOP_DESCRIPTION} url="/shop" noindex={unknownCategory} />
+      )}
       <header className="mb-8 text-center sm:mb-12">
-        <span className="text-[0.72rem] uppercase tracking-[0.2em] text-olive-deep">The Boutique</span>
-        <h1 className="heading-display mt-3 text-[clamp(2rem,5vw,3.4rem)]">Shop All Handmade</h1>
+        <span className="text-[0.72rem] uppercase tracking-[0.2em] text-olive-deep">
+          {category ? "Handmade Crochet" : "The Boutique"}
+        </span>
+        <h1 className="heading-display mt-3 text-[clamp(2rem,5vw,3.4rem)]">
+          {category ? seo?.h1 || category.name : unknownCategory ? "Category not found" : "Shop All Handmade Crochet"}
+        </h1>
+        {category && seo?.intro && (
+          <p className="mx-auto mt-4 max-w-2xl font-serif text-lg leading-relaxed text-ink-soft">{seo.intro}</p>
+        )}
+        {!slug && (
+          <p className="mx-auto mt-4 max-w-2xl font-serif text-lg leading-relaxed text-ink-soft">
+            Handmade crochet gifts, made to order: flower bouquets, gift hampers, phone cases, bags, earrings and more.
+          </p>
+        )}
       </header>
 
       {/* Toolbar */}
       <div className="mb-8 flex flex-col gap-4 sm:mb-10">
         <div className="flex flex-wrap justify-center gap-2 sm:gap-2.5">
-          <Chip label="All" active={!categoryId} onClick={() => setParam("category", "")} />
+          <Chip label="All" active={!slug} onClick={() => goCategory(null)} />
           {categories?.map((c) => (
             <Chip
               key={c.id}
               label={`${c.emoji || ""} ${c.name}`.trim()}
               active={categoryId === String(c.id)}
-              onClick={() => setParam("category", String(c.id))}
+              onClick={() => goCategory(c)}
             />
           ))}
         </div>

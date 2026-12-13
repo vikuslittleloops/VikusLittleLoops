@@ -23,10 +23,7 @@ export default function Home() {
 
   return (
     <>
-      <Seo
-        title={null}
-        description="Beautiful handmade crochet accessories designed to make every moment memorable. Tulips, sakura charms, hairbands, gift sets & more — handmade with love."
-      />
+      <Seo title={null} url="/" />
       <Hero />
 
       {/* Marquee strip */}
