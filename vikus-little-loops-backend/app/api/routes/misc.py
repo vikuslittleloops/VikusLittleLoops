@@ -1,15 +1,17 @@
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_admin
 from app.core.database import get_db
+from app.core.email import send_contact_email, send_custom_order_email
 from app.models.admin import Admin
 from app.models.commerce import Coupon, CustomOrder
 from app.models.content import FAQ, Newsletter, Policy, Review
 from app.schemas.misc import (
+    ContactIn,
     CouponCreate,
     CouponOut,
     CouponValidateOut,
@@ -65,13 +67,22 @@ def featured_reviews(response: Response, limit: int = 8, db: Session = Depends(g
 
 # ---------------- Custom orders ----------------
 @router.post("/custom-orders", response_model=CustomOrderOut, status_code=status.HTTP_201_CREATED)
-def submit_custom_order(payload: CustomOrderCreate, db: Session = Depends(get_db)):
+def submit_custom_order(payload: CustomOrderCreate, background: BackgroundTasks, db: Session = Depends(get_db)):
     obj = CustomOrder(**payload.model_dump())
     db.add(obj)
     db.commit()
     db.refresh(obj)
-    # TODO: notify admin (email / webhook)
+    background.add_task(send_custom_order_email, payload.model_dump())
     return obj
+
+
+# ---------------- Contact form ----------------
+@router.post("/contact", status_code=status.HTTP_202_ACCEPTED)
+def contact(payload: ContactIn, background: BackgroundTasks):
+    # Bots fill every field, including the hidden one; pretend it worked.
+    if not payload.website:
+        background.add_task(send_contact_email, payload.name.strip(), payload.email, payload.message.strip())
+    return {"ok": True}
 
 
 @router.get("/custom-orders", response_model=list[CustomOrderOut])
