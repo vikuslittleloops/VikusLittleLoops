@@ -1,6 +1,16 @@
 // Currency in INR.
 export const inr = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
 
+// Smaller image formats. Shop photos in /ig/ also exist as .webp (about half
+// the size); Cloudinary uploads get automatic format + quality.
+export function img(url) {
+  if (!url || typeof url !== "string") return url;
+  if (/^(https:\/\/(www\.)?vikuslittleloops\.com)?\/ig\/[^?#]+\.jpe?g$/i.test(url)) return url.replace(/\.jpe?g$/i, ".webp");
+  if (url.includes("res.cloudinary.com") && url.includes("/upload/") && !/\/upload\/[^/]*f_auto/.test(url))
+    return url.replace("/upload/", "/upload/f_auto,q_auto/");
+  return url;
+}
+
 // Soft gradient fallback when a product has no image yet.
 const GRADIENTS = [
   "from-blush-100 to-peach",
@@ -30,7 +40,7 @@ export function productView(p) {
 
   return {
     ...p,
-    image: primary?.url || null,
+    image: img(primary?.url) || null,
     emoji: p.category?.emoji || EMOJI[idx],
     gradient: GRADIENTS[idx],
     displayPrice: salePrice,
