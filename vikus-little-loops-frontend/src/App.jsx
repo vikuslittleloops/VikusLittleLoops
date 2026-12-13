@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import Navbar from "@/components/layout/Navbar";
@@ -20,7 +20,8 @@ import VerifyEmail from "@/pages/VerifyEmail";
 import ForgotPassword from "@/pages/ForgotPassword";
 import ResetPassword from "@/pages/ResetPassword";
 import NotFound from "@/pages/NotFound";
-import AdminApp from "@/admin/AdminApp";
+// The admin panel loads only when someone opens /admin, so shoppers never download it.
+const AdminApp = lazy(() => import("@/admin/AdminApp"));
 import CartDrawer from "@/components/cart/CartDrawer";
 
 // Reset scroll on every route change.
@@ -85,7 +86,7 @@ export default function App() {
   if (pathname.startsWith("/admin")) {
     return (
       <Routes>
-        <Route path="/admin/*" element={<AdminApp />} />
+        <Route path="/admin/*" element={<Suspense fallback={<div className="grid min-h-screen place-items-center bg-[#1a1216] text-blush-200">Loading admin…</div>}><AdminApp /></Suspense>} />
       </Routes>
     );
   }
