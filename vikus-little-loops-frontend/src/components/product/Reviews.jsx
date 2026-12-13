@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { FiCamera, FiX } from "react-icons/fi";
 import { api } from "@/lib/api";
 import { useToast } from "@/context/ToastContext";
+import { img } from "@/lib/format";
 
 function Stars({ value, onChange }) {
   return (
@@ -113,9 +114,9 @@ export default function Reviews({ productId }) {
                 {r.body && <p className="mt-3 font-serif text-base leading-relaxed text-ink-soft">{r.body}</p>}
                 {r.photo_url && (
                   <img
-                    src={r.photo_url}
+                    src={img(r.photo_url)}
+                    loading="lazy" decoding="async" 
                     alt={`Photo from ${r.author_name}`}
-                    loading="lazy"
                     className="mt-3 h-40 w-40 rounded-xl2 object-cover shadow-soft"
                   />
                 )}
