@@ -1,0 +1,11 @@
+{
+  "name": "Viku's Little Loops — Handmade Crochet",
+  "short_name": "Little Loops",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFF7F9",
+  "theme_color": "#FFF7F9",
+  "icons": [
+    { "src": "/logo-192.png", "sizes": "192x192", "type": "image/png" }
+  ]
+}
