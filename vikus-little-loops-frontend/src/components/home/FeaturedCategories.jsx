@@ -68,7 +68,7 @@ export default function FeaturedCategories() {
             <motion.div key={c.id} variants={fadeUp}>
               <TiltCard>
               <Link
-                to={`/shop?category=${c.id}`}
+                to={`/category/${c.slug}`}
                 className={`group relative flex min-h-[280px] flex-col justify-end overflow-hidden rounded-xl2 bg-gradient-to-br ${GRADIENTS[i % GRADIENTS.length]} p-8 text-ink shadow-soft transition-shadow duration-500 ease-lux hover:shadow-lift`}
               >
                 {c.image_url ? (
