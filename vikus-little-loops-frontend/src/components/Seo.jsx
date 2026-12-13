@@ -8,6 +8,7 @@ export default function Seo({ title, description, image, url, type = "website", 
   // Titles that already carry the shop name are used as-is.
   const fullTitle = !title ? HOME_TITLE : title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
   const desc = description || HOME_DESCRIPTION;
+  const shareImage = image ? (image.startsWith("http") ? image : SITE_URL + image) : `${SITE_URL}/og-image.jpg`;
   const path = url || (typeof window !== "undefined" ? window.location.pathname : "/");
   const canonical = SITE_URL + (path === "/" ? "/" : path.replace(/\/+$/, ""));
 
@@ -24,12 +25,14 @@ export default function Seo({ title, description, image, url, type = "website", 
       <meta property="og:type" content={type} />
       <meta property="og:url" content={canonical} />
       <meta property="og:locale" content="en_IN" />
-      {image && <meta property="og:image" content={image} />}
+      <meta property="og:image" content={shareImage} />
+      {!image && <meta property="og:image:width" content="1200" />}
+      {!image && <meta property="og:image:height" content="630" />}
 
-      <meta name="twitter:card" content={image ? "summary_large_image" : "summary"} />
+      <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={desc} />
-      {image && <meta name="twitter:image" content={image} />}
+      <meta name="twitter:image" content={shareImage} />
     </>
   );
 }
