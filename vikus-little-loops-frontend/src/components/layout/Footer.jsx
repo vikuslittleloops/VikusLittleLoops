@@ -11,7 +11,7 @@ export default function Footer() {
   const logoUrl = hp?.branding?.content?.logo_url;
 
   const shopLinks = categories?.length
-    ? categories.slice(0, 5).map((c) => [c.name, `/shop?category=${c.id}`])
+    ? categories.slice(0, 5).map((c) => [c.name, `/category/${c.slug}`])
     : [["All Creations", "/shop"]];
 
   const cols = [{ title: "Shop", links: shopLinks }, helpCol, brandCol];
