@@ -2,7 +2,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import { FiX, FiMinus, FiPlus, FiTrash2 } from "react-icons/fi";
 import { cartKey, useCart } from "@/context/CartContext";
-import { inr } from "@/lib/format";
+import { inr, img } from "@/lib/format";
 
 export default function CartDrawer() {
   const { items, open, setOpen, setQty, remove, subtotal, deliveryCharge, total, freeDeliveryThreshold, count } = useCart();
@@ -53,7 +53,7 @@ export default function CartDrawer() {
                   {items.map((i) => (
                     <div key={cartKey(i)} className="flex gap-4">
                       <Link to={`/product/${i.slug}`} onClick={() => setOpen(false)} className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-xl bg-blush-100">
-                        {i.image ? <img src={i.image} alt={i.name} className="h-full w-full object-cover" /> : <span className="text-3xl">{i.emoji}</span>}
+                        {i.image ? <img src={img(i.image)} alt={i.name} loading="lazy" decoding="async"  className="h-full w-full object-cover" /> : <span className="text-3xl">{i.emoji}</span>}
                       </Link>
                       <div className="flex-1">
                         <p className="font-display text-base">{i.name}</p>
