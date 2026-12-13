@@ -11,6 +11,11 @@ import { QuickViewProvider } from "@/context/QuickViewContext";
 import { CustomerAuthProvider } from "@/context/CustomerAuthContext";
 import "./index.css";
 
+// Pages generated at build time (scripts/prerender.mjs) carry their own
+// <title>/meta tags for crawlers. React manages those tags from here on, so
+// drop the build-time copies to avoid two titles after the first navigation.
+document.querySelectorAll("head [data-prerender]").forEach((el) => el.remove());
+
 const queryClient = new QueryClient({
   defaultOptions: { queries: { refetchOnWindowFocus: false, staleTime: 60_000 } },
 });
