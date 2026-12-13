@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,8 +9,9 @@ import Button from "@/components/ui/Button";
 import { cartKey, useCart } from "@/context/CartContext";
 import { useCustomerAuth } from "@/context/CustomerAuthContext";
 import { useToast } from "@/context/ToastContext";
-import { inr } from "@/lib/format";
+import { inr, img } from "@/lib/format";
 import { customerApi } from "@/lib/api";
+import { gaItem, track, trackCart } from "@/lib/analytics";
 
 const schema = z.object({
   name: z.string().min(2, "Please enter your full name"),
@@ -44,6 +45,10 @@ function openRazorpay({ keyId, razorpayOrderId, amount, name, email, phone, orde
       },
       handler: (response) => resolve(response),
     };
+    if (!window.Razorpay) {
+      reject(new Error("the payment window is still loading — please try again in a moment"));
+      return;
+    }
     const rzp = new window.Razorpay(options);
     rzp.on("payment.failed", (resp) => reject(new Error(resp.error?.description || "Payment failed")));
     rzp.open();
@@ -86,6 +91,14 @@ export default function Checkout() {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [customer, useSaved]);
+
+  // Analytics: checkout started (once per visit to this page).
+  const startedRef = useRef(false);
+  useEffect(() => {
+    if (startedRef.current || !customer || items.length === 0 || placed) return;
+    startedRef.current = true;
+    trackCart("begin_checkout", items);
+  }, [customer, items, placed]);
 
   // ── Success screen ──────────────────────────────────────────────────────────
   if (placed) {
@@ -229,7 +242,14 @@ export default function Checkout() {
       }
     }
 
-    // 5️⃣ All good — clear cart and show success.
+    // 5️⃣ All good — record the sale, clear cart and show success.
+    track("purchase", {
+      transaction_id: order.order_number,
+      currency: "INR",
+      value: Number(order.total) || total,
+      shipping: Number(order.shipping_amount ?? deliveryCharge) || 0,
+      items: items.map((i) => gaItem(i)),
+    });
     clear();
     setPlaced(order);
   };
@@ -318,7 +338,7 @@ export default function Checkout() {
             {items.map((i) => (
               <div key={cartKey(i)} className="flex items-center gap-3">
                 <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-lg bg-blush-100">
-                  {i.image ? <img src={i.image} alt="" className="h-full w-full object-cover" /> : <span className="text-2xl">{i.emoji}</span>}
+                  {i.image ? <img src={img(i.image)} alt={i.name} loading="lazy" decoding="async"  className="h-full w-full object-cover" /> : <span className="text-2xl">{i.emoji}</span>}
                 </span>
                 <div className="flex-1 text-sm">
                   <p className="font-medium">{i.name}</p>

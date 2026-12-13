@@ -6,13 +6,17 @@ import { FaInstagram, FaWhatsapp, FaEnvelope } from "react-icons/fa";
 import Button from "@/components/ui/Button";
 import Seo from "@/components/Seo";
 import { fadeUp, stagger, reveal } from "@/lib/motion";
+import { useState } from "react";
 import { useFaqs } from "@/lib/hooks";
+import { api } from "@/lib/api";
+import { track } from "@/lib/analytics";
 import { FAQS } from "@/lib/seoContent";
 
 const schema = z.object({
   name: z.string().min(2, "Please enter your name"),
   email: z.string().email("Please enter a valid email"),
-  message: z.string().min(10, "Tell us a little more"),
+  message: z.string().min(10, "Tell us a little more").max(5000, "Please keep it under 5000 characters"),
+  website: z.string().optional(),
 });
 
 /* Fallback until FAQs are added in Admin → Site Content. Shared with the
@@ -22,8 +26,21 @@ const DEFAULT_FAQS = FAQS;
 export default function Contact() {
   const { data: apiFaqs } = useFaqs();
   const faqs = apiFaqs?.length ? apiFaqs.map((f) => [f.question, f.answer]) : DEFAULT_FAQS;
-  const { register, handleSubmit, reset, formState: { errors, isSubmitSuccessful } } =
+  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } =
     useForm({ resolver: zodResolver(schema) });
+  const [status, setStatus] = useState(null); // "sent" | "error"
+
+  const send = async (d) => {
+    setStatus(null);
+    try {
+      await api.post("/contact", { ...d, website: d.website || "" });
+      track("generate_lead", { form: "contact" });
+      setStatus("sent");
+      reset();
+    } catch {
+      setStatus("error");
+    }
+  };
 
   return (
     <main className="container-lux pb-16 pt-28 sm:pb-28 sm:pt-36">
@@ -41,7 +58,7 @@ export default function Contact() {
         <motion.form
           variants={stagger}
           {...reveal}
-          onSubmit={handleSubmit((d) => { console.log(d); reset(); })}
+          onSubmit={handleSubmit(send)}
           noValidate
           className="rounded-xl2 border border-blush-200/50 bg-ivory/80 p-8 shadow-soft md:p-10"
         >
@@ -68,8 +85,14 @@ export default function Contact() {
             />
             {errors.message && <p className="mt-1 text-xs text-blush-700">{errors.message.message}</p>}
           </motion.div>
-          <Button type="submit">Send Message</Button>
-          {isSubmitSuccessful && <p className="mt-3 text-sm text-olive-deep">Thank you! We'll reply soon. 🌸</p>}
+          {/* Hidden from people; bots that fill every field are ignored by the server. */}
+          <input type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" {...register("website")}
+            className="absolute left-[-9999px] h-px w-px opacity-0" />
+          <Button type="submit" disabled={isSubmitting}>{isSubmitting ? "Sending…" : "Send Message"}</Button>
+          <p role="status" aria-live="polite" className="mt-3 text-sm">
+            {status === "sent" && <span className="text-olive-deep">Thank you! Your message reached Viku — we'll reply by email soon. 🌸</span>}
+            {status === "error" && <span className="text-blush-700">Couldn't send right now. Please try again, or message us on Instagram or WhatsApp.</span>}
+          </p>
         </motion.form>
 
         {/* Contact info + FAQ */}

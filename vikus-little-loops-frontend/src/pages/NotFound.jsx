@@ -1,9 +1,11 @@
 import { motion } from "framer-motion";
 import Button from "@/components/ui/Button";
+import Seo from "@/components/Seo";
 
 export default function NotFound() {
   return (
     <main className="grid min-h-screen place-items-center px-6 text-center">
+      <Seo title="Page not found" noindex />
       <div>
         <motion.div
           initial={{ scale: 0.6, opacity: 0 }}
@@ -17,7 +19,10 @@ export default function NotFound() {
         <p className="mt-3 font-serif text-2xl text-ink-soft">
           This little loop unravelled somewhere.
         </p>
-        <div className="mt-8"><Button to="/">Back Home</Button></div>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Button to="/shop">Shop Handmade Crochet</Button>
+          <Button to="/" variant="ghost">Back Home</Button>
+        </div>
       </div>
     </main>
   );

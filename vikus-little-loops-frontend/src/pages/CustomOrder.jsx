@@ -5,6 +5,7 @@ import { z } from "zod";
 import Button from "@/components/ui/Button";
 import { fadeUp, stagger, reveal } from "@/lib/motion";
 import { api } from "@/lib/api";
+import { track } from "@/lib/analytics";
 
 const schema = z.object({
   name: z.string().min(2, "Please enter your name"),
@@ -50,6 +51,7 @@ export default function CustomOrder() {
         onSubmit={handleSubmit(async (d) => {
           const { date, ...rest } = d;
           await api.post("/custom-orders", { ...rest, delivery_date: date || null });
+          track("generate_lead", { form: "custom_order" });
           reset();
         })}
         noValidate

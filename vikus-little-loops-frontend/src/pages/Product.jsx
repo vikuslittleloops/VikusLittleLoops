@@ -6,7 +6,7 @@ import Button from "@/components/ui/Button";
 import ProductCard from "@/components/ui/ProductCard";
 import { fadeUp, stagger } from "@/lib/motion";
 import { useProduct, useProducts } from "@/lib/hooks";
-import { productView, inr } from "@/lib/format";
+import { productView, inr, img } from "@/lib/format";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useToast } from "@/context/ToastContext";
@@ -16,6 +16,7 @@ import RecentlyViewed from "@/components/product/RecentlyViewed";
 import Seo from "@/components/Seo";
 import { INSTAGRAM_DM_URL } from "@/lib/instagram";
 import { categoryPath, productDescription, productTitle } from "@/lib/seoContent";
+import { track } from "@/lib/analytics";
 
 export default function Product() {
   const { slug } = useParams();
@@ -38,21 +39,40 @@ export default function Product() {
     setActiveImg(0);
   }, [slug]);
 
-  // Track recently viewed once the product loads.
+  // Track recently viewed (and tell Analytics) once the product loads.
   useEffect(() => {
-    if (data) pushRecentlyViewed(data);
-  }, [data]);
+    if (!data) return;
+    pushRecentlyViewed(data);
+    const price = Number(data.price) || 0;
+    track("view_item", {
+      currency: "INR",
+      value: price,
+      items: [{ item_id: String(data.id), item_name: data.name, item_category: data.category?.name, item_brand: "Viku's Little Loops", price }],
+    });
+  }, [data?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Page-shaped placeholder while the product loads (no layout jump).
   if (isLoading)
     return (
-      <main className="container-lux grid min-h-[60vh] place-items-center pt-36">
-        <span className="h-12 w-12 animate-spin rounded-full border-2 border-blush-300 border-t-blush-500" />
+      <main className="container-lux pb-16 pt-28 sm:pb-28 sm:pt-36" aria-busy="true" aria-label="Loading product">
+        <div className="h-4 w-48 animate-pulse rounded-full bg-blush-100/70" />
+        <div className="mt-6 grid gap-12 lg:grid-cols-2">
+          <div className="w-full animate-pulse rounded-xl3 bg-blush-100/60" style={{ aspectRatio: "4/3" }} />
+          <div className="space-y-4">
+            <div className="h-10 w-3/4 animate-pulse rounded-2xl bg-blush-100/70" />
+            <div className="h-7 w-32 animate-pulse rounded-full bg-blush-100/70" />
+            <div className="h-4 w-full animate-pulse rounded-full bg-blush-100/50" />
+            <div className="h-4 w-5/6 animate-pulse rounded-full bg-blush-100/50" />
+            <div className="h-14 w-64 animate-pulse rounded-full bg-blush-100/70" />
+          </div>
+        </div>
       </main>
     );
 
   if (isError || !data)
     return (
       <main className="container-lux grid min-h-[60vh] place-items-center pt-36 text-center">
+        <Seo title="Piece not found" noindex />
         <div>
           <p className="text-6xl">🧶</p>
           <p className="mt-4 font-serif text-2xl text-ink-soft">We couldn't find that piece.</p>
@@ -175,7 +195,7 @@ export default function Product() {
             style={{ aspectRatio: "4/3" }}
           >
             {activeImageUrl ? (
-              <img src={activeImageUrl} alt={`Handmade crochet ${p.name}${selectedVariant ? ` — ${selectedVariant.variant_name}` : ""}`} className="h-full w-full object-cover" />
+              <img src={img(activeImageUrl)} alt={`Handmade crochet ${p.name}${selectedVariant ? ` — ${selectedVariant.variant_name}` : ""}`} className="h-full w-full object-cover" />
             ) : (
               <span className="absolute inset-0 grid place-items-center text-[9rem]">{p.emoji}</span>
             )}
@@ -191,7 +211,7 @@ export default function Product() {
                     activeImg === i ? "border-blush-500" : "border-transparent opacity-70"
                   }`}
                 >
-                  <img src={im.url} alt={`${p.name} — photo ${i + 1}`} loading="lazy" className="h-full w-full object-cover" />
+                  <img src={img(im.url)} alt={`${p.name} — photo ${i + 1}`} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                 </button>
               ))}
             </div>
@@ -263,7 +283,7 @@ export default function Product() {
                       }`}
                     >
                       {v.image_url && (
-                        <img src={v.image_url} alt="" className="h-6 w-6 rounded-full border border-blush-200/60 object-cover" />
+                        <img src={img(v.image_url)} alt="" loading="lazy" decoding="async"  className="h-6 w-6 rounded-full border border-blush-200/60 object-cover" />
                       )}
                       <span>{v.variant_name}</span>
                       {showChipLabel && v.color_label && (

@@ -5,7 +5,7 @@ import Button from "@/components/ui/Button";
 import { useWishlist } from "@/context/WishlistContext";
 import { useCart } from "@/context/CartContext";
 import { useToast } from "@/context/ToastContext";
-import { inr } from "@/lib/format";
+import { inr, img } from "@/lib/format";
 
 export default function Wishlist() {
   const { items, remove } = useWishlist();
@@ -43,7 +43,7 @@ export default function Wishlist() {
             </button>
             <Link to={`/product/${i.slug}`} className="block">
               <div className="grid h-44 place-items-center overflow-hidden bg-blush-100 sm:h-56">
-                {i.image ? <img src={i.image} alt={i.name} className="h-full w-full object-cover" /> : <span className="text-4xl sm:text-6xl">{i.emoji}</span>}
+                {i.image ? <img src={img(i.image)} alt={i.name} loading="lazy" decoding="async"  className="h-full w-full object-cover" /> : <span className="text-4xl sm:text-6xl">{i.emoji}</span>}
               </div>
             </Link>
             <div className="p-3 sm:p-5">
