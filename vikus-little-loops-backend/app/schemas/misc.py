@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, EmailStr
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 # ---------- Reviews ----------
@@ -30,6 +30,13 @@ class ReviewOut(BaseModel):
 
 
 # ---------- Custom orders ----------
+class ContactIn(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    email: EmailStr
+    message: str = Field(min_length=10, max_length=5000)
+    website: str = ""  # honeypot: real visitors never see or fill this
+
+
 class CustomOrderCreate(BaseModel):
     name: str
     email: EmailStr
