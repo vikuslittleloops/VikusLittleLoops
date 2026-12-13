@@ -154,3 +154,47 @@ def send_password_reset_email(to_email: str, name: str, token: str) -> None:
         </div>
         """,
     )
+
+
+def _owner() -> str:
+    return settings.ORDER_ALERT_EMAIL or settings.FIRST_ADMIN_EMAIL
+
+
+def _rows(pairs) -> str:
+    return "".join(
+        f"<p style='margin:4px 0'><b>{escape(k)}:</b> {escape(str(v))}</p>" for k, v in pairs if v
+    )
+
+
+def send_contact_email(name: str, email: str, message: str) -> None:
+    """Website contact form -> shop inbox. Reply goes straight to the customer."""
+    _send(
+        _owner(),
+        f"💌 New message from {name} — Viku's Little Loops",
+        '<div style="font-family:sans-serif;max-width:520px;margin:auto;color:#3b2a30">'
+        "<h2>New contact form message</h2>"
+        + _rows([("Name", name), ("Email", email)])
+        + "<p style='white-space:pre-wrap;background:#fff7f9;padding:12px;border-radius:12px'>"
+        f"{escape(message)}</p><p>Just hit reply to answer {escape(name)}.</p></div>",
+        reply_to=email,
+    )
+
+
+def send_custom_order_email(c: dict) -> None:
+    """Custom order request -> shop inbox."""
+    _send(
+        _owner(),
+        f"🧶 New custom order request from {c.get('name')}",
+        '<div style="font-family:sans-serif;max-width:520px;margin:auto;color:#3b2a30">'
+        "<h2>New custom order request</h2>"
+        + _rows([
+            ("Name", c.get("name")), ("Email", c.get("email")), ("Phone", c.get("phone")),
+            ("Colour", c.get("color")), ("Size", c.get("size")), ("Yarn", c.get("yarn")),
+            ("Budget", c.get("budget")), ("Needed by", c.get("delivery_date")),
+            ("Inspiration image", c.get("inspiration_image_url")),
+        ])
+        + "<p style='white-space:pre-wrap;background:#fff7f9;padding:12px;border-radius:12px'>"
+        f"{escape(c.get('details') or '')}</p>"
+        f"<p><a href='{settings.FRONTEND_URL}/admin'>Open admin</a> · reply to this email to answer.</p></div>",
+        reply_to=c.get("email"),
+    )
