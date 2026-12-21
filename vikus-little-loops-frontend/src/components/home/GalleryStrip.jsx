@@ -3,6 +3,7 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import Slideshow from "@/components/ui/Slideshow";
 import { scaleIn, reveal } from "@/lib/motion";
 import { useHomepage } from "@/lib/hooks";
+import { img } from "@/lib/format";
 
 /**
  * Admin-uploaded photo section below the hero.
@@ -28,7 +29,7 @@ export default function GalleryStrip() {
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           {photos.slice(0, 5).map((src, i) => (
             <div key={i} className="h-20 w-20 overflow-hidden rounded-xl2 shadow-soft">
-              <img src={src} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 hover:scale-110" />
+              <img src={img(src, 200)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 hover:scale-110" />
             </div>
           ))}
         </div>

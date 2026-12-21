@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { fadeUp, stagger, reveal } from "@/lib/motion";
 import { useHomepage } from "@/lib/hooks";
+import { img } from "@/lib/format";
 
 /* Defaults — overridden by whatever is saved in Admin → Site Content. */
 const DEFAULTS = [
@@ -43,14 +44,14 @@ function ImageArea({ feature }) {
   if (photos.length === 1) {
     return (
       <div className="h-56 overflow-hidden rounded-xl2">
-        <img src={photos[0]} alt={feature.title} loading="lazy" className="h-full w-full object-cover" />
+        <img src={img(photos[0])} alt={feature.title} loading="lazy" className="h-full w-full object-cover" />
       </div>
     );
   }
   return (
     <div className="grid h-56 grid-cols-2 gap-2 overflow-hidden rounded-xl2">
       {photos.slice(0, 2).map((src, i) => (
-        <img key={i} src={src} alt={feature.title} loading="lazy" className="h-full w-full object-cover" />
+        <img key={i} src={img(src, 500)} alt={feature.title} loading="lazy" className="h-full w-full object-cover" />
       ))}
     </div>
   );
