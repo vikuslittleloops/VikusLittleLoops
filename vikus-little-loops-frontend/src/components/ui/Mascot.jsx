@@ -2,7 +2,7 @@ import { useState } from "react";
 
 /**
  * Viku — the girl from the @vikuslittleloops Instagram profile picture.
- * Shows /mascot.png (the profile picture, saved into frontend/public/) and
+ * Shows /mascot.webp (the profile picture, a small copy of mascot.png) and
  * falls back to a drawn look-alike until that file is added.
  */
 export default function Mascot({ className = "", alt = "Viku, the maker behind Viku's Little Loops" }) {
@@ -11,7 +11,7 @@ export default function Mascot({ className = "", alt = "Viku, the maker behind V
   if (!failed) {
     return (
       <img
-        src="/mascot.png"
+        src="/mascot.webp"
         alt={alt}
         onError={() => setFailed(true)}
         className={`aspect-square rounded-full object-cover ${className}`}
