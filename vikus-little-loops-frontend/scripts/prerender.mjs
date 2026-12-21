@@ -19,6 +19,7 @@ import {
   SHOP_DESCRIPTION, SHOP_TITLE, SITE_NAME, SITE_URL,
   categoryPath, productDescription, productTitle,
 } from "../src/lib/seoContent.js";
+import { img } from "../src/lib/format.js";
 
 const DIST = join(dirname(fileURLToPath(import.meta.url)), "..", "dist");
 const envApi = process.env.VITE_API_URL || "";
@@ -31,7 +32,7 @@ const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const money = (n) => `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
 const abs = (u) => (!u ? null : u.startsWith("http") ? u : SITE_URL + u);
-const webp = (u) => (u ? u.replace(/(\/ig\/[^?#]+)\.jpe?g$/i, "$1.webp") : u); // half-size copies made from the shop photos
+const webp = (u) => img(u); // same small copies the site itself uses
 const ld = (obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, "\\u003c")}</script>`;
 
 async function get(path, tries = 4) {
@@ -146,8 +147,8 @@ function productCards(products) {
   return `<ul>${products.map((p) => {
     const prices = optionPrices(p);
     const from = Math.min(...prices);
-    const img = primaryImage(p);
-    return `<li><a href="/product/${esc(p.slug)}">${img ? `<img src="${esc(webp(img))}" alt="Handmade crochet ${esc(p.name)}" width="300" height="225" loading="lazy" decoding="async" />` : ""}<span>${esc(p.name)}</span></a> — ${prices.length > 1 ? "from " : ""}${money(from)}</li>`;
+    const photo = primaryImage(p);
+    return `<li><a href="/product/${esc(p.slug)}">${photo ? `<img src="${esc(webp(photo))}" alt="Handmade crochet ${esc(p.name)}" width="300" height="225" loading="lazy" decoding="async" />` : ""}<span>${esc(p.name)}</span></a> — ${prices.length > 1 ? "from " : ""}${money(from)}</li>`;
   }).join("")}</ul>`;
 }
 
