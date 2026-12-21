@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { img } from "@/lib/format";
 import { Link, NavLink } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiShoppingBag, FiHeart, FiMenu, FiX, FiUser } from "react-icons/fi";
@@ -51,7 +52,7 @@ export default function Navbar() {
         <Link to="/" className="mr-2 flex shrink-0 items-center gap-2.5 lg:gap-3">
           {logoUrl ? (
             <img
-              src={logoUrl}
+              src={img(logoUrl, 160)}
               alt="Viku's Little Loops"
               className="h-9 w-9 rounded-full object-cover shadow-soft lg:h-10 lg:w-10"
             />

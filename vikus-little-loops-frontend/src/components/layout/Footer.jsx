@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { img } from "@/lib/format";
 import { FaInstagram, FaWhatsapp, FaEnvelope } from "react-icons/fa";
 import { useCategories, useHomepage } from "@/lib/hooks";
 
@@ -34,7 +35,7 @@ export default function Footer() {
           <div>
             <div className="flex items-center gap-3">
               {logoUrl ? (
-                <img src={logoUrl} alt="Viku's Little Loops" className="h-9 w-9 rounded-full object-cover shadow-soft" />
+                <img src={img(logoUrl, 160)} alt="Viku's Little Loops" className="h-9 w-9 rounded-full object-cover shadow-soft" />
               ) : (
                 <span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-blush-400 to-blush-600 text-white">
                   ✿
