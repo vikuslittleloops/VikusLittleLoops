@@ -2,12 +2,13 @@
 export const inr = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
 
 // Smaller image formats. Shop photos in /ig/ also exist as .webp (about half
-// the size); Cloudinary uploads get automatic format + quality.
-export function img(url) {
+// the size); Cloudinary uploads get automatic format + quality, never wider
+// than `width` pixels (some originals are over 2 MB).
+export function img(url, width = 800) {
   if (!url || typeof url !== "string") return url;
   if (/^(https:\/\/(www\.)?vikuslittleloops\.com)?\/ig\/[^?#]+\.jpe?g$/i.test(url)) return url.replace(/\.jpe?g$/i, ".webp");
   if (url.includes("res.cloudinary.com") && url.includes("/upload/") && !/\/upload\/[^/]*f_auto/.test(url))
-    return url.replace("/upload/", "/upload/f_auto,q_auto/");
+    return url.replace("/upload/", `/upload/f_auto,q_auto,c_limit,w_${width}/`);
   return url;
 }
 

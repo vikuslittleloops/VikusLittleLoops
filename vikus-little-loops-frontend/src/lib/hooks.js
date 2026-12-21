@@ -1,11 +1,13 @@
 import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { orSavedPage, saved, savedList, savedPages, savedProduct } from "@/lib/snapshot";
 
 // ---- Products ----
 export function useProducts(params = {}) {
   return useQuery({
     queryKey: ["products", params],
     queryFn: () => api.get("/products", { params }).then((r) => r.data),
+    ...savedList(params),
   });
 }
 
@@ -14,8 +16,12 @@ export function useAllProducts(params = {}) {
   return useInfiniteQuery({
     queryKey: ["products-all", params],
     initialPageParam: 1,
-    queryFn: ({ pageParam }) =>
-      api.get("/products", { params: { ...params, page: pageParam } }).then((r) => r.data),
+    queryFn: ({ pageParam }) => {
+      const p = { ...params, page: pageParam };
+      const live = api.get("/products", { params: p }).then((r) => r.data);
+      return pageParam > 1 ? orSavedPage(live, p) : live;
+    },
+    ...savedPages(params),
     getNextPageParam: (last) =>
       last.page * last.page_size < last.total ? last.page + 1 : undefined,
   });
@@ -26,6 +32,7 @@ export function useProduct(slug) {
     queryKey: ["product", slug],
     queryFn: () => api.get(`/products/${slug}`).then((r) => r.data),
     enabled: Boolean(slug),
+    ...savedProduct(slug),
   });
 }
 
@@ -34,6 +41,7 @@ export function useCategories() {
   return useQuery({
     queryKey: ["categories"],
     queryFn: () => api.get("/categories").then((r) => r.data),
+    ...saved("categories"),
   });
 }
 
@@ -49,6 +57,7 @@ export function useHomepage() {
   return useQuery({
     queryKey: ["homepage"],
     queryFn: () => api.get("/homepage").then((r) => r.data),
+    ...saved("homepage"),
     staleTime: 5 * 60 * 1000,
   });
 }
@@ -68,6 +77,7 @@ export function useFaqs() {
   return useQuery({
     queryKey: ["faqs"],
     queryFn: () => api.get("/faqs").then((r) => r.data),
+    ...saved("faqs"),
     staleTime: 5 * 60 * 1000,
   });
 }
