@@ -12,5 +12,12 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
+# The saved catalogue gets a new name whenever the shop is rebuilt.
+/data/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/mascot.webp
+  Cache-Control: public, max-age=604800
+
 /ig/*
   Cache-Control: public, max-age=604800
