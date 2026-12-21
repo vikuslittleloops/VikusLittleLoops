@@ -11,6 +11,7 @@ import { useCustomerAuth } from "@/context/CustomerAuthContext";
 import { useToast } from "@/context/ToastContext";
 import { inr, img } from "@/lib/format";
 import { customerApi } from "@/lib/api";
+import { loadRazorpay } from "@/lib/loadScript";
 import { gaItem, track, trackCart } from "@/lib/analytics";
 
 const schema = z.object({
@@ -29,7 +30,8 @@ const schema = z.object({
  * Opens the Razorpay checkout widget and returns a Promise that resolves
  * with the payment response or rejects if the user closes/fails.
  */
-function openRazorpay({ keyId, razorpayOrderId, amount, name, email, phone, orderNumber }) {
+async function openRazorpay({ keyId, razorpayOrderId, amount, name, email, phone, orderNumber }) {
+  await loadRazorpay().catch(() => {}); // usually already loaded when the page opened
   return new Promise((resolve, reject) => {
     const options = {
       key: keyId,
@@ -46,7 +48,7 @@ function openRazorpay({ keyId, razorpayOrderId, amount, name, email, phone, orde
       handler: (response) => resolve(response),
     };
     if (!window.Razorpay) {
-      reject(new Error("the payment window is still loading — please try again in a moment"));
+      reject(new Error("the payment window couldn't load — please check your connection and try again"));
       return;
     }
     const rzp = new window.Razorpay(options);
@@ -91,6 +93,9 @@ export default function Checkout() {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [customer, useSaved]);
+
+  // Fetch the payment window early so it opens at once.
+  useEffect(() => { loadRazorpay().catch(() => {}); }, []);
 
   // Analytics: checkout started (once per visit to this page).
   const startedRef = useRef(false);

@@ -141,9 +141,9 @@ export default function Shop() {
         </div>
       </div>
 
-      {isError ? (
+      {isError && !data ? (
         <div className="py-24 text-center font-serif text-xl text-ink-soft">
-          Couldn't load products. Is the backend running?
+          We couldn't load the shop just now. Please refresh in a minute. 🧶
         </div>
       ) : isLoading ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-8 lg:grid-cols-3 xl:grid-cols-4">

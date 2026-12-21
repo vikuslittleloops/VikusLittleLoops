@@ -4,6 +4,7 @@ import { fadeUp, stagger, scaleIn, reveal } from "@/lib/motion";
 import Button from "@/components/ui/Button";
 import Seo from "@/components/Seo";
 import { useHomepage } from "@/lib/hooks";
+import { img } from "@/lib/format";
 
 /* Fallback if no photos uploaded in admin yet: drop files in /public/creator/. */
 const FALLBACK_PHOTOS = ["/creator/varnika-1.jpg", "/creator/varnika-2.jpg"];
@@ -31,7 +32,7 @@ function CreatorImage({ src, className }) {
       </div>
     );
   return (
-    <img src={src} alt="The maker behind Viku's Little Loops" loading="lazy" onError={() => setErr(true)} className={className} />
+    <img src={img(src, 900)} alt="The maker behind Viku's Little Loops" loading="lazy" onError={() => setErr(true)} className={className} />
   );
 }
 
@@ -222,7 +223,7 @@ export default function About() {
                       transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
                       className="overflow-hidden rounded-2xl shadow-soft"
                     >
-                      <img src={src} alt="" loading="lazy" className="w-full object-cover transition-transform duration-700 ease-lux hover:scale-105" />
+                      <img src={img(src, 900)} alt="" loading="lazy" className="w-full object-cover transition-transform duration-700 ease-lux hover:scale-105" />
                     </motion.div>
                   ))}
                 </div>
@@ -237,7 +238,7 @@ export default function About() {
                       transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
                       className="overflow-hidden rounded-2xl shadow-soft"
                     >
-                      <img src={src} alt="" loading="lazy" className="w-full object-cover transition-transform duration-700 ease-lux hover:scale-105" />
+                      <img src={img(src, 900)} alt="" loading="lazy" className="w-full object-cover transition-transform duration-700 ease-lux hover:scale-105" />
                     </motion.div>
                   ))}
                 </div>
@@ -253,7 +254,7 @@ export default function About() {
                         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
                         className="overflow-hidden rounded-2xl shadow-soft"
                       >
-                        <img src={src} alt="" loading="lazy" className="w-full object-cover transition-transform duration-700 ease-lux hover:scale-105" />
+                        <img src={img(src, 900)} alt="" loading="lazy" className="w-full object-cover transition-transform duration-700 ease-lux hover:scale-105" />
                       </motion.div>
                     ))}
                   </div>
@@ -270,7 +271,7 @@ export default function About() {
                         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
                         className="overflow-hidden rounded-2xl shadow-soft"
                       >
-                        <img src={src} alt="" loading="lazy" className="w-full object-cover transition-transform duration-700 ease-lux hover:scale-105" />
+                        <img src={img(src, 900)} alt="" loading="lazy" className="w-full object-cover transition-transform duration-700 ease-lux hover:scale-105" />
                       </motion.div>
                     ))}
                   </div>

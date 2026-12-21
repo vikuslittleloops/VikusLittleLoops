@@ -21,7 +21,7 @@ import { track } from "@/lib/analytics";
 export default function Product() {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const { data, isLoading, isError } = useProduct(slug);
+  const { data, isLoading, error } = useProduct(slug);
   const { data: more } = useProducts({ page_size: 4, sort: "featured" });
   const { add } = useCart();
   const { has, toggle } = useWishlist();
@@ -69,7 +69,7 @@ export default function Product() {
       </main>
     );
 
-  if (isError || !data)
+  if (!data || error?.response?.status === 404)
     return (
       <main className="container-lux grid min-h-[60vh] place-items-center pt-36 text-center">
         <Seo title="Piece not found" noindex />
@@ -195,7 +195,7 @@ export default function Product() {
             style={{ aspectRatio: "4/3" }}
           >
             {activeImageUrl ? (
-              <img src={img(activeImageUrl)} alt={`Handmade crochet ${p.name}${selectedVariant ? ` — ${selectedVariant.variant_name}` : ""}`} className="h-full w-full object-cover" />
+              <img src={img(activeImageUrl, 1200)} alt={`Handmade crochet ${p.name}${selectedVariant ? ` — ${selectedVariant.variant_name}` : ""}`} className="h-full w-full object-cover" />
             ) : (
               <span className="absolute inset-0 grid place-items-center text-[9rem]">{p.emoji}</span>
             )}
@@ -211,7 +211,7 @@ export default function Product() {
                     activeImg === i ? "border-blush-500" : "border-transparent opacity-70"
                   }`}
                 >
-                  <img src={img(im.url)} alt={`${p.name} — photo ${i + 1}`} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                  <img src={img(im.url, 200)} alt={`${p.name} — photo ${i + 1}`} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                 </button>
               ))}
             </div>
@@ -283,7 +283,7 @@ export default function Product() {
                       }`}
                     >
                       {v.image_url && (
-                        <img src={img(v.image_url)} alt="" loading="lazy" decoding="async"  className="h-6 w-6 rounded-full border border-blush-200/60 object-cover" />
+                        <img src={img(v.image_url, 80)} alt="" loading="lazy" decoding="async"  className="h-6 w-6 rounded-full border border-blush-200/60 object-cover" />
                       )}
                       <span>{v.variant_name}</span>
                       {showChipLabel && v.color_label && (
