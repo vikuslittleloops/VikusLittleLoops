@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { img } from "@/lib/format";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { fadeUp, stagger, reveal } from "@/lib/motion";
 import { testimonials as fallback } from "@/data/products";
@@ -37,7 +38,7 @@ export default function Testimonials() {
           >
             {t.photo && (
               <div className="mb-5 overflow-hidden rounded-xl2">
-                <img src={t.photo} alt="" loading="lazy" className="h-44 w-full object-cover" />
+                <img src={img(t.photo, 600)} alt="" loading="lazy" className="h-44 w-full object-cover" />
               </div>
             )}
             <span className="font-display text-5xl leading-[0.2] text-blush-400 opacity-50">
