@@ -4,11 +4,13 @@
 // product name, price, description and structured data. React replaces the
 // page content as soon as it loads, so shoppers see the normal site.
 //
-// Also writes /llms.txt, a plain-text summary of the shop for AI assistants.
+// Also writes /data/catalog.<hash>.json, the saved copy of the shop that the site
+// shows while the live API wakes up (src/lib/snapshot.js), and /llms.txt, a plain-text summary of the shop for AI assistants.
 //
 // Never fails the build: if the API can't be reached, the site ships as a
 // plain single-page app, exactly as before.
 
+import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -334,11 +336,32 @@ function llmsTxt(categories, byCat) {
   return lines.join("\n");
 }
 
+// Saved copy for shoppers. Returns the <link> that every page uses to find it.
+async function writeCatalog(categories, products, featuredIds) {
+  const orders = { featured: featuredIds };
+  for (const sort of ["newest", "best_selling"]) {
+    orders[sort] = [];
+    for (let page = 1; ; page++) {
+      const r = await get(`/products?page=${page}&page_size=100&sort=${sort}`);
+      orders[sort].push(...r.items.map((p) => p.id));
+      if (page * r.page_size >= r.total) break;
+    }
+  }
+  const [homepage, faqs] = await Promise.all([get("/homepage"), get("/faqs")]);
+  const json = JSON.stringify({ at: Date.now(), categories, homepage, faqs, orders, products });
+  const name = `/data/catalog.${createHash("sha256").update(json).digest("hex").slice(0, 10)}.json`;
+  await mkdir(join(DIST, "data"), { recursive: true });
+  await writeFile(join(DIST, name), json, "utf8");
+  console.log(`prerender: wrote ${name} (${Math.round(json.length / 1024)} KB)`);
+  return `<link rel="preload" as="fetch" crossorigin="anonymous" data-catalog href="${name}" />`;
+}
+
 // ---------------------------------------------------------------- main
 async function main() {
-  const template = await readFile(join(DIST, "index.html"), "utf8");
+  let template = await readFile(join(DIST, "index.html"), "utf8");
 
-  const categories = ((await get("/categories")) || []).filter((c) => c.is_active !== false);
+  const allCategories = (await get("/categories")) || [];
+  const categories = allCategories.filter((c) => c.is_active !== false);
   const list = [];
   for (let page = 1; ; page++) {
     const r = await get(`/products?page=${page}&page_size=100&sort=featured`);
@@ -363,6 +386,13 @@ async function main() {
     const api = await get("/faqs", 1);
     if (Array.isArray(api) && api.length) faqs = api.map((f) => [f.question, f.answer]);
   } catch { /* keep built-in FAQs */ }
+
+  try {
+    const link = await writeCatalog(allCategories, products, list.map((p) => p.id));
+    template = template.replace("</head>", `    ${link}\n  </head>`);
+  } catch (e) {
+    console.warn(`prerender: no saved catalogue — ${e.message}`);
+  }
 
   const pages = [
     homePage(usedCats, products),
