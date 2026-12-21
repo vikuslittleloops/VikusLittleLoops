@@ -10,6 +10,7 @@ import { WishlistProvider } from "@/context/WishlistContext";
 import { ToastProvider } from "@/context/ToastContext";
 import { QuickViewProvider } from "@/context/QuickViewContext";
 import { CustomerAuthProvider } from "@/context/CustomerAuthContext";
+import { loadSnapshot } from "@/lib/snapshot";
 import "./index.css";
 
 // Pages generated at build time (scripts/prerender.mjs) carry their own
@@ -18,10 +19,21 @@ import "./index.css";
 document.querySelectorAll("head [data-prerender]").forEach((el) => el.remove());
 
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { refetchOnWindowFocus: false, staleTime: 60_000 } },
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+      staleTime: 60_000,
+      // The API may be waking up (502s for up to a minute), so keep trying.
+      // A real answer such as "not found" is final.
+      retry: (count, err) => !(err?.response?.status >= 400 && err.response.status < 500) && count < 9,
+      retryDelay: (n) => Math.min(1000 * 2 ** n, 8000),
+    },
+  },
 });
 
-ReactDOM.createRoot(document.getElementById("root")).render(
+// Admin always works from live data only.
+const isAdmin = window.location.pathname.startsWith("/admin");
+(isAdmin ? Promise.resolve() : loadSnapshot()).then(() => ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     {/* Visitors who ask their device for less motion get fades instead of movement. */}
     <MotionConfig reducedMotion="user">
@@ -44,4 +56,4 @@ ReactDOM.createRoot(document.getElementById("root")).render(
     </QueryClientProvider>
     </MotionConfig>
   </React.StrictMode>
-);
+));
