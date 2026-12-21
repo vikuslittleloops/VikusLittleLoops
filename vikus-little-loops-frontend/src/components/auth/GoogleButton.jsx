@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { loadGoogleSignIn } from "@/lib/loadScript";
 
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
@@ -8,12 +9,14 @@ export default function GoogleButton({ onCredential }) {
   const ref = useRef(null);
 
   useEffect(() => {
-    if (!CLIENT_ID || !window.google?.accounts?.id) return;
-    window.google.accounts.id.initialize({
-      client_id: CLIENT_ID,
-      callback: (resp) => onCredential(resp.credential),
-    });
-    if (ref.current) {
+    if (!CLIENT_ID) return;
+    let gone = false;
+    loadGoogleSignIn().then(() => {
+      if (gone || !ref.current || !window.google?.accounts?.id) return;
+      window.google.accounts.id.initialize({
+        client_id: CLIENT_ID,
+        callback: (resp) => onCredential(resp.credential),
+      });
       window.google.accounts.id.renderButton(ref.current, {
         theme: "outline",
         size: "large",
@@ -21,7 +24,8 @@ export default function GoogleButton({ onCredential }) {
         width: 300,
         text: "continue_with",
       });
-    }
+    }).catch(() => {});
+    return () => { gone = true; };
   }, [onCredential]);
 
   if (!CLIENT_ID) {
