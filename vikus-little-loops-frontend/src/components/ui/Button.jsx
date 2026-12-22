@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { Link } from "react-router-dom";
 
 // Chunky, squishy candy buttons: a solid "lip" shadow that presses in on click.

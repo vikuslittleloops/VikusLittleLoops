@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
 import { FiHeart, FiEye, FiShoppingBag } from "react-icons/fi";
 import { fadeUp } from "@/lib/motion";

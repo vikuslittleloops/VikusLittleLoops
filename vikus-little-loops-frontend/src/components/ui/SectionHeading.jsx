@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { fadeUp, reveal } from "@/lib/motion";
 
 export default function SectionHeading({ kicker, title, subtitle, align = "center" }) {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { motion, useScroll, useSpring, AnimatePresence } from "framer-motion";
+import { m as motion, useScroll, useSpring, AnimatePresence } from "framer-motion";
 import { FiArrowUp } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
 
