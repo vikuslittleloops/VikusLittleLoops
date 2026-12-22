@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { img } from "@/lib/format";
 import { Link, NavLink } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { m as motion, AnimatePresence } from "framer-motion";
 import { FiShoppingBag, FiHeart, FiMenu, FiX, FiUser } from "react-icons/fi";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
