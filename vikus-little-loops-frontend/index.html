@@ -19,12 +19,19 @@
     <meta name="google-site-verification" content="tfvNDn0S4akV-q-6LhK8SHidU2R8R50k5ve8Qc-CWzs" />
     <!-- Google Analytics 4. Page changes inside the app are counted by GA's
          enhanced measurement ("page changes based on browser history events"). -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-EZ5B7PD0W2"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
       gtag('config', 'G-EZ5B7PD0W2');
+      // Fetched once the shop's own code has run, so it doesn't slow the first
+      // visit. Anything recorded before then waits in dataLayer and is sent.
+      document.addEventListener('DOMContentLoaded', function () {
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-EZ5B7PD0W2';
+        document.head.appendChild(s);
+      });
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
