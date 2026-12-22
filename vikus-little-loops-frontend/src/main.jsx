@@ -1,7 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
-import { MotionConfig } from "framer-motion";
+import { LazyMotion, MotionConfig, domAnimation } from "framer-motion";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import App from "./App.jsx";
 import { AuthProvider } from "@/admin/context/AuthContext";
@@ -11,6 +11,7 @@ import { ToastProvider } from "@/context/ToastContext";
 import { QuickViewProvider } from "@/context/QuickViewContext";
 import { CustomerAuthProvider } from "@/context/CustomerAuthContext";
 import { loadSnapshot } from "@/lib/snapshot";
+import { preloadNextPages, preloadPage } from "@/pages";
 import "./index.css";
 
 // Pages generated at build time (scripts/prerender.mjs) carry their own
@@ -33,10 +34,13 @@ const queryClient = new QueryClient({
 
 // Admin always works from live data only.
 const isAdmin = window.location.pathname.startsWith("/admin");
-(isAdmin ? Promise.resolve() : loadSnapshot()).then(() => ReactDOM.createRoot(document.getElementById("root")).render(
+const ready = isAdmin ? Promise.resolve() : Promise.all([loadSnapshot(), preloadPage(window.location.pathname)]);
+ready.then(() => ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     {/* Visitors who ask their device for less motion get fades instead of movement. */}
     <MotionConfig reducedMotion="user">
+    {/* Only the animation features the shop uses (no drag or layout). Components import `m`, not `motion`. */}
+    <LazyMotion features={domAnimation}>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <AuthProvider>
@@ -54,6 +58,9 @@ const isAdmin = window.location.pathname.startsWith("/admin");
         </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>
+    </LazyMotion>
     </MotionConfig>
   </React.StrictMode>
 ));
+
+if (!isAdmin) ready.then(preloadNextPages);

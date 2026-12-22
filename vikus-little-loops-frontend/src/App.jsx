@@ -1,28 +1,19 @@
 import { Suspense, lazy, useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import ScrollWidgets from "@/components/ui/ScrollWidgets";
 import Button from "@/components/ui/Button";
-import Home from "@/pages/Home";
-import Shop from "@/pages/Shop";
-import Product from "@/pages/Product";
-import About from "@/pages/About";
-import Contact from "@/pages/Contact";
-import CustomOrder from "@/pages/CustomOrder";
-import Cart from "@/pages/Cart";
-import Checkout from "@/pages/Checkout";
-import Wishlist from "@/pages/Wishlist";
-import Login from "@/pages/Login";
-import Account from "@/pages/Account";
-import VerifyEmail from "@/pages/VerifyEmail";
-import ForgotPassword from "@/pages/ForgotPassword";
-import ResetPassword from "@/pages/ResetPassword";
-import NotFound from "@/pages/NotFound";
+import { PAGES } from "@/pages";
 // The admin panel loads only when someone opens /admin, so shoppers never download it.
 const AdminApp = lazy(() => import("@/admin/AdminApp"));
 import CartDrawer from "@/components/cart/CartDrawer";
+
+// The page arrives with its first view already drawn (scripts/prerender.mjs).
+// Then the entrance animations are skipped once, or the page would blink out
+// and fade back in. Later pages animate as usual.
+const alreadyDrawn = !!document.querySelector("#root [data-page]");
 
 // Reset scroll on every route change.
 function ScrollToTop() {
@@ -45,37 +36,31 @@ function ComingSoon({ title, emoji }) {
   );
 }
 
+function PageLoading() {
+  return (
+    <main className="grid min-h-screen place-items-center" aria-busy="true" aria-label="Loading">
+      <span className="h-12 w-12 animate-spin rounded-full border-2 border-blush-300 border-t-blush-500" />
+    </main>
+  );
+}
+
 function AnimatedRoutes() {
   const location = useLocation();
+  // Fade in only: waiting for the old page to fade out first delayed every
+  // click, and could get stuck when a page redirects while it is loading.
   return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={location.pathname}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      >
+    <motion.div
+      key={location.pathname}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+    >
+      <Suspense fallback={<PageLoading />}>
         <Routes location={location}>
-          <Route path="/" element={<Home />} />
-          <Route path="/shop" element={<Shop />} />
-          <Route path="/category/:slug" element={<Shop />} />
-          <Route path="/product/:slug" element={<Product />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/custom-order" element={<CustomOrder />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/checkout" element={<Checkout />} />
-          <Route path="/wishlist" element={<Wishlist />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/account" element={<Account />} />
-          <Route path="/verify-email" element={<VerifyEmail />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/reset-password" element={<ResetPassword />} />
-          <Route path="*" element={<NotFound />} />
+          {PAGES.map(([path, Page]) => <Route key={path} path={path} element={<Page />} />)}
         </Routes>
-      </motion.div>
-    </AnimatePresence>
+      </Suspense>
+    </motion.div>
   );
 }
 
@@ -92,13 +77,15 @@ export default function App() {
   }
 
   return (
-    <>
-      <ScrollToTop />
-      <Navbar />
-      <AnimatedRoutes />
-      <Footer />
-      <ScrollWidgets />
-      <CartDrawer />
-    </>
+    <AnimatePresence initial={!alreadyDrawn}>
+      <div key="site">
+        <ScrollToTop />
+        <Navbar />
+        <AnimatedRoutes />
+        <Footer />
+        <ScrollWidgets />
+        <CartDrawer />
+      </div>
+    </AnimatePresence>
   );
 }
