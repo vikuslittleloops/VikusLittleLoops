@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import ProductCard from "@/components/ui/ProductCard";
 import { stagger, reveal } from "@/lib/motion";
 import { getRecentlyViewed } from "@/lib/recentlyViewed";

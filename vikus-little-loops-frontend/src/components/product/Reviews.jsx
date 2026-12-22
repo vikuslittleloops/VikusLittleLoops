@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { FiCamera, FiX } from "react-icons/fi";
 import { api } from "@/lib/api";
 import { useToast } from "@/context/ToastContext";
