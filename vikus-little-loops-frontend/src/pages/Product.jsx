@@ -1,6 +1,6 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { FiHeart } from "react-icons/fi";
 import Button from "@/components/ui/Button";
 import ProductCard from "@/components/ui/ProductCard";

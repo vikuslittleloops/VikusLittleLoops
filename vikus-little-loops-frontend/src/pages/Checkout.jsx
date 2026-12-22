@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { FiCheckCircle, FiShield, FiCreditCard } from "react-icons/fi";
 import Button from "@/components/ui/Button";
 import { cartKey, useCart } from "@/context/CartContext";

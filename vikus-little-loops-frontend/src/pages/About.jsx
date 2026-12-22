@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { fadeUp, stagger, scaleIn, reveal } from "@/lib/motion";
 import Button from "@/components/ui/Button";
 import Seo from "@/components/Seo";
@@ -61,14 +61,13 @@ export default function About() {
         <div className="blob h-[320px] w-[320px] animate-blob bg-[radial-gradient(circle,#E9E0F2,transparent_70%)]" style={{ top: 40, right: -90, animationDelay: "-6s" }} />
 
         {florals.map((f, i) => (
-          <motion.span
+          <span
             key={i}
-            className={`pointer-events-none absolute select-none opacity-60 ${f.c}`}
-            animate={{ y: [0, -18, 0], rotate: [-6, 8, -6] }}
-            transition={{ duration: 11 + i, repeat: Infinity, ease: "easeInOut" }}
+            className={`pointer-events-none absolute animate-float select-none opacity-60 ${f.c}`}
+            style={{ animationDuration: `${11 + i}s` }}
           >
             {f.e}
-          </motion.span>
+          </span>
         ))}
 
         <motion.div initial="hidden" animate="show" variants={stagger} className="relative">

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { useCustomerAuth } from "@/context/CustomerAuthContext";
 import Button from "@/components/ui/Button";
 

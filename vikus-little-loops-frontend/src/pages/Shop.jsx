@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { FiSearch } from "react-icons/fi";
 import ProductCard from "@/components/ui/ProductCard";
 import Seo from "@/components/Seo";
