@@ -1,28 +1,26 @@
-import { motion } from "framer-motion";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import { m as motion } from "framer-motion";
+import { useState } from "react";
 import Button from "@/components/ui/Button";
 import { scaleIn, reveal } from "@/lib/motion";
 import { api } from "@/lib/api";
 
-const schema = z.object({ email: z.string().email("Please enter a valid email") });
-
 export default function Newsletter() {
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors, isSubmitSuccessful },
-  } = useForm({ resolver: zodResolver(schema) });
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState(""); // "" | "invalid" | "sending" | "done"
 
-  const onSubmit = async (data) => {
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    if (status === "sending") return;
+    const value = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) return setStatus("invalid");
+    setStatus("sending");
     try {
-      await api.post("/newsletter", data);
+      await api.post("/newsletter", { email: value });
     } catch {
       /* swallow — still show friendly confirmation */
     }
-    reset();
+    setEmail("");
+    setStatus("done");
   };
 
   return (
@@ -43,7 +41,7 @@ export default function Newsletter() {
         </p>
 
         <form
-          onSubmit={handleSubmit(onSubmit)}
+          onSubmit={onSubmit}
           className="mx-auto mt-8 flex max-w-md flex-wrap justify-center gap-3"
           noValidate
         >
@@ -51,15 +49,16 @@ export default function Newsletter() {
             type="email"
             placeholder="your@email.com"
             aria-label="Email"
-            {...register("email")}
+            value={email}
+            onChange={(e) => { setEmail(e.target.value); if (status !== "sending") setStatus(""); }}
             className="min-w-[230px] flex-1 rounded-full border border-blush-300/50 bg-white/80 px-6 py-4 font-sans text-sm text-ink outline-none transition-shadow focus:border-blush-500 focus:shadow-glow"
           />
           <Button type="submit">Subscribe</Button>
         </form>
-        {errors.email && (
-          <p className="mt-3 text-sm text-blush-700">{errors.email.message}</p>
+        {status === "invalid" && (
+          <p className="mt-3 text-sm text-blush-700">Please enter a valid email</p>
         )}
-        {isSubmitSuccessful && !errors.email && (
+        {status === "done" && (
           <p className="mt-3 text-sm text-olive-deep">Welcome to the loop! 🌸</p>
         )}
       </motion.div>

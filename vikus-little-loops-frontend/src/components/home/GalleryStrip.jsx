@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Slideshow from "@/components/ui/Slideshow";
 import { scaleIn, reveal } from "@/lib/motion";

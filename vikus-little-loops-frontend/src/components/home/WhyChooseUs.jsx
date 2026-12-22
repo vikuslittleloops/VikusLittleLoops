@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { fadeUp, stagger, reveal } from "@/lib/motion";
 import { useHomepage } from "@/lib/hooks";

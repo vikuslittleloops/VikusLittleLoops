@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { FaInstagram } from "react-icons/fa";
 import Mascot from "@/components/ui/Mascot";
 import { INSTAGRAM_URL, INSTAGRAM_DM_URL, INSTAGRAM_HANDLE, INSTAGRAM_POSTS } from "@/lib/instagram";

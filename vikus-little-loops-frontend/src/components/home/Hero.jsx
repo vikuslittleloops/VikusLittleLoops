@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import Button from "@/components/ui/Button";
 import Slideshow from "@/components/ui/Slideshow";
@@ -97,13 +97,9 @@ export default function Hero() {
           className={`pointer-events-none absolute hidden select-none opacity-80 drop-shadow-[0_6px_10px_rgba(247,112,158,0.25)] sm:block ${f.c}`}
           style={{ x: mouse.x * ((i % 3) + 1) * 18, y: mouse.y * ((i % 3) + 1) * 18 }}
         >
-          <motion.span
-            className="inline-block"
-            animate={{ y: [0, -22, 0], rotate: [-6, 8, -6] }}
-            transition={{ duration: 12 + i, repeat: Infinity, ease: "easeInOut" }}
-          >
+          <span className="inline-block animate-float" style={{ animationDuration: `${12 + i}s` }}>
             {f.e}
-          </motion.span>
+          </span>
         </motion.span>
       ))}
 
@@ -200,13 +196,9 @@ export default function Hero() {
         transition={{ delay: 1.5 }}
         className="mt-10 flex flex-col items-center gap-1 font-cute text-xl text-blush-500"
       >
-        <motion.span
-          className="text-3xl"
-          animate={{ y: [0, 10, 0], rotate: [0, 20, 0] }}
-          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-        >
+        <span className="animate-bob text-3xl" style={{ animationDuration: "1.8s" }}>
           🧶
-        </motion.span>
+        </span>
         scroll for cuteness
       </motion.div>
     </header>
