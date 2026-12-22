@@ -132,7 +132,8 @@ async function write(path, html) {
 // What shoppers see while the site's code loads. It uses the same classes as the
 // React components (Navbar, Hero, Shop, ProductCard, Product), so nothing jumps
 // when React takes over. If you restyle one of those, restyle it here too.
-// tailwind.config.js reads this file for class names.
+// tailwind.config.js reads this file for class names. Left out on purpose: the
+// big blurred blobs, which take a basic phone about a second to draw.
 let homepage = null;
 const icon = (d) => `<svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="20" width="20" aria-hidden="true">${d}</svg>`;
 const ICONS = {
@@ -168,12 +169,10 @@ function hero() {
   const c = h.content || {};
   const slide = homepage?.hero_slideshow?.content?.photos?.[0];
   const words = (t) => t.split(" ").map((w, i, all) => `<span class="inline-block overflow-hidden px-[0.06em] pb-[0.08em] align-top">${esc(w)}${i < all.length - 1 ? "&#160;" : ""}</span>`).join("");
-  const blob = (size, color, style) => `<div class="blob ${size}" style="background:radial-gradient(circle,${color},transparent 70%);${style}"></div>`;
   return `<header class="relative grid min-h-[100svh] place-items-center overflow-hidden px-4 pb-16 pt-24 text-center sm:px-6 sm:pt-32 sm:pb-20">
-${blob("h-[420px] w-[420px]", "#FFC9DC", "top:-80px;left:-100px")}${blob("h-[360px] w-[360px]", "#EADFFF", "top:40%;right:-120px")}${blob("h-[300px] w-[300px]", "#FFF1B8", "bottom:-60px;left:30%")}
 <div class="container-lux">
 <a href="${INSTAGRAM_URL}" aria-label="Say hi to Viku on Instagram" class="group relative mx-auto mb-6 flex w-fit items-end gap-3"><span class="relative block"><span class="absolute -inset-1.5 rounded-full bg-[conic-gradient(#F7709E,#FFD36E,#B9A2F2,#7CCBA6,#F7709E)] opacity-90"></span><img src="/mascot.webp" alt="Viku, the maker behind Viku's Little Loops" class="aspect-square rounded-full object-cover relative h-24 w-24 border-4 border-white bg-white sm:h-28 sm:w-28" /></span><span class="relative mb-6 -rotate-3 rounded-2xl rounded-bl-sm border-2 border-white bg-white px-4 py-2 text-left font-cute text-xl leading-tight text-blush-600 shadow-sticker">Hi, I'm Viku! ♡<span class="block font-sans text-xs font-semibold text-ink-soft">say hi @vikuslittleloops</span></span></a>
-<span class="sticker mb-7 -rotate-2"><span class="h-2 w-2 rounded-full bg-blush-400"></span>${esc(c.eyebrow || "Handmade Luxury · Crochet Atelier")}<span aria-hidden="true">🧶</span></span>
+<span class="sticker mb-7 -rotate-2" style="backdrop-filter:none"><span class="h-2 w-2 rounded-full bg-blush-400"></span>${esc(c.eyebrow || "Handmade Luxury · Crochet Atelier")}<span aria-hidden="true">🧶</span></span>
 <h1 class="heading-display text-balance text-[clamp(2.6rem,7.2vw,5.6rem)] font-bold leading-[1.05]"><span>${words(h.title || "Handcrafted with love.")}</span><br /><span class="squiggle font-cute text-[1.18em] font-bold text-blush-500 drop-shadow-[0_3px_0_#FFE1EC]">${words(c.title_accent || "Delivered with Charm")}</span></h1>
 <p class="mx-auto mt-5 max-w-xl px-2 font-serif text-[clamp(1rem,2.2vw,1.45rem)] text-ink-soft sm:mt-7 sm:max-w-2xl sm:px-0 sm:text-[clamp(1.15rem,2.2vw,1.55rem)]">${esc(h.subtitle || "Discover cozy, one-of-a-kind crochet creations stitched just for you. From my hands to your home, every package is thoughtfully crafted to brighten your day and beautifully packaged for an exceptional unboxing experience.")}</p>
 ${slide ? `<div class="relative mx-auto mt-10 w-full max-w-[280px] rotate-2 sm:mt-12 sm:max-w-[320px]"><span class="absolute -left-5 -top-3 z-10 h-7 w-20 -rotate-[28deg] rounded-sm bg-blush-200/90 shadow-sm"></span><span class="absolute -right-5 -top-3 z-10 h-7 w-20 rotate-[28deg] rounded-sm bg-butter/90 shadow-sm"></span><div class="rounded-xl3 border-[6px] border-white bg-white shadow-[0_10px_0_0_#FFC9DC]"><div class="relative overflow-hidden aspect-[4/5] w-full rounded-[32px]"><img src="${esc(img(slide))}" alt="" class="absolute inset-0 h-full w-full object-cover" /></div></div></div>` : ""}
@@ -454,6 +453,13 @@ async function main() {
     manifest = JSON.parse(await readFile(join(DIST, "manifest.json"), "utf8"));
     await rm(join(DIST, "manifest.json")); // only needed here
   } catch { /* pages still work, just load a little slower */ }
+
+  // Put the styles inside each page, so the first view doesn't wait for a second download.
+  const css = template.match(/<link rel="stylesheet"[^>]*href="\/(assets\/[^"]+\.css)"[^>]*>/);
+  if (css) {
+    const styles = await readFile(join(DIST, css[1]), "utf8");
+    if (!/<\/style/i.test(styles) && !/url\((?!["']?(data:|\/|https?:))/.test(styles)) template = template.replace(css[0], () => `<style>${styles}</style>`);
+  }
 
   const allCategories = (await get("/categories")) || [];
   const categories = allCategories.filter((c) => c.is_active !== false);
