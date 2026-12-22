@@ -1,5 +1,5 @@
 import { createContext, useContext, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { FiX, FiShoppingBag, FiHeart } from "react-icons/fi";
 import { useQuery } from "@tanstack/react-query";

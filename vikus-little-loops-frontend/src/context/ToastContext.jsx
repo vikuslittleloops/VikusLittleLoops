@@ -1,5 +1,5 @@
 import { createContext, useContext, useCallback, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { FiCheckCircle, FiInfo, FiHeart } from "react-icons/fi";
 
 const ToastContext = createContext(null);
