@@ -1,4 +1,4 @@
-import { motion, AnimatePresence } from "framer-motion";
+import { m as motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import { FiX, FiMinus, FiPlus, FiTrash2 } from "react-icons/fi";
 import { cartKey, useCart } from "@/context/CartContext";
