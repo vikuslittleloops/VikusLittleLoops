@@ -1,55 +1,51 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { api } from "@/lib/api";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { TOKEN_KEY, getMe, signIn, whenSignedOut } from "@/admin/lib/adminApi";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
+  const qc = useQueryClient();
+  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY));
   const [admin, setAdmin] = useState(null);
-  const [token, setToken] = useState(() => localStorage.getItem("vll_token"));
-  const [loading, setLoading] = useState(Boolean(localStorage.getItem("vll_token")));
+  // The server stopped accepting the sign-in (it lasts 7 days). The page stays
+  // open behind the sign-in box, so nothing typed is lost.
+  const [ended, setEnded] = useState(false);
 
-  // Validate existing token on mount.
-  useEffect(() => {
-    if (!token) {
-      setLoading(false);
-      return;
-    }
-    api
-      .get("/auth/me")
-      .then((r) => setAdmin(r.data))
-      .catch(() => {
-        localStorage.removeItem("vll_token");
-        setToken(null);
-      })
-      .finally(() => setLoading(false));
-  }, [token]);
+  // Still signed in from last time? A server that doesn't answer is no reason to sign out.
+  const check = useQuery({
+    queryKey: ["admin-me", token],
+    queryFn: () => getMe(token),
+    enabled: Boolean(token) && !admin,
+    staleTime: Infinity,
+  });
+  useEffect(() => { if (check.data) setAdmin(check.data); }, [check.data]);
+
+  useEffect(() => whenSignedOut(() => {
+    localStorage.removeItem(TOKEN_KEY);
+    setToken(null);
+    setEnded(true);
+  }), []);
 
   const login = async (email, password) => {
-    // OAuth2 form: username carries the email.
-    const body = new URLSearchParams();
-    body.append("username", email);
-    body.append("password", password);
-    const { data } = await api.post("/auth/login", body, {
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    });
-    localStorage.setItem("vll_token", data.access_token);
-    setToken(data.access_token);
-    const me = await api.get("/auth/me");
-    setAdmin(me.data);
-    return me.data;
+    const fresh = await signIn(email, password);
+    const me = await getMe(fresh);
+    localStorage.setItem(TOKEN_KEY, fresh);
+    setToken(fresh);
+    setAdmin(me);
+    setEnded(false);
+    qc.invalidateQueries(); // whatever could not be loaded while signed out
   };
 
   const logout = () => {
-    localStorage.removeItem("vll_token");
+    localStorage.removeItem(TOKEN_KEY);
     setToken(null);
     setAdmin(null);
+    setEnded(false);
+    qc.clear(); // customers' details don't stay behind
   };
 
-  return (
-    <AuthContext.Provider value={{ admin, token, loading, login, logout, isAuthed: Boolean(admin) }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={{ admin, token, check, ended, login, logout }}>{children}</AuthContext.Provider>;
 }
 
 export const useAuth = () => useContext(AuthContext);
