@@ -3,11 +3,16 @@
 @tailwind utilities;
 
 /* Stand-ins until the real fonts have loaded, at the same width, so the text
-   doesn't change its line breaks. */
+   doesn't change its line breaks. Quicksand's has Quicksand's letter height plus
+   a little room above and below: otherwise browsers see the finished page's text
+   as "bigger" and report the page as slow (LCP). The letters don't move. */
 @font-face {
   font-family: "Quicksand Fallback";
   src: local("Arial"), local("ArialMT"), local("Roboto");
-  size-adjust: 106%;
+  size-adjust: 105%;
+  ascent-override: 119%;
+  descent-override: 47.6%;
+  line-gap-override: 0%;
 }
 @font-face {
   font-family: "Caveat Fallback";
