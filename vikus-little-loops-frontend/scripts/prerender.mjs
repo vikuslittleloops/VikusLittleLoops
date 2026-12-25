@@ -34,6 +34,7 @@ import { GUIDE_CONTENT, GUIDE_HUB, guideDate } from "../src/content/guides.js";
 import { HOME_BLOCKS, HOME_FAQS, categoryTiles, giftTiles, guideTiles, heroText, homePicks } from "../src/content/home.js";
 import { ABOUT, CUSTOM } from "../src/content/pages.js";
 import { PRODUCT_COPY } from "../src/content/products.js";
+import { ADMIN_HEAD } from "../src/admin/theme.js";
 import { googleFeed, llmsTxt, optionPrices, sitemapXml } from "./feeds.mjs";
 
 const DIST = join(dirname(fileURLToPath(import.meta.url)), "..", "dist");
@@ -97,7 +98,7 @@ function pageCode(path) {
 // ---------------------------------------------------------------- page shell
 const withName = (title) => (title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`);
 
-function render(template, { path, title, description, image = "/og-image.jpg", type = "website", jsonld = [], body, noindex = false, root }) {
+function render(template, { path, title, description, image = "/og-image.jpg", type = "website", jsonld = [], body, noindex = false, root, extraHead = "" }) {
   const url = SITE_URL + path;
   const name = withName(title);
   const tag = 'data-prerender=""';
@@ -128,7 +129,7 @@ function render(template, { path, title, description, image = "/og-image.jpg", t
     // Drop the template's own title/description (marked data-prerender in index.html).
     .replace(/<title\s+data-prerender[^>]*>[\s\S]*?<\/title>\s*/, "")
     .replace(/<meta\s+data-prerender[^>]*?name="description"[^>]*?\/>\s*/, "")
-    .replace("</head>", () => `    ${head}\n  </head>`)
+    .replace("</head>", () => `    ${head}${extraHead}\n  </head>`)
     .replace('<div id="root"></div>', () => `<div id="root">${root ?? shell(body)}</div>${path === "/404" ? ADMIN_IS_BLANK : ""}`);
 }
 
@@ -574,7 +575,7 @@ async function main() {
   const loader = (path, root) => ({ path, title: SITE_NAME, noindex: true, body: "", root });
   for (const pg of [
     ...["/cart", "/checkout", "/login", "/account", "/wishlist", "/verify-email", "/forgot-password", "/reset-password"].map((path) => loader(path)),
-    loader("/admin", ""),
+    { ...loader("/admin", ""), extraHead: ADMIN_HEAD },
   ]) await write(pg.path, render(template, pg));
 
   const pages = [
