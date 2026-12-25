@@ -2,8 +2,9 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from decimal import Decimal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, BeforeValidator, ConfigDict, EmailStr, Field
 
 
 # ---------- Reviews ----------
@@ -27,6 +28,16 @@ class ReviewOut(BaseModel):
     photo_url: str | None = None
     is_approved: bool
     created_at: datetime
+
+
+class ReviewedProduct(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    name: str
+    slug: str
+
+
+class AdminReviewOut(ReviewOut):
+    product: ReviewedProduct | None = None
 
 
 # ---------- Custom orders ----------
@@ -69,20 +80,51 @@ class NewsletterOut(BaseModel):
     is_subscribed: bool
 
 
+class SubscriberOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    email: str
+    created_at: datetime
+
+
 # ---------- Coupons ----------
+CouponCode = Annotated[str, Field(min_length=2, max_length=40), BeforeValidator(lambda v: v.strip().upper() if isinstance(v, str) else v)]
+Discount = Annotated[Decimal, Field(gt=0, lt=1_000_000, decimal_places=2)]
+LeastOrder = Annotated[Decimal, Field(ge=0, lt=10_000_000, decimal_places=2)]
+Uses = Annotated[int, Field(ge=1, le=1_000_000)]
+
+
 class CouponCreate(BaseModel):
-    code: str
-    discount_type: str = "percent"
-    value: Decimal
-    min_order_amount: Decimal = Decimal("0")
-    usage_limit: int | None = None
+    code: CouponCode
+    discount_type: Literal["percent", "fixed"] = "percent"
+    value: Discount
+    min_order_amount: LeastOrder = Decimal("0")
+    usage_limit: Uses | None = None
     expires_at: datetime | None = None
     is_active: bool = True
 
 
-class CouponOut(CouponCreate):
+class CouponUpdate(BaseModel):
+    """A missing field means "leave it as it is"."""
+    code: CouponCode = None
+    discount_type: Literal["percent", "fixed"] = None
+    value: Discount = None
+    min_order_amount: LeastOrder = None
+    usage_limit: Uses | None = None
+    expires_at: datetime | None = None
+    is_active: bool = None
+
+
+class CouponOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
+    code: str
+    discount_type: str
+    value: Decimal
+    min_order_amount: Decimal
+    usage_limit: int | None = None
+    expires_at: datetime | None = None
+    is_active: bool
     used_count: int
 
 

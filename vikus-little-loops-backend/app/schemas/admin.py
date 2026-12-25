@@ -2,8 +2,9 @@ from __future__ import annotations
 
 from datetime import datetime
 from decimal import Decimal
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr
+from pydantic import BaseModel, ConfigDict
 
 
 class OrderItemOut(BaseModel):
@@ -41,7 +42,7 @@ class CustomerOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
     name: str
-    email: EmailStr
+    email: str
     phone: str | None = None
     address: str | None = None
     city: str | None = None
@@ -53,8 +54,12 @@ class CustomerOut(BaseModel):
 
 
 class StatusUpdate(BaseModel):
-    status: str
+    status: Literal["pending", "confirmed", "crafting", "shipped", "delivered", "cancelled"]
+
+
+class CustomOrderStatusUpdate(BaseModel):
+    status: Literal["new", "reviewing", "quoted", "accepted", "declined", "completed"]
 
 
 class PaymentUpdate(BaseModel):
-    payment_status: str  # unpaid | verifying | paid | failed
+    payment_status: Literal["unpaid", "verifying", "paid", "failed"]
