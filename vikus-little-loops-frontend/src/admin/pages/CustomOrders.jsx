@@ -1,55 +1,66 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { FiImage, FiMail, FiMessageCircle, FiPhone } from "react-icons/fi";
 import { getCustomOrders, setCustomOrderStatus } from "@/admin/lib/adminApi";
-import { PageTitle, Panel, Spinner, EmptyState, StatusPill } from "@/admin/components/AdminUI";
+import { day, dayTime, inr, whatsapp } from "@/admin/lib/format";
+import { EmptyState, Loaded, PageTitle, Panel, Pill, StatusSelect, notify, statusName } from "@/admin/components/AdminUI";
 
 const STATUSES = ["new", "reviewing", "quoted", "accepted", "declined", "completed"];
 
 export default function CustomOrders() {
-  const qc = useQueryClient();
-  const { data, isLoading } = useQuery({ queryKey: ["custom-orders"], queryFn: getCustomOrders });
-  const setStatus = useMutation({
-    mutationFn: ({ id, status }) => setCustomOrderStatus(id, status),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["custom-orders"] }),
-  });
-
+  const requests = useQuery({ queryKey: ["custom-orders"], queryFn: getCustomOrders, staleTime: 0, refetchInterval: 60_000 });
   return (
     <>
-      <PageTitle title="Custom Orders" subtitle="Bespoke requests from your customers" />
-      {isLoading ? <Spinner /> : !data?.length ? <EmptyState emoji="💝" text="No custom requests yet." /> : (
-        <div className="grid gap-4">
-          {data.map((o) => (
-            <Panel key={o.id}>
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <div className="flex items-center gap-3">
-                    <h3 className="font-display text-lg text-white">{o.name}</h3>
-                    <StatusPill status={o.status} />
-                  </div>
-                  <p className="text-sm text-blush-200/50">{o.email}{o.phone ? ` · ${o.phone}` : ""}</p>
-                </div>
-                <select
-                  value={o.status}
-                  onChange={(e) => setStatus.mutate({ id: o.id, status: e.target.value })}
-                  className="rounded-lg border border-white/10 bg-[#15101a] px-3 py-2 text-sm text-white outline-none focus:border-blush-500"
-                >
-                  {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-                </select>
-              </div>
-              <p className="mt-3 text-sm text-blush-100/80">{o.details}</p>
-              <div className="mt-3 flex flex-wrap gap-2 text-xs text-blush-200/50">
-                {o.color && <span className="rounded-full bg-white/5 px-2.5 py-1">Colour: {o.color}</span>}
-                {o.size && <span className="rounded-full bg-white/5 px-2.5 py-1">Size: {o.size}</span>}
-                {o.yarn && <span className="rounded-full bg-white/5 px-2.5 py-1">Yarn: {o.yarn}</span>}
-                {o.budget && <span className="rounded-full bg-white/5 px-2.5 py-1">Budget: ₹{o.budget}</span>}
-                {o.delivery_date && <span className="rounded-full bg-white/5 px-2.5 py-1">By: {o.delivery_date}</span>}
-              </div>
-              {o.inspiration_image_url && (
-                <a href={o.inspiration_image_url} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm text-blush-300 underline">View inspiration image</a>
-              )}
-            </Panel>
-          ))}
-        </div>
-      )}
+      <PageTitle title="Custom Orders" subtitle="Bespoke requests from your customers, newest first" />
+      <Loaded query={requests}>
+        {(list) => (list.length
+          ? <ul className="grid gap-4">{list.map((o) => <li key={o.id}><Request o={o} /></li>)}</ul>
+          : <EmptyState emoji="💝" text="No custom requests yet." />)}
+      </Loaded>
     </>
+  );
+}
+
+const contact = "inline-flex items-center gap-2 break-all py-1 text-muted hover:text-accent";
+const money = (text) => (/^[\d,.]+$/.test(text.trim()) ? inr(text.replace(/,/g, "")) : text); // shoppers write "1500", but also "₹1500 max"
+
+function Request({ o }) {
+  const qc = useQueryClient();
+  const save = useMutation({
+    mutationFn: (status) => setCustomOrderStatus(o.id, status),
+    onSuccess: ({ status }) => {
+      qc.setQueryData(["custom-orders"], (list) => list?.map((x) => (x.id === o.id ? { ...x, status } : x)));
+      qc.invalidateQueries({ queryKey: ["admin-stats"] });
+      notify.ok(`The request from ${o.name} is now “${statusName(status)}”.`);
+    },
+    onError: notify.error,
+  });
+  const chat = whatsapp(o.phone);
+  const wishes = [
+    ["Colour", o.color], ["Size", o.size], ["Yarn", o.yarn],
+    ["Budget", o.budget && money(o.budget)], ["Needed by", o.delivery_date && day(o.delivery_date)],
+  ].filter(([, text]) => text);
+
+  return (
+    <Panel>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h2 className="font-display text-lg text-strong">{o.name}</h2>
+          <p className="text-xs text-faint">{dayTime(o.created_at)}</p>
+          <div className="mt-1 flex flex-wrap gap-x-5 text-sm">
+            <a href={`mailto:${o.email}`} className={contact}><FiMail size={14} className="shrink-0" aria-hidden="true" /> {o.email}</a>
+            {o.phone && <a href={`tel:${o.phone}`} className={contact}><FiPhone size={14} className="shrink-0" aria-hidden="true" /> {o.phone}</a>}
+            {chat && <a href={chat} target="_blank" rel="noreferrer" className={contact}><FiMessageCircle size={14} className="shrink-0" aria-hidden="true" /> Write on WhatsApp</a>}
+          </div>
+        </div>
+        <StatusSelect label={`Status of the request from ${o.name}`} value={(save.isPending && save.variables) || o.status} options={STATUSES} onChange={save.mutate} busy={save.isPending} />
+      </div>
+      <p className="mt-3 whitespace-pre-line break-words text-sm">{o.details}</p>
+      {wishes.length > 0 && (
+        <ul className="mt-3 flex flex-wrap gap-2">{wishes.map(([name, text]) => <li key={name}><Pill>{name}: {text}</Pill></li>)}</ul>
+      )}
+      {o.inspiration_image_url && (
+        <a href={o.inspiration_image_url} target="_blank" rel="noreferrer" className={`${contact} mt-2 text-sm`}><FiImage size={14} aria-hidden="true" /> See their inspiration picture</a>
+      )}
+    </Panel>
   );
 }

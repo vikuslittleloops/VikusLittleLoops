@@ -1,255 +1,183 @@
-import { useEffect, useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { FiSave, FiUploadCloud, FiX, FiPlus, FiTrash2 } from "react-icons/fi";
-import {
-  getHomepageSections, updateHomepageSection, uploadImage,
-  getFaqs, createFaq, updateFaq, deleteFaq,
-} from "@/admin/lib/adminApi";
-import { PageTitle, Panel, Spinner } from "@/admin/components/AdminUI";
-
-const inp = "w-full rounded-xl border border-white/10 bg-[#15101a] px-4 py-2.5 text-sm text-white outline-none focus:border-blush-500";
-const lbl = "mb-1.5 block text-xs uppercase tracking-wide text-blush-200/50";
-
-const DEFAULT_WHY = [
-  { title: "Handcrafted with Love", text: "Every single stitch is made with care and patience, ensuring you receive a premium, unique piece.", photos: [] },
-  { title: "Brought to Life for You", text: "Gladly accepting custom orders to match your exact vision.", photos: [] },
-  { title: "Smiles in Every Package", text: "Opening your order feels like receiving a warm hug.", photos: [] },
-];
-
-function UploadBox({ onFiles, busy, hint }) {
-  return (
-    <div
-      onDragOver={(e) => e.preventDefault()}
-      onDrop={(e) => { e.preventDefault(); onFiles([...e.dataTransfer.files]); }}
-      className="grid place-items-center rounded-xl border-2 border-dashed border-white/10 bg-[#15101a] py-6 text-center"
-    >
-      <FiUploadCloud className="text-blush-300" size={24} />
-      {hint && <p className="mt-1 text-xs text-blush-200/50">{hint}</p>}
-      <label className="mt-2 cursor-pointer rounded-lg bg-blush-500/20 px-3 py-1.5 text-sm text-blush-200 hover:bg-blush-500/30">
-        Browse photos
-        <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => onFiles([...e.target.files])} />
-      </label>
-      {busy && <p className="mt-2 text-xs text-blush-300">Uploading to Cloudinary…</p>}
-    </div>
-  );
-}
-
-function Thumbs({ photos, onRemove, size = "h-24 w-24" }) {
-  if (!photos.length) return null;
-  return (
-    <div className="mt-3 flex flex-wrap gap-3">
-      {photos.map((url, i) => (
-        <div key={i} className={`group relative ${size} overflow-hidden rounded-xl border border-white/10`}>
-          <img src={url} alt="" className="h-full w-full object-cover" />
-          <button
-            onClick={() => onRemove(i)}
-            className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-black/60 text-white opacity-0 transition group-hover:opacity-100"
-          >
-            <FiX size={12} />
-          </button>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function SaveBtn({ onClick, saving }) {
-  return (
-    <button
-      onClick={onClick}
-      disabled={saving}
-      className="flex items-center gap-2 rounded-xl bg-gradient-to-br from-blush-400 to-blush-600 px-4 py-2.5 text-sm font-medium text-white transition hover:shadow-lift disabled:opacity-60"
-    >
-      <FiSave size={15} /> {saving ? "Saving…" : "Save"}
-    </button>
-  );
-}
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { FiEdit2, FiPlus, FiSave, FiTrash2 } from "react-icons/fi";
+import { createFaq, deleteFaq, getFaqs, getHomepageSections, updateFaq } from "@/admin/lib/adminApi";
+import { useUnsaved } from "@/admin/lib/unsaved";
+import { Area, Button, Field, Heading, Input, Loaded, PageTitle, Panel, notify } from "@/admin/components/AdminUI";
+import { Photos, UploadBox, useUpload, without } from "@/admin/components/Photos";
+import { PhotoSection, Section, useSection } from "@/admin/components/Section";
+import { ABOUT } from "@/content/pages";
+import { FAQS } from "@/lib/seoContent";
 
 export default function SiteContent() {
-  const qc = useQueryClient();
-  const { data, isLoading } = useQuery({ queryKey: ["admin-homepage"], queryFn: getHomepageSections });
-  const { data: faqs, isLoading: faqsLoading } = useQuery({ queryKey: ["admin-faqs"], queryFn: getFaqs });
-
-  const byKey = (k) => data?.find((s) => s.key === k);
-
-  const [logo, setLogo] = useState("");
-  const [slideshow, setSlideshow] = useState([]);
-  const [gallery, setGallery] = useState([]);
-  const [why, setWhy] = useState(DEFAULT_WHY);
-  const [about, setAbout] = useState({
-    creator_kicker: "", creator_heading: "", creator_body: "", creator_signature: "",
-  });
-  const [faqDrafts, setFaqDrafts] = useState([]);
-  const [newFaq, setNewFaq] = useState({ question: "", answer: "" });
-  const [busy, setBusy] = useState({});
-
-  useEffect(() => {
-    if (!data) return;
-    setLogo(byKey("branding")?.content?.logo_url || "");
-    setSlideshow(byKey("hero_slideshow")?.content?.photos || []);
-    setGallery(byKey("home_gallery")?.content?.photos || []);
-    const w = byKey("why_choose_us")?.content?.items;
-    if (w?.length) setWhy(DEFAULT_WHY.map((d, i) => ({ ...d, ...(w[i] || {}) })));
-    const a = byKey("about_texts")?.content;
-    if (a) setAbout({
-      creator_kicker: a.creator_kicker || "",
-      creator_heading: a.creator_heading || "", creator_body: a.creator_body || "",
-      creator_signature: a.creator_signature || "",
-    });
-  }, [data]);
-
-  useEffect(() => { if (faqs) setFaqDrafts(faqs.map((f) => ({ ...f }))); }, [faqs]);
-
-  const upload = async (files, apply, key) => {
-    setBusy((b) => ({ ...b, [key]: true }));
-    try {
-      for (const file of files) {
-        const res = await uploadImage(file);
-        apply(res.url);
-      }
-    } finally {
-      setBusy((b) => ({ ...b, [key]: false }));
-    }
-  };
-
-  const save = useMutation({
-    mutationFn: ({ key, payload }) => updateHomepageSection(key, payload),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-homepage"] }),
-  });
-
-  const refreshFaqs = () => qc.invalidateQueries({ queryKey: ["admin-faqs"] });
-  const faqUpdate = useMutation({ mutationFn: ({ id, payload }) => updateFaq(id, payload), onSuccess: refreshFaqs });
-  const faqCreate = useMutation({ mutationFn: createFaq, onSuccess: () => { setNewFaq({ question: "", answer: "" }); refreshFaqs(); } });
-  const faqDelete = useMutation({ mutationFn: deleteFaq, onSuccess: refreshFaqs });
-
-  if (isLoading) return <Spinner />;
-
+  const sections = useQuery({ queryKey: ["admin-homepage"], queryFn: getHomepageSections });
   return (
     <>
-      <PageTitle title="Site Content" subtitle="Logo, photo slideshow, Why Choose Us, About texts & FAQs — updates the live storefront" />
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Logo */}
-        <Panel>
-          <h3 className="mb-1 font-display text-lg text-white">Logo</h3>
-          <p className="mb-4 text-sm text-blush-200/50">Shown in the navbar. A square/circular image works best.</p>
-          <UploadBox
-            busy={busy.logo}
-            onFiles={(files) => upload(files.slice(0, 1), (url) => setLogo(url), "logo")}
-          />
-          {logo && (
-            <div className="mt-3 flex items-center gap-3">
-              <img src={logo} alt="logo" className="h-16 w-16 rounded-full border border-white/10 object-cover" />
-              <button onClick={() => setLogo("")} className="text-xs text-red-300 hover:underline">Remove</button>
+      <PageTitle title="Site Content" subtitle="Logo, photos and texts of the website. Each box is saved by itself." />
+      <Loaded query={sections}>
+        {(list) => (
+          <div className="space-y-6">
+            <div className="grid items-start gap-6 lg:grid-cols-2">
+              <Logo sections={list} />
+              <PhotoSection sections={list} id="hero_slideshow" title="Top Slideshow" hint="The photos at the top of the homepage. They change every second, so 3 or 4 are enough." />
             </div>
-          )}
-          <div className="mt-4">
-            <SaveBtn onClick={() => save.mutate({ key: "branding", payload: { content: { logo_url: logo } } })} saving={save.isPending} />
-          </div>
-        </Panel>
-
-        {/* Hero slideshow */}
-        <Panel>
-          <h3 className="mb-1 font-display text-lg text-white">Top Slideshow</h3>
-          <p className="mb-4 text-sm text-blush-200/50">3–4 photos shown at the top of the homepage, rotating every second.</p>
-          <UploadBox busy={busy.slides} onFiles={(files) => upload(files, (url) => setSlideshow((p) => [...p, url]), "slides")} />
-          <Thumbs photos={slideshow} onRemove={(i) => setSlideshow((p) => p.filter((_, idx) => idx !== i))} />
-          <div className="mt-4">
-            <SaveBtn onClick={() => save.mutate({ key: "hero_slideshow", payload: { content: { photos: slideshow } } })} saving={save.isPending} />
-          </div>
-        </Panel>
-      </div>
-
-      {/* Home gallery */}
-      <Panel className="mt-6">
-        <h3 className="mb-1 font-display text-lg text-white">Homepage Gallery Strip</h3>
-        <p className="mb-4 text-sm text-blush-200/50">A photo section below the hero — images rotate every second.</p>
-        <UploadBox busy={busy.gallery} onFiles={(files) => upload(files, (url) => setGallery((p) => [...p, url]), "gallery")} />
-        <Thumbs photos={gallery} onRemove={(i) => setGallery((p) => p.filter((_, idx) => idx !== i))} />
-        <div className="mt-4">
-          <SaveBtn onClick={() => save.mutate({ key: "home_gallery", payload: { content: { photos: gallery } } })} saving={save.isPending} />
-        </div>
-      </Panel>
-
-      {/* Why choose us */}
-      <Panel className="mt-6">
-        <h3 className="mb-1 font-display text-lg text-white">Why Choose Us</h3>
-        <p className="mb-4 text-sm text-blush-200/50">Three cards on the homepage. Add up to 2 photos per card (photos replace the emoji tile).</p>
-        <div className="grid gap-5 lg:grid-cols-3">
-          {why.map((item, i) => (
-            <div key={i} className="rounded-xl border border-white/10 bg-[#15101a] p-4">
-              <span className="text-xs text-blush-300">Card {i + 1}</span>
-              <div className="mt-2 space-y-3">
-                <div><label className={lbl}>Title</label><input className={inp} value={item.title} onChange={(e) => setWhy((p) => p.map((x, idx) => idx === i ? { ...x, title: e.target.value } : x))} /></div>
-                <div><label className={lbl}>Text</label><textarea rows={3} className={inp} value={item.text} onChange={(e) => setWhy((p) => p.map((x, idx) => idx === i ? { ...x, text: e.target.value } : x))} /></div>
-                <UploadBox
-                  busy={busy[`why${i}`]}
-                  onFiles={(files) => upload(files, (url) => setWhy((p) => p.map((x, idx) => idx === i ? { ...x, photos: [...(x.photos || []), url].slice(0, 2) } : x)), `why${i}`)}
-                />
-                <Thumbs size="h-16 w-16" photos={item.photos || []} onRemove={(pi) => setWhy((p) => p.map((x, idx) => idx === i ? { ...x, photos: x.photos.filter((_, j) => j !== pi) } : x))} />
-              </div>
-            </div>
-          ))}
-        </div>
-        <div className="mt-4">
-          <SaveBtn onClick={() => save.mutate({ key: "why_choose_us", payload: { content: { items: why } } })} saving={save.isPending} />
-        </div>
-      </Panel>
-
-      {/* About page texts */}
-      <Panel className="mt-6">
-        <h3 className="mb-1 font-display text-lg text-white">About Page Texts</h3>
-        <p className="mb-4 text-sm text-blush-200/50">Leave a field empty to keep the current website text.</p>
-        <div className="grid gap-4 lg:grid-cols-2">
-          <div><label className={lbl}>Creator section kicker (currently "Meet the Creator")</label><input className={inp} value={about.creator_kicker} onChange={(e) => setAbout({ ...about, creator_kicker: e.target.value })} placeholder="Meet the Creator" /></div>
-          <div><label className={lbl}>Creator heading</label><input className={inp} value={about.creator_heading} onChange={(e) => setAbout({ ...about, creator_heading: e.target.value })} placeholder="Hello, lovely soul ✨" /></div>
-          <div><label className={lbl}>Signature</label><input className={inp} value={about.creator_signature} onChange={(e) => setAbout({ ...about, creator_signature: e.target.value })} placeholder="With love and gratitude, Varnika Agarwal 💗" /></div>
-          <div className="lg:col-span-2"><label className={lbl}>Creator story (blank line = new paragraph)</label><textarea rows={6} className={inp} value={about.creator_body} onChange={(e) => setAbout({ ...about, creator_body: e.target.value })} placeholder="Welcome to my cozy little corner of the internet…" /></div>
-        </div>
-        <div className="mt-4">
-          <SaveBtn onClick={() => save.mutate({ key: "about_texts", payload: { content: about } })} saving={save.isPending} />
-        </div>
-      </Panel>
-
-      {/* FAQs */}
-      <Panel className="mt-6">
-        <h3 className="mb-1 font-display text-lg text-white">Little FAQs</h3>
-        <p className="mb-4 text-sm text-blush-200/50">Shown on the Contact page. Edit an answer and press its save icon.</p>
-        {faqsLoading ? <Spinner /> : (
-          <div className="space-y-4">
-            {faqDrafts.map((f, i) => (
-              <div key={f.id} className="rounded-xl border border-white/10 bg-[#15101a] p-4">
-                <div className="grid gap-3 lg:grid-cols-[1fr_1fr_auto]">
-                  <input className={inp} value={f.question} onChange={(e) => setFaqDrafts((p) => p.map((x, idx) => idx === i ? { ...x, question: e.target.value } : x))} />
-                  <textarea rows={2} className={inp} value={f.answer} onChange={(e) => setFaqDrafts((p) => p.map((x, idx) => idx === i ? { ...x, answer: e.target.value } : x))} />
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => faqUpdate.mutate({ id: f.id, payload: { question: f.question, answer: f.answer } })}
-                      className="grid h-9 w-9 place-items-center rounded-lg bg-emerald-500/15 text-emerald-300 hover:opacity-80" title="Save"
-                    ><FiSave size={15} /></button>
-                    <button
-                      onClick={() => { if (confirm("Delete this FAQ?")) faqDelete.mutate(f.id); }}
-                      className="grid h-9 w-9 place-items-center rounded-lg bg-red-500/10 text-red-300 hover:bg-red-500/20" title="Delete"
-                    ><FiTrash2 size={15} /></button>
-                  </div>
-                </div>
-              </div>
-            ))}
-            <div className="rounded-xl border border-dashed border-white/10 p-4">
-              <div className="grid gap-3 lg:grid-cols-[1fr_1fr_auto]">
-                <input className={inp} placeholder="New question" value={newFaq.question} onChange={(e) => setNewFaq({ ...newFaq, question: e.target.value })} />
-                <textarea rows={2} className={inp} placeholder="Answer" value={newFaq.answer} onChange={(e) => setNewFaq({ ...newFaq, answer: e.target.value })} />
-                <button
-                  onClick={() => newFaq.question && newFaq.answer && faqCreate.mutate(newFaq)}
-                  className="grid h-9 w-9 place-items-center rounded-lg bg-blush-500/20 text-blush-200 hover:bg-blush-500/30" title="Add"
-                ><FiPlus size={15} /></button>
-              </div>
-            </div>
+            <PhotoSection sections={list} id="home_gallery" title="Homepage Gallery Strip" hint="“Fresh from the Atelier” on the homepage. The photos change every second, and the first 5 are also shown small." />
+            <WhyChooseUs sections={list} />
+            <AboutTexts sections={list} />
           </div>
         )}
-      </Panel>
-
-      {save.isSuccess && <p className="mt-4 text-sm text-emerald-300">Saved! The storefront updates on next load.</p>}
+      </Loaded>
+      <Faqs />
     </>
+  );
+}
+
+function Logo({ sections }) {
+  const s = useSection(sections, "branding", (row) => row?.content?.logo_url || "", (logo_url) => ({ content: { logo_url } }));
+  const up = useUpload((photo) => s.change(() => photo.url));
+  return (
+    <Section section={s} busy={up.busy} title="Logo" hint="Shown at the top of every page. A square or round picture works best.">
+      {s.value
+        ? <Photos photos={[s.value]} onRemove={() => s.change(() => "")} />
+        : <UploadBox up={up} multiple={false} hint="Now: the shop's standard logo." />}
+    </Section>
+  );
+}
+
+const CARDS = [
+  { title: "Handcrafted with Love", text: "Every single stitch is made with care and patience, ensuring you receive a premium, unique piece." },
+  { title: "Brought to Life for You", text: "Gladly accepting custom orders to match your exact vision." },
+  { title: "Smiles in Every Package", text: "Opening your order feels like receiving a warm hug." },
+];
+
+function WhyChooseUs({ sections }) {
+  const s = useSection(
+    sections,
+    "why_choose_us",
+    (row) => CARDS.map((_, i) => {
+      const { title, text, photos } = row?.content?.items?.[i] || {};
+      return { title: title || "", text: text || "", photos: photos || [] };
+    }),
+    (items) => ({ content: { items } }),
+  );
+  const [uploads, setUploads] = useState(0);
+  const change = (i, fn) => s.change((cards) => cards.map((card, at) => (at === i ? { ...card, ...fn(card) } : card)));
+  return (
+    <Section section={s} busy={uploads > 0} title="Why Choose Us" hint="Three cards on the homepage. A card shows up to 2 photos; without one it shows an emoji. An empty box shows the text in grey.">
+      <div className="grid gap-4 lg:grid-cols-3">
+        {s.value.map((card, i) => <Card key={i} n={i + 1} card={card} standard={CARDS[i]} change={(fn) => change(i, fn)} track={setUploads} />)}
+      </div>
+    </Section>
+  );
+}
+
+function Card({ n, card, standard, change, track }) {
+  const up = useUpload((photo) => change((c) => ({ photos: [...c.photos, photo.url].slice(0, 2) })), track);
+  return (
+    <div className="space-y-4 rounded-xl border border-line p-4">
+      <h3 className="text-sm font-semibold text-accent">Card {n}</h3>
+      <Field label="Title"><Input value={card.title} placeholder={standard.title} onChange={(title) => change(() => ({ title }))} /></Field>
+      <Field label="Text"><Area rows={4} value={card.text} placeholder={standard.text} onChange={(text) => change(() => ({ text }))} /></Field>
+      <div>
+        {card.photos.length < 2 && <UploadBox up={up} />}
+        <Photos size="h-20 w-20" photos={card.photos} onRemove={(at) => change((c) => ({ photos: without(c.photos, at) }))} />
+      </div>
+    </div>
+  );
+}
+
+function AboutTexts({ sections }) {
+  const standard = ABOUT.creator;
+  const s = useSection(
+    sections,
+    "about_texts",
+    (row) => Object.fromEntries(["creator_kicker", "creator_heading", "creator_body", "creator_signature"].map((k) => [k, row?.content?.[k] || ""])),
+    (content) => ({ content }),
+  );
+  const box = (key, text) => ({ value: s.value[key], placeholder: text, onChange: (v) => s.change((all) => ({ ...all, [key]: v })) });
+  return (
+    <Section section={s} title="About Page Texts" hint="About you, on the Our Story page. An empty box shows the text in grey.">
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Field label="Small line above"><Input {...box("creator_kicker", standard.kicker)} /></Field>
+        <Field label="Heading"><Input {...box("creator_heading", standard.heading)} /></Field>
+        <Field label="Your story" hint="An empty line starts a new paragraph" className="lg:col-span-2"><Area rows={9} {...box("creator_body", standard.paragraphs.join("\n\n"))} /></Field>
+        <Field label="Signature" className="lg:col-span-2"><Area rows={2} {...box("creator_signature", standard.signature)} /></Field>
+      </div>
+    </Section>
+  );
+}
+
+// ---------------------------------------------------------------- questions on the Contact page
+function Faqs() {
+  const qc = useQueryClient();
+  const faqs = useQuery({ queryKey: ["admin-faqs"], queryFn: getFaqs });
+  const refresh = () => qc.invalidateQueries({ queryKey: ["admin-faqs"] });
+
+  // Until there are own questions, the website shows a standard list. Copying it
+  // first means that changing one question doesn't make the others disappear.
+  const copy = useMutation({
+    mutationFn: async () => {
+      const have = await getFaqs();
+      for (const [i, [question, answer]] of FAQS.entries()) {
+        if (!have.some((f) => f.question === question)) await createFaq({ question, answer, sort_order: i + 1 });
+      }
+    },
+    onError: notify.error,
+    onSettled: refresh,
+  });
+
+  return (
+    <Panel className="mt-6" aria-label="Little FAQs">
+      <Heading hint="Questions and answers on the Contact page">Little FAQs</Heading>
+      <Loaded query={faqs}>
+        {(list) => (list.length && !copy.isPending ? (
+          <ul className="space-y-4">
+            {copy.isError && <li><Button look="soft" onClick={() => copy.mutate()}>Copy the rest of the standard questions</Button></li>}
+            {list.map((f) => <li key={f.id}><Faq faq={f} refresh={refresh} /></li>)}
+            <li><Faq refresh={refresh} /></li>
+          </ul>
+        ) : (
+          <>
+            <ul className="mb-5 space-y-3 text-sm">
+              {FAQS.map(([question, answer]) => <li key={question}><b className="font-medium text-strong">{question}</b><p className="text-muted">{answer}</p></li>)}
+            </ul>
+            <Button look="soft" icon={FiEdit2} busy={copy.isPending} onClick={() => copy.mutate()}>{copy.isPending ? "Getting them ready…" : "Change these questions"}</Button>
+          </>
+        ))}
+      </Loaded>
+    </Panel>
+  );
+}
+
+/** One question to edit, or (without `faq`) an empty one to add. */
+function Faq({ faq, refresh }) {
+  const saved = { question: faq?.question || "", answer: faq?.answer || "" };
+  const [draft, setDraft] = useState(null);
+  const value = draft ?? saved;
+  const changed = draft !== null && (draft.question !== saved.question || draft.answer !== saved.answer);
+  useUnsaved(changed);
+
+  const save = useMutation({
+    mutationFn: (data) => (faq ? updateFaq(faq.id, data) : createFaq(data)),
+    onSuccess: async () => { await refresh(); setDraft(null); notify.ok(faq ? "The question is saved." : "The question is added."); },
+    onError: notify.error,
+  });
+  const remove = useMutation({ mutationFn: () => deleteFaq(faq.id), onSuccess: () => { refresh(); notify.ok("The question is deleted."); }, onError: notify.error });
+  const box = (key) => ({ value: value[key], required: true, onChange: (text) => setDraft({ ...value, [key]: text }) });
+
+  return (
+    <form
+      onSubmit={(e) => { e.preventDefault(); save.mutate({ question: value.question.trim(), answer: value.answer.trim() }); }}
+      className={`grid gap-4 rounded-xl border p-4 lg:grid-cols-[1fr_1.4fr] ${faq ? "border-line" : "border-dashed border-field"}`}
+    >
+      <Field label={faq ? "Question" : "New question"}><Input maxLength={300} {...box("question")} /></Field>
+      <Field label="Answer"><Area rows={3} {...box("answer")} /></Field>
+      <div className="flex flex-wrap gap-3 lg:col-span-2">
+        {faq
+          ? <Button type="submit" look="soft" icon={FiSave} busy={save.isPending} disabled={!changed}>Save</Button>
+          : <Button type="submit" look="soft" icon={FiPlus} busy={save.isPending}>Add question</Button>}
+        {faq && <Button look="danger" icon={FiTrash2} busy={remove.isPending} onClick={() => { if (window.confirm(`Delete “${faq.question}”? This can't be undone.`)) remove.mutate(); }}>Delete</Button>}
+      </div>
+    </form>
   );
 }

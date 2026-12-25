@@ -1,74 +1,114 @@
 import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { FiPlus, FiTrash2 } from "react-icons/fi";
-import { getCategories, createCategory, deleteCategory } from "@/admin/lib/adminApi";
-import { PageTitle, Panel, Spinner, EmptyState, Th, Td } from "@/admin/components/AdminUI";
-
-const inp = "w-full rounded-xl border border-white/10 bg-[#15101a] px-4 py-2.5 text-sm text-white outline-none focus:border-blush-500";
-const slugify = (s) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { FiEdit2, FiPlus, FiSave, FiTrash2 } from "react-icons/fi";
+import { createCategory, deleteCategory, getAdminProducts, getCategories, updateCategory } from "@/admin/lib/adminApi";
+import { plural, slugify } from "@/admin/lib/format";
+import { mayLeave, useUnsaved } from "@/admin/lib/unsaved";
+import { Button, EmptyState, Field, Heading, IconButton, Input, Loaded, PageTitle, Panel, Pill, Thumb, Toggle, notify } from "@/admin/components/AdminUI";
+import { Photos, UploadBox, useUpload } from "@/admin/components/Photos";
 
 export default function Categories() {
   const qc = useQueryClient();
-  const { data, isLoading } = useQuery({ queryKey: ["cats-admin"], queryFn: getCategories });
-  const [form, setForm] = useState({ name: "", emoji: "", slug: "" });
+  const categories = useQuery({ queryKey: ["categories-admin"], queryFn: getCategories });
+  const products = useQuery({ queryKey: ["admin-products"], queryFn: getAdminProducts });
+  const [editing, setEditing] = useState(null); // a category, or {} for a new one
+  const pieces = (c) => products.data?.filter((p) => p.category?.id === c.id).length;
 
-  const create = useMutation({
-    mutationFn: createCategory,
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["cats-admin"] }); setForm({ name: "", emoji: "", slug: "" }); },
+  const refresh = () => ["categories-admin", "admin-products", "admin-stats"].forEach((key) => qc.invalidateQueries({ queryKey: [key] }));
+  const remove = useMutation({
+    mutationFn: (c) => deleteCategory(c.id),
+    onSuccess: (_, c) => { refresh(); notify.ok(`${c.name} is deleted.`); },
+    onError: notify.error,
   });
-  const del = useMutation({
-    mutationFn: deleteCategory,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["cats-admin"] }),
-  });
-
-  const submit = (e) => {
-    e.preventDefault();
-    create.mutate({ name: form.name, emoji: form.emoji, slug: form.slug || slugify(form.name), is_active: true });
+  const askRemove = (c) => {
+    const n = pieces(c);
+    const left = n ? `\n\n${plural(n, "piece")} will be left without a category. They stay in the shop.` : "";
+    if (window.confirm(`Delete the category “${c.name}”? This can't be undone.${left}`)) remove.mutate(c);
   };
 
   return (
     <>
-      <PageTitle title="Categories" subtitle="New categories auto-appear across the storefront" />
-      <div className="grid gap-6 lg:grid-cols-[1fr_1.6fr]">
-        <Panel>
-          <h3 className="mb-4 font-display text-white">Add Category</h3>
-          <form onSubmit={submit} className="space-y-3">
-            <input className={inp} placeholder="Name" value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value, slug: slugify(e.target.value) })} required />
-            <input className={inp} placeholder="Emoji (e.g. 🌷)" value={form.emoji}
-              onChange={(e) => setForm({ ...form, emoji: e.target.value })} />
-            <input className={inp} placeholder="slug" value={form.slug}
-              onChange={(e) => setForm({ ...form, slug: e.target.value })} />
-            <button className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-blush-400 to-blush-600 py-2.5 text-sm font-medium text-white hover:shadow-lift">
-              <FiPlus /> Add
-            </button>
-            {create.isError && <p className="text-xs text-red-400">Could not create (slug may exist).</p>}
-          </form>
-        </Panel>
-
-        <Panel className="overflow-x-auto p-0">
-          {isLoading ? <Spinner /> : !data?.length ? <EmptyState text="No categories yet." /> : (
-            <table className="w-full">
-              <thead className="border-b border-white/5"><tr><Th>Category</Th><Th>Slug</Th><Th>Active</Th><Th className="text-right">—</Th></tr></thead>
-              <tbody className="divide-y divide-white/5">
-                {data.map((c) => (
-                  <tr key={c.id} className="hover:bg-white/5">
-                    <Td><span className="mr-2">{c.emoji}</span>{c.name}</Td>
-                    <Td className="text-blush-200/50">{c.slug}</Td>
-                    <Td>{c.is_active ? "✓" : "—"}</Td>
-                    <Td className="text-right">
-                      <button onClick={() => { if (confirm(`Delete ${c.name}?`)) del.mutate(c.id); }}
-                        className="grid h-9 w-9 place-items-center rounded-lg bg-red-500/10 text-red-300 hover:bg-red-500/20">
-                        <FiTrash2 size={15} />
-                      </button>
-                    </Td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </Panel>
-      </div>
+      <PageTitle
+        title="Categories"
+        subtitle="Groups of pieces in the shop. A new one shows up as soon as it has a piece."
+        action={!editing && <Button icon={FiPlus} onClick={() => setEditing({})}>Add category</Button>}
+      />
+      {editing && <CategoryForm key={editing.id || "new"} category={editing} close={() => setEditing(null)} saved={refresh} last={Math.max(0, ...(categories.data || []).map((c) => c.sort_order))} />}
+      <Loaded query={categories}>
+        {(list) => (list.length ? (
+          <Panel flush>
+            <ul className="divide-y divide-line">
+              {[...list].sort((a, b) => a.sort_order - b.sort_order).map((c) => (
+                <li key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-5">
+                  {c.image_url
+                    ? <Thumb src={c.image_url} />
+                    : <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-accent/10 text-xl">{c.emoji || "🧶"}</span>}
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium text-strong">{c.name}</span>
+                    <span className="block text-xs text-faint">{products.data ? plural(pieces(c), "piece") : " "}</span>
+                  </span>
+                  {!c.is_active && <Pill>Hidden</Pill>}
+                  <span className="flex gap-2">
+                    <IconButton label={`Edit ${c.name}`} icon={FiEdit2} onClick={() => { if (mayLeave()) { setEditing(c); window.scrollTo(0, 0); } }} />
+                    <IconButton label={`Delete ${c.name}`} icon={FiTrash2} look="danger" disabled={remove.isPending} onClick={() => askRemove(c)} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        ) : <EmptyState text="No categories yet." />)}
+      </Loaded>
     </>
+  );
+}
+
+function CategoryForm({ category, close, saved, last }) {
+  const isNew = !category.id;
+  const start = {
+    name: category.name || "", emoji: category.emoji || "", slug: category.slug || "", image_url: category.image_url || "",
+    sort_order: String(category.sort_order ?? last + 1), is_active: category.is_active ?? true,
+  };
+  const [form, setForm] = useState(start);
+  const set = (patch) => setForm((f) => ({ ...f, ...patch }));
+  const up = useUpload((photo) => set({ image_url: photo.url }));
+  const changed = JSON.stringify(form) !== JSON.stringify(start);
+  useUnsaved(changed || up.busy);
+
+  const save = useMutation({
+    mutationFn: () => {
+      const { slug, ...rest } = { ...form, emoji: form.emoji.trim() || null, image_url: form.image_url || null, sort_order: Number(form.sort_order) || 0 };
+      return isNew ? createCategory({ ...rest, slug: slugify(slug || form.name) }) : updateCategory(category.id, rest);
+    },
+    onSuccess: () => { saved(); notify.ok(`${form.name} is saved.`); close(); },
+    onError: notify.error,
+  });
+
+  return (
+    <Panel className="mb-6">
+      <Heading>{isNew ? "New category" : `Edit ${category.name}`}</Heading>
+      <form onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+        <div className="grid gap-x-6 gap-y-4 lg:grid-cols-2">
+          <Field label="Name"><Input value={form.name} onChange={(name) => set({ name })} maxLength={120} required autoFocus /></Field>
+          <div className="grid grid-cols-2 gap-4">
+            <Field label="Emoji" hint="Shown when there is no photo"><Input value={form.emoji} onChange={(emoji) => set({ emoji })} placeholder="🌷" maxLength={8} /></Field>
+            <Field label="Position" hint="1 comes first"><Input type="number" min="0" step="1" value={form.sort_order} onChange={(sort_order) => set({ sort_order })} required /></Field>
+          </div>
+          <Field label="Web address" hint={isNew ? "Made from the name. Best left as it is." : "Stays the same, so links from Google keep working."}>
+            <Input value={isNew ? form.slug || slugify(form.name) : form.slug} onChange={(slug) => set({ slug: slug.toLowerCase().replace(/[^a-z0-9-]+/g, "-") })} disabled={!isNew} required maxLength={120} />
+          </Field>
+          <Toggle label="Show in the shop" checked={form.is_active} onChange={(is_active) => set({ is_active })} />
+          <div className="lg:col-span-2">
+            <p className="mb-1.5 text-[0.8rem] font-semibold text-muted">Photo <span className="font-normal text-faint">(without one, the shop uses a photo of a piece from this category)</span></p>
+            {form.image_url
+              ? <Photos photos={[form.image_url]} onRemove={() => set({ image_url: "" })} />
+              : <UploadBox up={up} multiple={false} />}
+          </div>
+        </div>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Button type="submit" icon={FiSave} busy={save.isPending} disabled={up.busy}>{save.isPending ? "Saving…" : "Save"}</Button>
+          <Button look="plain" onClick={close}>Cancel</Button>
+        </div>
+      </form>
+    </Panel>
   );
 }

@@ -1,171 +1,126 @@
 import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { FiCheck, FiTrash2, FiRotateCcw, FiPlus, FiUploadCloud, FiX } from "react-icons/fi";
-import { getReviews, approveReview, deleteReview, createReview, getAdminProducts, uploadImage } from "@/admin/lib/adminApi";
-import { PageTitle, Panel, Spinner, EmptyState, StatusPill } from "@/admin/components/AdminUI";
-
-const inp = "w-full rounded-xl border border-white/10 bg-[#15101a] px-4 py-2.5 text-sm text-white outline-none focus:border-blush-500";
-const lbl = "mb-1.5 block text-xs uppercase tracking-wide text-blush-200/50";
-
-const EMPTY = { product_id: "", author_name: "", rating: 5, title: "", body: "", photo_url: "" };
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { FiCheck, FiEyeOff, FiPlus, FiTrash2 } from "react-icons/fi";
+import { approveReview, createReview, deleteReview, getAdminProducts, getReviews } from "@/admin/lib/adminApi";
+import { day } from "@/admin/lib/format";
+import { useUnsaved } from "@/admin/lib/unsaved";
+import { Area, Button, EmptyState, Field, Heading, IconButton, Input, Loaded, PageTitle, Panel, Pill, Select, notify } from "@/admin/components/AdminUI";
+import { Photos, UploadBox, useUpload } from "@/admin/components/Photos";
+import { img } from "@/lib/format";
 
 export default function Reviews() {
   const qc = useQueryClient();
-  const { data, isLoading } = useQuery({ queryKey: ["admin-reviews"], queryFn: getReviews });
-  const { data: products } = useQuery({ queryKey: ["admin-products"], queryFn: getAdminProducts });
-  const refresh = () => qc.invalidateQueries({ queryKey: ["admin-reviews"] });
-  const approve = useMutation({ mutationFn: approveReview, onSuccess: refresh });
-  const del = useMutation({ mutationFn: deleteReview, onSuccess: refresh });
+  const reviews = useQuery({ queryKey: ["admin-reviews"], queryFn: getReviews });
+  const products = useQuery({ queryKey: ["admin-products"], queryFn: getAdminProducts });
+  const [adding, setAdding] = useState(false);
+  const refresh = () => ["admin-reviews", "admin-stats"].forEach((key) => qc.invalidateQueries({ queryKey: [key] }));
 
-  const [form, setForm] = useState(EMPTY);
-  const [showForm, setShowForm] = useState(false);
-  const [uploading, setUploading] = useState(false);
-
-  const handlePhoto = async (files) => {
-    if (!files.length) return;
-    setUploading(true);
-    try {
-      const res = await uploadImage(files[0]);
-      setForm((f) => ({ ...f, photo_url: res.url }));
-    } finally {
-      setUploading(false);
-    }
-  };
-  const create = useMutation({
-    mutationFn: createReview,
-    onSuccess: () => { setForm(EMPTY); setShowForm(false); refresh(); },
+  const approve = useMutation({
+    mutationFn: (r) => approveReview(r.id),
+    onSuccess: (r) => { refresh(); notify.ok(r.is_approved ? `The review by ${r.author_name} is on the website.` : `The review by ${r.author_name} is off the website.`); },
+    onError: notify.error,
   });
-
-  const canSubmit = form.author_name.trim() && form.body.trim();
+  const remove = useMutation({
+    mutationFn: (r) => deleteReview(r.id),
+    onSuccess: (_, r) => { refresh(); notify.ok(`The review by ${r.author_name} is deleted.`); },
+    onError: notify.error,
+  });
+  const busy = approve.isPending || remove.isPending;
+  const about = (r) => (r.product_id ? r.product?.name || products.data?.find((p) => p.id === r.product_id)?.name || "a piece" : "The whole shop");
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <PageTitle title="Reviews" subtitle="Add reviews that display on the website, approve or remove customer ones" />
-        <button
-          onClick={() => setShowForm((s) => !s)}
-          className="flex items-center gap-2 rounded-xl bg-gradient-to-br from-blush-400 to-blush-600 px-4 py-2.5 text-sm font-medium text-white transition hover:shadow-lift"
-        >
-          <FiPlus size={15} /> Add Review
-        </button>
-      </div>
-
-      {showForm && (
-        <Panel className="mb-6">
-          <h3 className="mb-4 font-display text-lg text-white">New Review</h3>
-          <div className="grid gap-4 lg:grid-cols-2">
-            <div>
-              <label className={lbl}>Product (optional)</label>
-              <select
-                className={inp}
-                value={form.product_id}
-                onChange={(e) => setForm({ ...form, product_id: e.target.value })}
-              >
-                <option value="">General review (whole shop)</option>
-                {(products?.items || products || []).map((p) => (
-                  <option key={p.id} value={p.id}>{p.name}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className={lbl}>Customer name</label>
-              <input className={inp} value={form.author_name} onChange={(e) => setForm({ ...form, author_name: e.target.value })} placeholder="Aisha, Mumbai" />
-            </div>
-            <div>
-              <label className={lbl}>Rating</label>
-              <div className="flex gap-1 pt-1">
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <button key={n} onClick={() => setForm({ ...form, rating: n })} className={`text-2xl ${n <= form.rating ? "text-blush-400" : "text-white/20"}`}>★</button>
-                ))}
-              </div>
-            </div>
-            <div>
-              <label className={lbl}>Title (optional)</label>
-              <input className={inp} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="So adorable!" />
-            </div>
-            <div className="lg:col-span-2">
-              <label className={lbl}>Review text</label>
-              <textarea rows={3} className={inp} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} placeholder="The tulips arrived beautifully packaged…" />
-            </div>
-            <div className="lg:col-span-2">
-              <label className={lbl}>Customer photo (optional)</label>
-              {form.photo_url ? (
-                <div className="group relative inline-block">
-                  <img src={form.photo_url} alt="" className="h-28 w-28 rounded-xl border border-white/10 object-cover" />
-                  <button
-                    onClick={() => setForm({ ...form, photo_url: "" })}
-                    className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-black/60 text-white"
-                  >
-                    <FiX size={12} />
-                  </button>
-                </div>
-              ) : (
-                <div
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={(e) => { e.preventDefault(); handlePhoto([...e.dataTransfer.files]); }}
-                  className="grid place-items-center rounded-xl border-2 border-dashed border-white/10 bg-[#15101a] py-5 text-center"
-                >
-                  <FiUploadCloud className="text-blush-300" size={22} />
-                  <label className="mt-2 cursor-pointer rounded-lg bg-blush-500/20 px-3 py-1.5 text-sm text-blush-200 hover:bg-blush-500/30">
-                    {uploading ? "Uploading…" : "Browse photo"}
-                    <input type="file" accept="image/*" className="hidden" onChange={(e) => handlePhoto([...e.target.files])} />
-                  </label>
-                </div>
-              )}
-            </div>
-          </div>
-          <div className="mt-4 flex items-center gap-3">
-            <button
-              disabled={!canSubmit || create.isPending}
-              onClick={() => create.mutate({ ...form, product_id: form.product_id ? Number(form.product_id) : null, title: form.title || null, photo_url: form.photo_url || null })}
-              className="rounded-xl bg-gradient-to-br from-blush-400 to-blush-600 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
-            >
-              {create.isPending ? "Adding…" : "Add & Publish"}
-            </button>
-            {create.isError && (
-              <span className="text-sm text-red-300">
-                Could not add — {create.error?.response?.data?.detail || `server error (${create.error?.response?.status || "network"})`}
-              </span>
-            )}
-          </div>
-        </Panel>
-      )}
-
-      {isLoading ? <Spinner /> : !data?.length ? <EmptyState emoji="⭐" text="No reviews yet. Use Add Review to create the first ones." /> : (
-        <div className="grid gap-4">
-          {data.map((r) => (
-            <Panel key={r.id}>
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3">
-                    <b className="font-display text-lg text-white">{r.author_name}</b>
-                    <span className="text-blush-400">{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</span>
-                    <StatusPill status={r.is_approved ? "approved" : "reviewing"} />
+      <PageTitle
+        title="Reviews"
+        subtitle="Reviews from customers wait here until you approve them"
+        action={!adding && <Button icon={FiPlus} onClick={() => setAdding(true)}>Add Review</Button>}
+      />
+      {adding && <ReviewForm products={products.data} close={() => setAdding(false)} saved={refresh} />}
+      <Loaded query={reviews}>
+        {(list) => (list.length ? (
+          <ul className="grid gap-4">
+            {[...list].sort((a, b) => a.is_approved - b.is_approved).map((r) => (
+              <li key={r.id}>
+                <Panel className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="min-w-0 flex-1 basis-64">
+                    <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <b className="font-display text-lg font-medium text-strong">{r.author_name}</b>
+                      <Stars n={r.rating} />
+                      {r.is_approved ? <Pill tone="ok">On the website</Pill> : <Pill tone="warn">Waiting for you</Pill>}
+                    </p>
+                    <p className="text-xs text-faint">{about(r)} · {day(r.created_at)}</p>
+                    {r.title && <p className="mt-2 font-medium">{r.title}</p>}
+                    {r.body && <p className="mt-1 whitespace-pre-line break-words text-sm">{r.body}</p>}
+                    {r.photo_url && (
+                      <a href={img(r.photo_url, 1200)} target="_blank" rel="noreferrer" aria-label={`Photo from ${r.author_name}, full size`} className="mt-3 inline-block rounded-xl">
+                        <img src={img(r.photo_url, 200)} alt="" loading="lazy" className="h-24 w-24 rounded-xl border border-line object-cover" />
+                      </a>
+                    )}
                   </div>
-                  {r.title && <p className="mt-2 font-medium text-blush-50">{r.title}</p>}
-                  {r.body && <p className="mt-1 text-sm text-blush-100/70">{r.body}</p>}
-                  {r.photo_url && <img src={r.photo_url} alt="" className="mt-2 h-20 w-20 rounded-lg border border-white/10 object-cover" />}
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => approve.mutate(r.id)}
-                    className={`grid h-9 w-9 place-items-center rounded-lg ${r.is_approved ? "bg-white/5 text-blush-200" : "bg-emerald-500/15 text-emerald-300"} hover:opacity-80`}
-                    title={r.is_approved ? "Unapprove" : "Approve"}
-                  >
-                    {r.is_approved ? <FiRotateCcw size={15} /> : <FiCheck size={15} />}
-                  </button>
-                  <button
-                    onClick={() => { if (confirm("Delete this review?")) del.mutate(r.id); }}
-                    className="grid h-9 w-9 place-items-center rounded-lg bg-red-500/10 text-red-300 hover:bg-red-500/20"
-                  >
-                    <FiTrash2 size={15} />
-                  </button>
-                </div>
-              </div>
-            </Panel>
-          ))}
-        </div>
-      )}
+                  <div className="flex gap-2">
+                    {r.is_approved
+                      ? <Button look="plain" icon={FiEyeOff} disabled={busy} onClick={() => approve.mutate(r)}>Take off</Button>
+                      : <Button look="good" icon={FiCheck} disabled={busy} onClick={() => approve.mutate(r)}>Approve</Button>}
+                    <IconButton label={`Delete the review by ${r.author_name}`} icon={FiTrash2} look="danger" disabled={busy} onClick={() => { if (window.confirm(`Delete the review by ${r.author_name}? This can't be undone.`)) remove.mutate(r); }} />
+                  </div>
+                </Panel>
+              </li>
+            ))}
+          </ul>
+        ) : <EmptyState emoji="⭐" text="No reviews yet." />)}
+      </Loaded>
     </>
+  );
+}
+
+const Stars = ({ n }) => <span role="img" aria-label={`${n} of 5 stars`} className="tracking-wider text-accent">{"★".repeat(n)}{"☆".repeat(5 - n)}</span>;
+
+const EMPTY = { product_id: "", author_name: "", rating: 5, title: "", body: "", photo_url: "" };
+
+function ReviewForm({ products, close, saved }) {
+  const [form, setForm] = useState(EMPTY);
+  const set = (patch) => setForm((f) => ({ ...f, ...patch }));
+  const up = useUpload((photo) => set({ photo_url: photo.url }));
+  useUnsaved(form !== EMPTY || up.busy);
+
+  const create = useMutation({
+    mutationFn: () => createReview({
+      ...form, author_name: form.author_name.trim(), body: form.body.trim(), title: form.title.trim() || null,
+      product_id: Number(form.product_id) || null, photo_url: form.photo_url || null,
+    }),
+    onSuccess: () => { saved(); notify.ok("The review is on the website."); close(); },
+    onError: notify.error,
+  });
+
+  return (
+    <Panel className="mb-6">
+      <Heading hint="For something a customer really wrote to you, for example on Instagram or WhatsApp">New Review</Heading>
+      <form onSubmit={(e) => { e.preventDefault(); create.mutate(); }}>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Field label="About"><Select value={form.product_id} onChange={(product_id) => set({ product_id })} options={[["", "The whole shop"], ...(products || []).map((p) => [p.id, p.name])]} /></Field>
+          <Field label="Customer name"><Input value={form.author_name} onChange={(author_name) => set({ author_name })} placeholder="Aisha, Mumbai" required maxLength={120} /></Field>
+          <fieldset>
+            <legend className="mb-1.5 text-[0.8rem] font-semibold text-muted">Stars</legend>
+            <div className="flex">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <button key={n} type="button" aria-label={`${n} of 5 stars`} aria-pressed={form.rating === n} onClick={() => set({ rating: n })} className={`h-11 w-11 rounded-lg text-2xl ${n <= form.rating ? "text-accent" : "text-faint"}`}>
+                  {n <= form.rating ? "★" : "☆"}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <Field label="Title (optional)"><Input value={form.title} onChange={(title) => set({ title })} placeholder="So adorable!" maxLength={160} /></Field>
+          <Field label="What they wrote" className="lg:col-span-2"><Area rows={3} value={form.body} onChange={(body) => set({ body })} placeholder="The tulips arrived beautifully packaged…" required /></Field>
+          <div className="lg:col-span-2">
+            <p className="mb-1.5 text-[0.8rem] font-semibold text-muted">Their photo (optional)</p>
+            {form.photo_url ? <Photos photos={[form.photo_url]} onRemove={() => set({ photo_url: "" })} /> : <UploadBox up={up} multiple={false} />}
+          </div>
+        </div>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Button type="submit" busy={create.isPending} disabled={up.busy}>{create.isPending ? "Adding…" : "Add & Publish"}</Button>
+          <Button look="plain" onClick={close}>Cancel</Button>
+        </div>
+      </form>
+    </Panel>
   );
 }
