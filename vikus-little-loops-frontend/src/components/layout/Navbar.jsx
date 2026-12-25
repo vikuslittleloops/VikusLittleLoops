@@ -9,14 +9,9 @@ import { useCustomerAuth } from "@/context/CustomerAuthContext";
 import { useHomepage } from "@/lib/hooks";
 import { FaInstagram } from "react-icons/fa";
 import { INSTAGRAM_URL } from "@/lib/instagram";
+import { NAV_LINKS } from "@/lib/seoContent";
 
-const links = [
-  { to: "/shop", label: "Shop" },
-  { to: "/shop?view=collections", label: "Collections" },
-  { to: "/about", label: "Our Story" },
-  { to: "/custom-order", label: "Custom" },
-  { to: "/contact", label: "Contact" },
-];
+const links = NAV_LINKS.map(([to, label]) => ({ to, label }));
 
 export default function Navbar() {
   const [solid, setSolid] = useState(false);
@@ -58,7 +53,7 @@ export default function Navbar() {
             />
           ) : (
             <img
-              src="/logo-192.png"
+              src="/logo-128.webp"
               alt="Viku's Little Loops"
               className="h-9 w-9 rounded-full object-cover shadow-soft ring-2 ring-blush-200 lg:h-11 lg:w-11"
             />
@@ -87,8 +82,8 @@ export default function Navbar() {
           <NavLink to="/shop" className="hidden text-[0.78rem] uppercase tracking-[0.08em] text-ink-soft transition-colors hover:text-blush-700 min-[520px]:inline lg:hidden">
             Shop
           </NavLink>
-          <NavLink to="/about" className="hidden text-[0.78rem] uppercase tracking-[0.08em] text-ink-soft transition-colors hover:text-blush-700 min-[520px]:inline lg:hidden">
-            Story
+          <NavLink to="/collections" className="hidden text-[0.78rem] uppercase tracking-[0.08em] text-ink-soft transition-colors hover:text-blush-700 min-[520px]:inline lg:hidden">
+            Gifts
           </NavLink>
           <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram @vikuslittleloops" className="hidden h-11 w-11 items-center justify-center text-ink-soft transition-all hover:-rotate-12 hover:text-blush-600 sm:flex">
             <FaInstagram size={20} />

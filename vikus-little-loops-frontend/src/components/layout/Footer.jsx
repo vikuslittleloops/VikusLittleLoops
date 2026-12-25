@@ -2,20 +2,12 @@ import { Link } from "react-router-dom";
 import { img } from "@/lib/format";
 import { FaInstagram, FaWhatsapp, FaEnvelope } from "react-icons/fa";
 import { useCategories, useHomepage } from "@/lib/hooks";
-
-const helpCol = { title: "Help", links: [["Shipping", "/contact"], ["FAQ", "/contact"], ["Custom Orders", "/custom-order"]] };
-const brandCol = { title: "Brand", links: [["The Maker", "/about"], ["Contact", "/contact"]] };
+import { EMAIL, INSTAGRAM_URL, WHATSAPP_URL, footerColumns } from "@/lib/seoContent";
 
 export default function Footer() {
   const { data: hp } = useHomepage();
   const { data: categories } = useCategories();
   const logoUrl = hp?.branding?.content?.logo_url;
-
-  const shopLinks = categories?.length
-    ? categories.slice(0, 5).map((c) => [c.name, `/category/${c.slug}`])
-    : [["All Creations", "/shop"]];
-
-  const cols = [{ title: "Shop", links: shopLinks }, helpCol, brandCol];
 
   return (
     <footer className="relative mt-16 border-t border-blush-200/50 pb-12 pt-12 sm:pt-20">
@@ -50,25 +42,26 @@ export default function Footer() {
               to make every moment memorable.
             </p>
             <div className="mt-5 flex gap-3">
-              <a href="https://www.instagram.com/vikuslittleloops" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="grid h-11 w-11 place-items-center rounded-full bg-white shadow-soft transition-transform duration-500 ease-lux hover:-translate-y-1 hover:rotate-6">
+              <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="grid h-11 w-11 place-items-center rounded-full bg-white shadow-soft transition-transform duration-500 ease-lux hover:-translate-y-1 hover:rotate-6">
                 <FaInstagram />
               </a>
-              <a href="https://wa.me/918979011405" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="grid h-11 w-11 place-items-center rounded-full bg-white shadow-soft transition-transform duration-500 ease-lux hover:-translate-y-1 hover:rotate-6">
+              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="grid h-11 w-11 place-items-center rounded-full bg-white shadow-soft transition-transform duration-500 ease-lux hover:-translate-y-1 hover:rotate-6">
                 <FaWhatsapp />
               </a>
-              <a href="mailto:hello@vikuslittleloops.com" aria-label="Email" className="grid h-11 w-11 place-items-center rounded-full bg-white shadow-soft transition-transform duration-500 ease-lux hover:-translate-y-1 hover:rotate-6">
+              <a href={`mailto:${EMAIL}`} aria-label="Email" className="grid h-11 w-11 place-items-center rounded-full bg-white shadow-soft transition-transform duration-500 ease-lux hover:-translate-y-1 hover:rotate-6">
                 <FaEnvelope />
               </a>
             </div>
           </div>
 
-          {cols.map((col) => (
-            <div key={col.title}>
-              <h4 className="font-display text-base font-medium">{col.title}</h4>
+          {footerColumns(categories).map(([title, links]) => (
+            <div key={title}>
+              <h4 className="font-display text-base font-medium">{title}</h4>
               <ul className="mt-4 space-y-2.5">
-                {col.links.map(([label, to]) => (
+                {links.map(([label, to]) => (
                   <li key={label}>
-                    <Link to={to} className="text-sm text-ink-soft transition-colors hover:text-blush-600">
+                    {/* The privacy page is a plain page outside the shop app. */}
+                    <Link to={to} reloadDocument={to === "/privacy"} className="text-sm text-ink-soft transition-colors hover:text-blush-600">
                       {label}
                     </Link>
                   </li>
