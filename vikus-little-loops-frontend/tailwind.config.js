@@ -36,9 +36,9 @@ export default {
       },
       fontFamily: {
         display: ['"Fredoka"', '"Quicksand"', "system-ui", "sans-serif"],
-        serif: ['"Quicksand"', "system-ui", "sans-serif"],
+        serif: ['"Quicksand"', '"Quicksand Fallback"', "system-ui", "sans-serif"],
         sans: ['"Nunito"', "system-ui", "sans-serif"],
-        cute: ['"Caveat"', "cursive"],
+        cute: ['"Caveat"', '"Caveat Fallback"', "cursive"],
       },
       boxShadow: {
         soft: "0 14px 34px -16px rgba(230,90,138,0.35)",
