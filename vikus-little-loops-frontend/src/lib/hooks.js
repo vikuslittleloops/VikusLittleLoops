@@ -1,6 +1,6 @@
 import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import { orSavedPage, saved, savedList, savedPages, savedProduct } from "@/lib/snapshot";
+import { orSavedPage, saved, savedCatalog, savedList, savedPages, savedProduct } from "@/lib/snapshot";
 
 // ---- Products ----
 export function useProducts(params = {}) {
@@ -24,6 +24,22 @@ export function useAllProducts(params = {}) {
     ...savedPages(params),
     getNextPageParam: (last) =>
       last.page * last.page_size < last.total ? last.page + 1 : undefined,
+  });
+}
+
+// Every piece at once, for pages that pick their own (home, gift pages, guides).
+export function useCatalog() {
+  return useQuery({
+    queryKey: ["catalog"],
+    queryFn: async () => {
+      const page = (n) => api.get("/products", { params: { page: n, page_size: 100, sort: "featured" } }).then((r) => r.data);
+      const first = await page(1);
+      const more = Math.ceil(first.total / first.page_size) - 1;
+      const rest = await Promise.all(Array.from({ length: Math.max(0, more) }, (_, i) => page(i + 2)));
+      return [first, ...rest].flatMap((p) => p.items);
+    },
+    ...savedCatalog(),
+    staleTime: 5 * 60 * 1000,
   });
 }
 

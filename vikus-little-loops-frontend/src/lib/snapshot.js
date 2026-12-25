@@ -45,6 +45,9 @@ export function savedPage({ page = 1, page_size = 12, sort = "featured", categor
   return { items: items.slice(start, start + page_size), total: items.length, page, page_size };
 }
 
+/** Every piece in the shop, in its usual order. */
+export const savedCatalog = () => ({ initialData: () => savedPage({ page_size: 10_000 })?.items, ...age });
+
 export const savedList = (params) => ({ initialData: () => savedPage(params), ...age });
 
 export const savedPages = (params) => ({
