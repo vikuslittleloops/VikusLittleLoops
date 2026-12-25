@@ -1,11 +1,14 @@
-import { useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
-  FiGrid, FiBox, FiTag, FiLayers, FiGift, FiHeart, FiShoppingBag,
+  FiGrid, FiBox, FiTag, FiGift, FiHeart, FiShoppingBag,
   FiUsers, FiStar, FiHome, FiLogOut, FiMenu, FiX, FiExternalLink, FiImage,
 } from "react-icons/fi";
 import { useAuth } from "@/admin/context/AuthContext";
+import { IconButton, ThemeSwitch } from "@/admin/components/AdminUI";
+import { mayLeave, useAskBeforeLeaving } from "@/admin/lib/unsaved";
 import { useHomepage } from "@/lib/hooks";
+import { img } from "@/lib/format";
 
 const nav = [
   { to: "/admin", label: "Dashboard", icon: FiGrid, end: true },
@@ -13,7 +16,6 @@ const nav = [
   { to: "/admin/homepage", label: "Homepage", icon: FiHome },
   { to: "/admin/products", label: "Products", icon: FiBox },
   { to: "/admin/categories", label: "Categories", icon: FiTag },
-  { to: "/admin/collections", label: "Collections", icon: FiLayers },
   { to: "/admin/orders", label: "Orders", icon: FiShoppingBag },
   { to: "/admin/custom-orders", label: "Custom Orders", icon: FiHeart },
   { to: "/admin/reviews", label: "Reviews", icon: FiStar },
@@ -21,102 +23,94 @@ const nav = [
   { to: "/admin/customers", label: "Customers", icon: FiUsers },
 ];
 
-export default function AdminLayout({ children }) {
-  const { admin, logout } = useAuth();
-  const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
-  const { data: hp } = useHomepage();
-  const logoUrl = hp?.branding?.content?.logo_url;
+const row = "flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-sm transition-colors";
+const quiet = "text-muted hover:bg-hover hover:text-strong";
 
-  const SidebarBody = (
+function Sidebar({ logout }) {
+  const { data: homepage } = useHomepage();
+  const logo = homepage?.branding?.content?.logo_url;
+  return (
     <>
-      <div className="flex items-center gap-3 px-6 py-6">
-        {logoUrl ? (
-          <img src={logoUrl} alt="" className="h-10 w-10 rounded-full object-cover" />
-        ) : (
-          <span className="grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br from-blush-400 to-blush-600 text-white">
-            ✿
-          </span>
-        )}
+      <div className="flex items-center gap-3 px-6 py-5">
+        {logo
+          ? <img src={img(logo, 200)} alt="" className="h-10 w-10 rounded-full object-cover" />
+          : <span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-full bg-btn text-white">✿</span>}
         <div>
-          <p className="font-display text-lg font-semibold text-white">Little Loops</p>
-          <p className="text-[0.68rem] uppercase tracking-[0.2em] text-blush-300/70">Admin</p>
+          <p className="font-display text-lg font-semibold leading-tight text-strong">Little Loops</p>
+          <p className="text-xs text-faint">Admin</p>
         </div>
       </div>
-      <nav className="mt-2 flex flex-1 flex-col gap-1 px-3">
+      <nav aria-label="Admin pages" className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-3 py-1">
         {nav.map((n) => (
           <NavLink
             key={n.to}
             to={n.to}
             end={n.end}
-            onClick={() => setOpen(false)}
-            className={({ isActive }) =>
-              `flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition-colors ${
-                isActive
-                  ? "bg-blush-500/20 text-blush-200 shadow-[inset_2px_0_0_#DC6B86]"
-                  : "text-blush-100/60 hover:bg-white/5 hover:text-blush-100"
-              }`
-            }
+            className={({ isActive }) => `${row} ${isActive ? "bg-accent/[0.12] font-medium text-accent shadow-[inset_3px_0_0_rgb(var(--adm-bar))]" : quiet}`}
           >
-            <n.icon size={18} />
-            {n.label}
+            <n.icon size={18} aria-hidden="true" /> {n.label}
           </NavLink>
         ))}
       </nav>
-      <div className="px-3 pb-6">
-        <a
-          href="/"
-          target="_blank"
-          rel="noreferrer"
-          className="mb-1 flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-blush-100/60 hover:bg-white/5 hover:text-blush-100"
-        >
-          <FiExternalLink size={18} /> View Store
-        </a>
-        <button
-          onClick={() => { logout(); navigate("/admin/login"); }}
-          className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm text-blush-100/60 hover:bg-white/5 hover:text-blush-100"
-        >
-          <FiLogOut size={18} /> Logout
-        </button>
+      <div className="space-y-1 border-t border-line px-3 py-3">
+        <a href="/" target="_blank" rel="noreferrer" className={`${row} ${quiet}`}><FiExternalLink size={18} aria-hidden="true" /> View Store</a>
+        <button type="button" onClick={logout} className={`${row} ${quiet}`}><FiLogOut size={18} aria-hidden="true" /> Logout</button>
       </div>
     </>
   );
+}
+
+export default function AdminLayout() {
+  const auth = useAuth();
+  const { pathname } = useLocation();
+  const [open, setOpen] = useState(false);
+  const menu = useRef(null);
+  useAskBeforeLeaving();
+
+  useEffect(() => { setOpen(false); window.scrollTo(0, 0); }, [pathname]);
+
+  // The menu on phones: Escape closes it, and the page behind it doesn't scroll.
+  useEffect(() => {
+    if (!open) return undefined;
+    const before = document.activeElement;
+    const onKey = (e) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("keydown", onKey);
+    document.documentElement.style.overflow = "hidden";
+    menu.current?.focus();
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.documentElement.style.overflow = "";
+      before?.focus?.();
+    };
+  }, [open]);
+
+  const logout = () => { if (mayLeave()) auth.logout(); };
 
   return (
-    <div className="min-h-screen bg-[#15101a] text-blush-50">
-      {/* Sidebar — desktop */}
-      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-white/5 bg-[#1c1522] lg:flex">
-        {SidebarBody}
-      </aside>
+    <div className="min-h-screen">
+      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-line bg-panel lg:flex"><Sidebar logout={logout} /></aside>
 
-      {/* Sidebar — mobile drawer */}
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-black/60" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 flex w-64 flex-col bg-[#1c1522]">
-            {SidebarBody}
+          <aside ref={menu} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Menu" className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-panel !outline-none">
+            <IconButton label="Close menu" icon={FiX} onClick={() => setOpen(false)} className="absolute right-3 top-5 border-0" />
+            <Sidebar logout={logout} />
           </aside>
         </div>
       )}
 
-      {/* Main */}
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-40 flex items-center justify-between border-b border-white/5 bg-[#15101a]/80 px-6 py-4 backdrop-blur">
-          <button className="text-blush-100 lg:hidden" onClick={() => setOpen(true)}>
-            <FiMenu size={22} />
-          </button>
-          <div className="hidden lg:block" />
-          <div className="flex items-center gap-3">
-            <div className="text-right">
-              <p className="text-sm font-medium text-white">{admin?.name || "Admin"}</p>
-              <p className="text-xs text-blush-200/50">{admin?.email}</p>
-            </div>
-            <span className="grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br from-blush-400 to-blush-600 font-display text-white">
-              {(admin?.name || "A")[0]}
-            </span>
+        <header className="sticky top-0 z-40 flex items-center gap-3 border-b border-line bg-page/90 px-4 py-3 backdrop-blur sm:px-6">
+          <IconButton label="Open menu" icon={FiMenu} onClick={() => setOpen(true)} className="lg:hidden" />
+          <div className="ml-auto"><ThemeSwitch /></div>
+          <div className="hidden min-w-0 text-right sm:block">
+            <p className="truncate text-sm font-medium text-strong">{auth.admin?.name || "Admin"}</p>
+            <p className="truncate text-xs text-faint">{auth.admin?.email}</p>
           </div>
+          <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-btn font-display text-white">{(auth.admin?.name || "A")[0]}</span>
         </header>
-        <main className="p-6">{children}</main>
+        <main className="px-4 py-6 sm:px-6"><Outlet /></main>
       </div>
     </div>
   );
