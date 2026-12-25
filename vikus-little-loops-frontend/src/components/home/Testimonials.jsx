@@ -2,27 +2,25 @@ import { m as motion } from "framer-motion";
 import { img } from "@/lib/format";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { fadeUp, stagger, reveal } from "@/lib/motion";
-import { testimonials as fallback } from "@/data/products";
 import { useFeaturedReviews } from "@/lib/hooks";
 
 export default function Testimonials() {
   const { data: reviews } = useFeaturedReviews(4);
 
-  // Admin/customer reviews from the API when available, else the built-in ones.
-  const items = reviews?.length
-    ? reviews.map((r, i) => ({
-        id: `r-${r.id}`,
-        text: r.body || r.title || "",
-        name: r.author_name,
-        city: "★".repeat(r.rating),
-        emoji: ["🌷", "🌸", "🧶", "🌼", "🎀", "✨"][i % 6],
-        photo: r.photo_url,
-      }))
-    : fallback;
+  // Only real reviews (Admin → Reviews → Featured). Nothing shows until there are some.
+  if (!reviews?.length) return null;
+  const items = reviews.map((r, i) => ({
+    id: `r-${r.id}`,
+    text: r.body || r.title || "",
+    name: r.author_name,
+    city: "★".repeat(r.rating),
+    emoji: ["🌷", "🌸", "🧶", "🌼", "🎀", "✨"][i % 6],
+    photo: r.photo_url,
+  }));
 
   return (
-    <section className="container-lux py-28">
-      <SectionHeading kicker="Loved By Many" title="Sweet Little Words" />
+    <section className="container-lux py-14 sm:py-20">
+      <SectionHeading kicker="From Our Customers" title="Sweet Little Words" />
       <motion.div
         variants={stagger}
         {...reveal}

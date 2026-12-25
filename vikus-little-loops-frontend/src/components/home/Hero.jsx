@@ -6,11 +6,14 @@ import Mascot from "@/components/ui/Mascot";
 import { INSTAGRAM_URL } from "@/lib/instagram";
 import { easeLux } from "@/lib/motion";
 import { useHomepage } from "@/lib/hooks";
+import { heroText } from "@/content/home";
 
+// `side`: where a piece goes on wide screens when the text sits on the left, so
+// nothing floats over the words.
 const florals = [
-  { e: "🧶", c: "left-[7%] top-[18%] text-4xl" },
+  { e: "🧶", c: "left-[7%] top-[18%] text-4xl", side: "lg:left-[48%] lg:top-[16%]" },
   { e: "🌷", c: "right-[9%] top-[20%] text-5xl" },
-  { e: "🎀", c: "left-[12%] bottom-[20%] text-4xl" },
+  { e: "🎀", c: "left-[12%] bottom-[20%] text-4xl", side: "lg:left-[53%] lg:bottom-[14%]" },
   { e: "🌸", c: "right-[13%] bottom-[24%] text-4xl" },
   { e: "☁️", c: "left-[3%] top-[46%] text-4xl" },
   { e: "🍓", c: "right-[5%] top-[52%] text-3xl" },
@@ -20,7 +23,7 @@ const florals = [
 const sparkles = [
   { e: "✦", c: "left-[22%] top-[14%] text-butter text-2xl", d: "0s" },
   { e: "♡", c: "right-[24%] top-[12%] text-blush-300 text-3xl", d: "-1s" },
-  { e: "✦", c: "left-[18%] bottom-[34%] text-blush-300 text-xl", d: "-.6s" },
+  { e: "✦", c: "left-[18%] bottom-[34%] text-blush-300 text-xl", side: "lg:left-[56%]", d: "-.6s" },
   { e: "♡", c: "right-[20%] bottom-[16%] text-lavender text-2xl", d: "-1.6s" },
   { e: "✧", c: "left-[30%] bottom-[10%] text-olive text-2xl", d: "-2s" },
   { e: "✦", c: "right-[30%] top-[34%] text-peach text-xl", d: "-.3s" },
@@ -53,16 +56,7 @@ function SplitText({ text, className = "", delay = 0 }) {
 export default function Hero() {
   const [mouse, setMouse] = useState({ x: 0, y: 0 });
   const { data: hp } = useHomepage();
-  const hero = hp?.hero || {};
-  const hc = hero.content || {};
-  const eyebrow = hc.eyebrow || "Handmade Luxury · Crochet Atelier";
-  const titleLine = hero.title || "Handcrafted with love.";
-  const titleAccent = hc.title_accent || "Delivered with Charm";
-  const subtitle =
-    hero.subtitle ||
-    "Discover cozy, one-of-a-kind crochet creations stitched just for you. From my hands to your home, every package is thoughtfully crafted to brighten your day and beautifully packaged for an exceptional unboxing experience.";
-  const ctaPrimary = hc.cta_primary || "Shop Our Creations";
-  const ctaSecondary = hc.cta_secondary || "Explore the Collection";
+  const { eyebrow, title: titleLine, accent: titleAccent, subtitle, primary: ctaPrimary, secondary: ctaSecondary } = heroText(hp);
   const slides = hp?.hero_slideshow?.content?.photos || [];
 
   useEffect(() => {
@@ -73,7 +67,7 @@ export default function Hero() {
   }, []);
 
   return (
-    <header className="relative grid min-h-[100svh] place-items-center overflow-hidden px-4 pb-16 pt-24 text-center sm:px-6 sm:pt-32 sm:pb-20">
+    <header className="relative grid place-items-center overflow-hidden px-4 pb-14 pt-24 text-center sm:px-6 sm:pt-32 sm:pb-20 lg:min-h-[min(100svh,900px)] lg:pt-28 lg:text-left">
       {/* Animated blobs */}
       <div className="blob h-[420px] w-[420px] animate-blob bg-[radial-gradient(circle,#FFC9DC,transparent_70%)]" style={{ top: -80, left: -100 }} />
       <div className="blob h-[360px] w-[360px] animate-blob bg-[radial-gradient(circle,#EADFFF,transparent_70%)]" style={{ top: "40%", right: -120, animationDelay: "-6s" }} />
@@ -83,7 +77,7 @@ export default function Hero() {
         <span
           key={`s${i}`}
           aria-hidden="true"
-          className={`pointer-events-none absolute hidden animate-twinkle select-none sm:block ${s.c}`}
+          className={`pointer-events-none absolute hidden animate-twinkle select-none sm:block ${s.c} ${(slides.length && s.side) || ""}`}
           style={{ animationDelay: s.d }}
         >
           {s.e}
@@ -94,7 +88,7 @@ export default function Hero() {
       {florals.map((f, i) => (
         <motion.span
           key={i}
-          className={`pointer-events-none absolute hidden select-none opacity-80 drop-shadow-[0_6px_10px_rgba(247,112,158,0.25)] sm:block ${f.c}`}
+          className={`pointer-events-none absolute hidden select-none opacity-80 drop-shadow-[0_6px_10px_rgba(247,112,158,0.25)] sm:block ${f.c} ${(slides.length && f.side) || ""}`}
           style={{ x: mouse.x * ((i % 3) + 1) * 18, y: mouse.y * ((i % 3) + 1) * 18 }}
         >
           <span className="inline-block animate-float" style={{ animationDuration: `${12 + i}s` }}>
@@ -103,7 +97,8 @@ export default function Hero() {
         </motion.span>
       ))}
 
-      <div className="container-lux">
+      <div className={`container-lux lg:grid lg:items-center lg:gap-10 ${slides.length ? "lg:grid-cols-[1.3fr_1fr]" : "lg:text-center"}`}>
+        <div>
         {/* Viku — the girl from the Instagram profile picture */}
         <motion.a
           href={INSTAGRAM_URL}
@@ -113,11 +108,11 @@ export default function Hero() {
           initial={{ opacity: 0, scale: 0.6, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ type: "spring", stiffness: 180, damping: 14, delay: 0.2 }}
-          className="group relative mx-auto mb-6 flex w-fit items-end gap-3"
+          className={`group relative mx-auto mb-5 flex w-fit items-end gap-3 ${slides.length ? "lg:mx-0" : ""}`}
         >
           <span className="relative block">
             <span className="absolute -inset-1.5 rounded-full bg-[conic-gradient(#F7709E,#FFD36E,#B9A2F2,#7CCBA6,#F7709E)] opacity-90 transition-transform duration-700 group-hover:rotate-180" />
-            <Mascot className="relative h-24 w-24 animate-bob border-4 border-white bg-white sm:h-28 sm:w-28" />
+            <Mascot className="relative h-20 w-20 animate-bob border-4 border-white bg-white sm:h-28 sm:w-28 lg:h-20 lg:w-20" />
           </span>
           <span className="relative mb-6 -rotate-3 rounded-2xl rounded-bl-sm border-2 border-white bg-white px-4 py-2 text-left font-cute text-xl leading-tight text-blush-600 shadow-sticker transition-transform group-hover:-rotate-1 group-hover:scale-105">
             Hi, I'm Viku! ♡
@@ -129,14 +124,14 @@ export default function Hero() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: easeLux }}
-          className="sticker mb-7 -rotate-2"
+          className="sticker mb-5 -rotate-2 max-sm:gap-1.5 max-sm:px-3 max-sm:text-[0.72rem] sm:mb-7 lg:mb-5"
         >
           <span className="h-2 w-2 animate-pulse-dot rounded-full bg-blush-400" />
           {eyebrow}
           <span aria-hidden="true">🧶</span>
         </motion.span>
 
-        <h1 key={titleLine + titleAccent} className="heading-display text-balance text-[clamp(2.6rem,7.2vw,5.6rem)] font-bold leading-[1.05]">
+        <h1 key={titleLine + titleAccent} className="heading-display text-balance text-[clamp(2.4rem,7.2vw,4.6rem)] font-bold leading-[1.05] lg:text-[clamp(2.9rem,4.3vw,3.75rem)]">
           <SplitText text={titleLine} />
           <br />
           <SplitText
@@ -150,17 +145,28 @@ export default function Hero() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, ease: easeLux, delay: 0.9 }}
-          className="mx-auto mt-5 max-w-xl px-2 font-serif text-[clamp(1rem,2.2vw,1.45rem)] text-ink-soft sm:mt-7 sm:max-w-2xl sm:px-0 sm:text-[clamp(1.15rem,2.2vw,1.55rem)]"
+          className={`mx-auto mt-5 max-w-xl px-2 font-serif text-[1.05rem] text-ink-soft sm:mt-7 sm:px-0 lg:mt-5 sm:text-[1.3rem] sm:leading-relaxed ${slides.length ? "lg:mx-0" : ""}`}
         >
           {subtitle}
         </motion.p>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9, ease: easeLux, delay: 1.0 }}
+          className={`mt-7 flex items-center justify-center gap-3 sm:mt-9 sm:gap-4 lg:mt-7 ${slides.length ? "lg:justify-start" : ""}`}
+        >
+          <Button to="/shop" className="whitespace-nowrap max-sm:flex-1 max-sm:px-3">{ctaPrimary}</Button>
+          <Button to="/collections" variant="ghost" className="whitespace-nowrap max-sm:flex-1 max-sm:px-3">{ctaSecondary}</Button>
+        </motion.div>
+        </div>
 
         {slides.length > 0 && (
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.9, ease: easeLux, delay: 1.0 }}
-            className="relative mx-auto mt-10 w-full max-w-[280px] rotate-2 sm:mt-12 sm:max-w-[320px]"
+            transition={{ duration: 0.9, ease: easeLux, delay: 1.1 }}
+            className="relative mx-auto mt-12 w-full max-w-[250px] rotate-2 sm:max-w-[320px] lg:mt-0 lg:max-w-[360px]"
           >
             {/* Washi-tape corners */}
             <span aria-hidden="true" className="absolute -left-5 -top-3 z-10 h-7 w-20 -rotate-[28deg] rounded-sm bg-blush-200/90 shadow-sm" />
@@ -177,30 +183,7 @@ export default function Hero() {
             </span>
           </motion.div>
         )}
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, ease: easeLux, delay: 1.1 }}
-          className="mt-8 flex flex-col items-center justify-center gap-3 sm:mt-10 sm:flex-row sm:flex-wrap sm:gap-4"
-        >
-          <Button to="/shop" className="w-full max-w-xs sm:w-auto">{ctaPrimary}</Button>
-          <Button to="/about" variant="ghost" className="w-full max-w-xs sm:w-auto">{ctaSecondary}</Button>
-        </motion.div>
       </div>
-
-      {/* Scroll indicator — static so it never overlaps the hero content */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.5 }}
-        className="mt-10 flex flex-col items-center gap-1 font-cute text-xl text-blush-500"
-      >
-        <span className="animate-bob text-3xl" style={{ animationDuration: "1.8s" }}>
-          🧶
-        </span>
-        scroll for cuteness
-      </motion.div>
     </header>
   );
 }

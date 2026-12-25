@@ -24,7 +24,7 @@ export default function Newsletter() {
   };
 
   return (
-    <section className="container-lux py-28">
+    <section className="container-lux py-14 sm:py-20">
       <motion.div
         variants={scaleIn}
         {...reveal}
@@ -37,7 +37,7 @@ export default function Newsletter() {
           Join the Little Loop
         </h2>
         <p className="mx-auto mt-3 max-w-md font-serif text-xl text-ink-soft">
-          Early peeks at new drops, gentle restock alerts, and a sweet welcome treat.
+          Early peeks at new drops and gentle restock alerts.
         </p>
 
         <form

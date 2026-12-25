@@ -69,7 +69,7 @@ export default function WhyChooseUs() {
   }));
 
   return (
-    <section className="container-lux py-24">
+    <section className="container-lux py-14 sm:py-20">
       <SectionHeading
         kicker="Why Choose Us"
         title="Made by hand, made for you"

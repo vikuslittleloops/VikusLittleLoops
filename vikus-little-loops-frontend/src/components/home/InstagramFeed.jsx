@@ -38,7 +38,7 @@ function PostTile({ p, i }) {
       </a>
       <div className="flex items-center justify-between gap-2 px-2.5 py-2">
         <p className="truncate font-display text-sm font-semibold text-ink">{p.title}</p>
-        <Link to={`/product/${p.slug}`} className="shrink-0 rounded-full bg-blush-100 px-3 py-1 font-display text-xs font-semibold text-blush-600 transition-colors hover:bg-blush-400 hover:text-white">
+        <Link to={p.to || `/product/${p.slug}`} className="shrink-0 rounded-full bg-blush-100 px-3 py-1 font-display text-xs font-semibold text-blush-600 transition-colors hover:bg-blush-400 hover:text-white">
           Shop ♡
         </Link>
       </div>
@@ -49,7 +49,7 @@ function PostTile({ p, i }) {
 /** "Follow along on Instagram" — Viku + recent posts, each linking to its shop product. */
 export default function InstagramFeed() {
   return (
-    <section className="container-lux py-20">
+    <section className="container-lux py-14 sm:py-20">
       <div className="mx-auto mb-12 flex max-w-3xl flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
         <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="relative shrink-0" aria-label="Open @vikuslittleloops on Instagram">
           <span className="absolute -inset-2 rounded-full bg-[conic-gradient(#F7709E,#FFD36E,#B9A2F2,#7CCBA6,#F7709E)]" />

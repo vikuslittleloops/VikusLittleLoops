@@ -16,7 +16,7 @@ export default function GalleryStrip() {
   if (!photos.length) return null;
 
   return (
-    <section className="container-lux py-20">
+    <section className="container-lux py-14 sm:py-20">
       <SectionHeading kicker="Little Glimpses" title="Fresh from the Atelier" />
       <motion.div variants={scaleIn} {...reveal} className="mx-auto max-w-[320px]">
         <Slideshow
