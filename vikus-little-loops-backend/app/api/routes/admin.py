@@ -5,6 +5,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import get_current_admin
+from app.api.routes.orders import use_stock_and_coupon
 from app.core.database import get_db
 from app.models.admin import Admin
 from app.models.catalog import Category, Product
@@ -20,13 +21,15 @@ router = APIRouter(prefix="/admin", tags=["admin"])
 # ---------------- Dashboard stats ----------------
 @router.get("/stats")
 def stats(db: Session = Depends(get_db), _: Admin = Depends(get_current_admin)):
+    # Orders exist from the moment the payment window opens; only paid ones earned money.
+    earned = (Order.payment_status == "paid", Order.status != "cancelled")
     total_products = db.scalar(select(func.count(Product.id))) or 0
     published = db.scalar(select(func.count(Product.id)).where(Product.is_published.is_(True))) or 0
     total_orders = db.scalar(select(func.count(Order.id))) or 0
     total_customers = db.scalar(select(func.count(Customer.id))) or 0
     total_categories = db.scalar(select(func.count(Category.id))) or 0
     revenue = db.scalar(
-        select(func.coalesce(func.sum(Order.total), 0)).where(Order.status != "cancelled")
+        select(func.coalesce(func.sum(Order.total), 0)).where(*earned)
     ) or 0
     low_stock = db.scalar(select(func.count(Product.id)).where(Product.stock <= 3)) or 0
     new_custom_orders = db.scalar(
@@ -40,7 +43,7 @@ def stats(db: Session = Depends(get_db), _: Admin = Depends(get_current_admin)):
         day = today - timedelta(days=i)
         amount = db.scalar(
             select(func.coalesce(func.sum(Order.total), 0)).where(
-                func.date(Order.created_at) == day, Order.status != "cancelled"
+                func.date(Order.created_at) == day, *earned
             )
         ) or 0
         series.append({"date": day.strftime("%b %d"), "revenue": float(amount)})
@@ -122,6 +125,8 @@ def update_order_payment(
     order = db.get(Order, order_id)
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
+    if payload.payment_status == "paid" and order.payment_status != "paid":
+        use_stock_and_coupon(db, order)
     order.payment_status = payload.payment_status
     # Confirm the order automatically once payment is verified.
     if payload.payment_status == "paid" and order.status == "pending":

@@ -2,7 +2,7 @@ import secrets
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import get_current_customer
@@ -35,10 +35,13 @@ def _new_token() -> str:
 
 
 def _claim_guest_orders(db: Session, customer: Customer):
-    """Attach any guest orders placed with this email to the account."""
+    """Attach any guest orders placed with this email to the account, once the
+    customer has proved the address is theirs (else anyone could sign up with it)."""
+    if not customer.is_email_verified:
+        return
     db.execute(
         update(Order)
-        .where(Order.customer_id.is_(None), Order.ship_email == customer.email)
+        .where(Order.customer_id.is_(None), func.lower(Order.ship_email) == customer.email.lower())
         .values(customer_id=customer.id)
     )
     db.commit()
@@ -64,7 +67,6 @@ def register(payload: CustomerRegister, db: Session = Depends(get_db)):
     db.add(customer)
     db.commit()
     db.refresh(customer)
-    _claim_guest_orders(db, customer)
     try:
         send_verification_email(customer.email, customer.name, customer.email_verification_token)
     except Exception:
@@ -119,6 +121,8 @@ def google_login(payload: GoogleAuthRequest, db: Session = Depends(get_db)):
             customer.google_id = info.get("sub")
         if not customer.avatar_url:
             customer.avatar_url = info.get("picture")
+        if not customer.is_email_verified:
+            customer.hashed_password = None  # set by someone who never proved the address is theirs
         customer.is_email_verified = True
         db.commit()
 
@@ -171,6 +175,7 @@ def verify_email(payload: EmailVerifyIn, db: Session = Depends(get_db)):
     customer.email_verification_token = None
     customer.email_verification_expires = None
     db.commit()
+    _claim_guest_orders(db, customer)
     return {"detail": "Email verified"}
 
 
@@ -215,4 +220,5 @@ def reset_password(payload: ResetPasswordIn, db: Session = Depends(get_db)):
     customer.password_reset_expires = None
     customer.is_email_verified = True
     db.commit()
+    _claim_guest_orders(db, customer)
     return {"detail": "Password reset — you can now sign in"}

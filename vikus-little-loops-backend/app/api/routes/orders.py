@@ -8,7 +8,7 @@ from decimal import Decimal
 
 import razorpay
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
-from sqlalchemy import select, update
+from sqlalchemy import case, select, update
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import get_optional_customer
@@ -35,6 +35,19 @@ def _order_number() -> str:
     return "VLL-" + secrets.token_hex(3).upper()
 
 
+def use_stock_and_coupon(db: Session, order: Order) -> None:
+    """Take a paid order's pieces out of stock and count its coupon. Called once per
+    order, when it is paid: a checkout nobody finished must not use anything up."""
+    for item in order.items:
+        db.execute(
+            update(Product)
+            .where(Product.id == item.product_id)
+            .values(stock=case((Product.stock > item.quantity, Product.stock - item.quantity), else_=0))
+        )
+    if order.coupon_id and order.discount_amount > 0:
+        db.execute(update(Coupon).where(Coupon.id == order.coupon_id).values(used_count=Coupon.used_count + 1))
+
+
 def _mark_paid(db: Session, order: Order, payment_id: str | None, background: BackgroundTasks) -> bool:
     """Flip an order to paid exactly once (safe if the browser and the webhook
     race) and queue the confirmation emails. Returns False if it was already paid."""
@@ -44,9 +57,11 @@ def _mark_paid(db: Session, order: Order, payment_id: str | None, background: Ba
         .values(payment_status="paid", status="confirmed",
                 payment_reference=payment_id or Order.payment_reference)
     )
-    db.commit()
     if res.rowcount != 1:
+        db.commit()
         return False
+    use_stock_and_coupon(db, order)
+    db.commit()
     fresh = db.scalar(select(Order).options(selectinload(Order.items)).where(Order.id == order.id))
     background.add_task(send_order_emails, order_snapshot(fresh))
     return True
@@ -93,7 +108,6 @@ def create_order(
         if product.discount_percent:
             unit = (unit * (Decimal(100) - product.discount_percent) / Decimal(100)).quantize(Decimal("0.01"))
         subtotal += unit * item.quantity
-        product.stock -= item.quantity  # reserve inventory
         order_items.append(OrderItem(
             product_id=product.id,
             variant_id=variant.id if variant else None,
@@ -159,8 +173,6 @@ def create_order(
         items=order_items,
     )
     db.add(order)
-    if coupon_obj and discount > 0:
-        coupon_obj.used_count += 1
     db.commit()
 
     order = db.scalar(select(Order).options(selectinload(Order.items)).where(Order.id == order.id))
@@ -232,6 +244,11 @@ def verify_payment(
     if order.payment_status == "paid":
         return order  # idempotent
 
+    # The signature below only proves that a payment to this shop is real, so
+    # make sure it is the payment for this order and not for a cheaper one.
+    if payload.razorpay_order_id != order.razorpay_order_id:
+        raise HTTPException(status_code=400, detail="Payment verification failed — this payment is for another order")
+
     # HMAC-SHA256 signature check
     msg = f"{payload.razorpay_order_id}|{payload.razorpay_payment_id}"
     expected = hmac.new(
@@ -260,9 +277,10 @@ def submit_payment_reference(
     order = db.scalar(select(Order).where(Order.order_number == order_number))
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
-    order.payment_reference = payload.reference.strip()
-    order.payment_status = "verifying"
-    db.commit()
+    if order.payment_status != "paid":  # never undo a finished payment
+        order.payment_reference = payload.reference.strip()
+        order.payment_status = "verifying"
+        db.commit()
     order = db.scalar(
         select(Order).options(selectinload(Order.items)).where(Order.id == order.id)
     )
