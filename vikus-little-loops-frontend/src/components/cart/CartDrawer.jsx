@@ -1,11 +1,16 @@
+import { useEffect } from "react";
 import { m as motion, AnimatePresence } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { FiX, FiMinus, FiPlus, FiTrash2 } from "react-icons/fi";
 import { cartKey, useCart } from "@/context/CartContext";
 import { inr, img } from "@/lib/format";
 
 export default function CartDrawer() {
   const { items, open, setOpen, setQty, remove, subtotal, deliveryCharge, total, freeDeliveryThreshold, count } = useCart();
+  const { pathname } = useLocation();
+
+  // Going to another page, also with the phone's back button, closes the drawer.
+  useEffect(() => setOpen(false), [pathname, setOpen]);
 
   return (
     <AnimatePresence>
