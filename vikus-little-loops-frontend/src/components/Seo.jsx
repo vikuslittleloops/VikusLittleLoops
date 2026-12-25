@@ -1,10 +1,16 @@
 // React 19 hoists <title>/<meta>/<link> rendered anywhere into <head>,
 // so this component just renders the tags for the current page.
-// The build step (scripts/prerender.mjs) writes the same tags into each
-// page's HTML for crawlers; main.jsx removes those copies once React starts.
+// The build step (scripts/prerender.mjs) writes the same tags into each page's
+// HTML for crawlers. Those copies go only once React's own tags are in place,
+// so the page is never without a title or canonical address.
+import { useLayoutEffect } from "react";
 import { HOME_DESCRIPTION, HOME_TITLE, SITE_NAME, SITE_URL } from "@/lib/seoContent";
 
+export const dropBuildTags = () => document.querySelectorAll("head [data-prerender]").forEach((el) => el.remove());
+
 export default function Seo({ title, description, image, url, type = "website", noindex = false }) {
+  useLayoutEffect(dropBuildTags, []);
+
   // Titles that already carry the shop name are used as-is.
   const fullTitle = !title ? HOME_TITLE : title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
   const desc = description || HOME_DESCRIPTION;
