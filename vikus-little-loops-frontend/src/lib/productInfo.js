@@ -19,6 +19,8 @@ export function factsHtml(p, price) {
     ["🎨", model ? `Write your ${model}, and any colour wish, in the order notes at checkout.` : "Want another colour? Write it in the order notes at checkout."],
     ["💳", "Pay by UPI, card, net banking or wallet. You don't need an account."],
     p.material && !/^handmade crochet$/i.test(p.material.trim()) && ["🧵", `Material: ${p.material}`],
+    p.dimensions && ["📏", `Size: ${p.dimensions}`],
+    p.weight && ["⚖️", `Weight: ${p.weight}`],
     p.care_instructions && ["💗", `${p.care_instructions} [Washing tips](/guides/how-to-wash-crochet)`],
     ["💬", `Not sure? [Ask Viku on WhatsApp](${ask})`],
   ].filter(Boolean);
