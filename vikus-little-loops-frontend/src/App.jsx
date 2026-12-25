@@ -60,7 +60,7 @@ export default function App() {
   if (pathname.startsWith("/admin")) {
     return (
       <Routes>
-        <Route path="/admin/*" element={<Suspense fallback={<div className="grid min-h-screen place-items-center bg-[#1a1216] text-blush-200">Loading admin…</div>}><AdminApp /></Suspense>} />
+        <Route path="/admin/*" element={<Suspense fallback={<div className="grid min-h-screen place-items-center">Loading admin…</div>}><AdminApp /></Suspense>} />
       </Routes>
     );
   }

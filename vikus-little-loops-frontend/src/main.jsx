@@ -4,7 +4,6 @@ import { BrowserRouter } from "react-router-dom";
 import { LazyMotion, MotionConfig, domAnimation } from "framer-motion";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import App from "./App.jsx";
-import { AuthProvider } from "@/admin/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
 import { WishlistProvider } from "@/context/WishlistContext";
 import { ToastProvider } from "@/context/ToastContext";
@@ -43,19 +42,17 @@ ready.then(() => ReactDOM.createRoot(document.getElementById("root")).render(
     <LazyMotion features={domAnimation}>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <AuthProvider>
-          <CustomerAuthProvider>
-            <ToastProvider>
-              <WishlistProvider>
-                <CartProvider>
-                  <QuickViewProvider>
-                    <App />
-                  </QuickViewProvider>
-                </CartProvider>
-              </WishlistProvider>
-            </ToastProvider>
-          </CustomerAuthProvider>
-        </AuthProvider>
+        <CustomerAuthProvider>
+          <ToastProvider>
+            <WishlistProvider>
+              <CartProvider>
+                <QuickViewProvider>
+                  <App />
+                </QuickViewProvider>
+              </CartProvider>
+            </WishlistProvider>
+          </ToastProvider>
+        </CustomerAuthProvider>
       </BrowserRouter>
     </QueryClientProvider>
     </LazyMotion>
