@@ -1,6 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ["./index.html", "./src/**/*.{js,jsx}", "./scripts/prerender.mjs"],
+  // The admin panel has its own: tailwind.admin.config.js.
+  content: ["./index.html", "./src/**/*.{js,jsx}", "!./src/admin/**", "./scripts/prerender.mjs"],
   theme: {
     extend: {
       colors: {
