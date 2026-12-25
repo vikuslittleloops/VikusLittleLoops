@@ -1,0 +1,25 @@
+# Cloudflare Pages redirects (https://developers.cloudflare.com/pages/configuration/redirects/)
+# Pieces that were merged into one product with choices, so old links still work.
+/product/apple-coaster /product/crochet-coaster 301
+/product/lemon-coaster /product/crochet-coaster 301
+/product/tomato-coaster /product/crochet-coaster 301
+/product/strawberry-coaster /product/crochet-coaster 301
+/product/orange-coaster /product/crochet-coaster 301
+/product/mango-coaster /product/crochet-coaster 301
+/product/blueberry-coaster /product/crochet-coaster 301
+/product/sunflower-coaster /product/crochet-coaster 301
+/product/snowflake-coaster /product/crochet-coaster 301
+/product/pumpkin-coaster /product/crochet-coaster 301
+/product/kitty-coaster /product/crochet-coaster 301
+/product/five-flower-bouquet /product/forever-flowers-bouquet 301
+/product/ten-flower-bouquet /product/forever-flowers-bouquet 301
+/product/musical-note-bagcharm /product/musical-note-charm 301
+/product/musical-note-keyring /product/musical-note-charm 301
+/product/musical-note-phone-charm /product/musical-note-charm 301
+/product/rose-bag-small /product/rose-bag 301
+/product/rose-bag-medium /product/rose-bag 301
+/product/rose-bag-large /product/rose-bag 301
+/product/cat-ear-fur-beanie-white /product/cat-ear-fur-beanie 301
+/product/cozy-cloud-stole /category/winter-wear 302
+# Every address inside the admin panel opens the admin app.
+/admin/* /admin 200
