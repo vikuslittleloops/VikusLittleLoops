@@ -48,6 +48,30 @@ def use_stock_and_coupon(db: Session, order: Order) -> None:
         db.execute(update(Coupon).where(Coupon.id == order.coupon_id).values(used_count=Coupon.used_count + 1))
 
 
+def return_stock_and_coupon(db: Session, order: Order) -> None:
+    """The reverse, when a paid order is cancelled or its payment turns out to be a mistake."""
+    for item in order.items:
+        db.execute(update(Product).where(Product.id == item.product_id).values(stock=Product.stock + item.quantity))
+    if order.coupon_id and order.discount_amount > 0:
+        db.execute(update(Coupon).where(Coupon.id == order.coupon_id, Coupon.used_count > 0)
+                   .values(used_count=Coupon.used_count - 1))
+
+
+def coupon_problem(coupon: Coupon | None, amount: Decimal) -> str | None:
+    """Why a coupon can't be used on an order of this size, in words for the shopper. None: it can."""
+    if not coupon or not coupon.is_active:
+        return "This coupon code isn't valid. Please check the spelling, or leave the box empty."
+    ends = coupon.expires_at
+    if ends and (ends if ends.tzinfo else ends.replace(tzinfo=timezone.utc)) < datetime.now(timezone.utc):
+        return "This coupon code has expired. Please try another one, or leave the box empty."
+    if coupon.usage_limit is not None and coupon.used_count >= coupon.usage_limit:
+        return "This coupon code has already been used up. Please try another one, or leave the box empty."
+    least = Decimal(str(coupon.min_order_amount))
+    if amount < least:
+        return f"This coupon code works on orders of ₹{least:,.0f} or more."
+    return None
+
+
 def _mark_paid(db: Session, order: Order, payment_id: str | None, background: BackgroundTasks) -> bool:
     """Flip an order to paid exactly once (safe if the browser and the webhook
     race) and queue the confirmation emails. Returns False if it was already paid."""
@@ -116,22 +140,25 @@ def create_order(
             quantity=item.quantity,
         ))
 
-    # Coupon
+    shipping = Decimal("0") if subtotal >= FREE_DELIVERY_THRESHOLD else DELIVERY_CHARGE
+
+    # Coupon. A code that doesn't work stops the checkout with the reason, so
+    # nobody pays the full price thinking they got a discount.
     discount = Decimal("0")
     coupon_obj = None
-    if payload.coupon_code:
-        coupon_obj = db.scalar(select(Coupon).where(Coupon.code == payload.coupon_code.upper()))
-        if coupon_obj and coupon_obj.is_active:
-            expired = coupon_obj.expires_at and coupon_obj.expires_at < datetime.now(timezone.utc)
-            limit_hit = coupon_obj.usage_limit is not None and coupon_obj.used_count >= coupon_obj.usage_limit
-            if not expired and not limit_hit and subtotal >= Decimal(str(coupon_obj.min_order_amount)):
-                if coupon_obj.discount_type == "percent":
-                    discount = (subtotal * Decimal(str(coupon_obj.value)) / Decimal(100)).quantize(Decimal("0.01"))
-                else:
-                    discount = Decimal(str(coupon_obj.value))
-                discount = min(discount, subtotal)
+    code = (payload.coupon_code or "").strip().upper()
+    if code:
+        coupon_obj = db.scalar(select(Coupon).where(Coupon.code == code))
+        problem = coupon_problem(coupon_obj, subtotal)
+        if problem:
+            raise HTTPException(status_code=422, detail=problem)
+        if coupon_obj.discount_type == "percent":
+            discount = (subtotal * Decimal(str(coupon_obj.value)) / Decimal(100)).quantize(Decimal("0.01"))
+        else:
+            discount = Decimal(str(coupon_obj.value))
+        # Leave at least ₹1 to pay: Razorpay can't take a payment of nothing.
+        discount = max(min(discount, subtotal, subtotal + shipping - 1), Decimal("0"))
 
-    shipping = Decimal("0") if subtotal >= FREE_DELIVERY_THRESHOLD else DELIVERY_CHARGE
     total = subtotal - discount + shipping
 
     # Create a Razorpay order (amount in paise = total * 100)

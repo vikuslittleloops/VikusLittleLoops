@@ -35,7 +35,7 @@ def list_categories(db: Session = Depends(get_db), active_only: bool = True):
 @router.post("/categories", response_model=CategoryOut, status_code=status.HTTP_201_CREATED)
 def create_category(payload: CategoryCreate, db: Session = Depends(get_db), _: Admin = Depends(get_current_admin)):
     if db.scalar(select(Category).where(Category.slug == payload.slug)):
-        raise HTTPException(status_code=409, detail="Slug already exists")
+        raise HTTPException(status_code=409, detail="There is already a category with this name or web address.")
     obj = Category(**payload.model_dump())
     db.add(obj)
     db.commit()
@@ -48,7 +48,10 @@ def update_category(cid: int, payload: CategoryUpdate, db: Session = Depends(get
     obj = db.get(Category, cid)
     if not obj:
         raise HTTPException(status_code=404, detail="Category not found")
-    for f, v in payload.model_dump(exclude_unset=True).items():
+    data = payload.model_dump(exclude_unset=True)
+    if "slug" in data and db.scalar(select(Category.id).where(Category.slug == data["slug"], Category.id != cid)):
+        raise HTTPException(status_code=409, detail="Another category already uses this web address.")
+    for f, v in data.items():
         setattr(obj, f, v)
     db.commit()
     db.refresh(obj)

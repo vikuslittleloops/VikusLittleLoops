@@ -11,6 +11,7 @@ from app.schemas.catalog import (
     ProductCreate,
     ProductOut,
     ProductUpdate,
+    ProductVariantIn,
 )
 
 router = APIRouter(prefix="/products", tags=["products"])
@@ -95,33 +96,60 @@ def get_product(slug: str, db: Session = Depends(get_db)):
 
 
 # ---------------- Admin ----------------
+def _check(db: Session, product: Product) -> None:
+    """Say what is wrong in plain words instead of letting the database refuse it."""
+    for column, value, text in (
+        (Product.slug, product.slug, "Another piece (maybe a hidden one) already uses this web address. Please change it a little."),
+        (Product.sku, product.sku, "Another piece already uses this SKU. Each piece needs its own, or none."),
+    ):
+        if value and db.scalar(select(Product.id).where(column == value, Product.id != (product.id or 0))):
+            raise HTTPException(status_code=409, detail=text)
+    if product.is_published and not product.price:
+        raise HTTPException(status_code=422, detail="Set a price first, or hide the piece from the shop until it has one.")
+
+
+def _save_options(db: Session, product: Product, wanted: list[ProductVariantIn]) -> None:
+    """Make the product's options exactly this list. The ones that stay keep their id,
+    because shoppers' carts and past orders point at it."""
+    names = [w.variant_name.casefold() for w in wanted]
+    if len(set(names)) < len(names):
+        raise HTTPException(status_code=422, detail="Two options have the same name. Please give each one its own name.")
+    sent = {w.id for w in wanted}
+    stay = {}
+    for option in list(product.variants):
+        if option.id in sent:
+            stay[option.id] = option
+            option.variant_name = f"~{option.id}"  # frees the old names, so two options can swap theirs
+        else:
+            product.variants.remove(option)
+    db.flush()
+    for w in wanted:
+        data = w.model_dump(exclude_unset=True, exclude={"id", "quantity"})
+        option = stay.pop(w.id, None)
+        if option:
+            for field, value in data.items():
+                setattr(option, field, value)
+        else:
+            product.variants.append(ProductVariant(**data, inventory=Inventory(quantity=w.quantity)))
+
+
 @router.post("", response_model=ProductOut, status_code=status.HTTP_201_CREATED)
 def create_product(
     payload: ProductCreate,
     db: Session = Depends(get_db),
     _: Admin = Depends(get_current_admin),
 ):
-    if db.scalar(select(Product).where(Product.slug == payload.slug)):
-        raise HTTPException(status_code=409, detail="Slug already exists")
-
     data = payload.model_dump(exclude={"images", "variants"})
     product = Product(**data)
+    _check(db, product)
     db.add(product)
     db.flush()  # get product.id
 
     for img in payload.images:
         db.add(ProductImage(product_id=product.id, **img.model_dump()))
-
-    for v in payload.variants:
-        vdata = v.model_dump()
-        qty = vdata.pop("quantity", 0)
-        variant = ProductVariant(product_id=product.id, **vdata)
-        db.add(variant)
-        db.flush()
-        db.add(Inventory(variant_id=variant.id, quantity=qty))
+    _save_options(db, product, payload.variants)
 
     db.commit()
-    db.refresh(product)
     product = db.scalar(select(Product).options(*_loaders).where(Product.id == product.id))
     return product
 
@@ -137,10 +165,11 @@ def update_product(
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
 
-    data = payload.model_dump(exclude_unset=True)
+    data = payload.model_dump(exclude_unset=True, exclude={"variants"})
     new_images = data.pop("images", None)
     for field, value in data.items():
         setattr(product, field, value)
+    _check(db, product)
 
     # Replace the full image set when provided.
     if new_images is not None:
@@ -150,6 +179,8 @@ def update_product(
         for i, img in enumerate(new_images):
             payload_img = {**img, "sort_order": img.get("sort_order", i)}
             db.add(ProductImage(product_id=product.id, **payload_img))
+    if payload.variants is not None:
+        _save_options(db, product, payload.variants)
 
     db.commit()
     product = db.scalar(select(Product).options(*_loaders).where(Product.id == product_id))
