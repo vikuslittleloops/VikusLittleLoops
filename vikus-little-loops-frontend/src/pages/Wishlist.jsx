@@ -4,13 +4,17 @@ import { FiX, FiShoppingBag } from "react-icons/fi";
 import Button from "@/components/ui/Button";
 import { useWishlist } from "@/context/WishlistContext";
 import { useCart } from "@/context/CartContext";
-import { useToast } from "@/context/ToastContext";
 import { inr, img } from "@/lib/format";
+import { useCatalog } from "@/lib/hooks";
+
+const btn = "mt-2 flex w-full items-center justify-center gap-1.5 rounded-full bg-gradient-to-br from-blush-400 to-blush-600 py-2 text-[0.68rem] uppercase tracking-[0.1em] text-white transition hover:shadow-lift sm:mt-3 sm:gap-2 sm:py-2.5 sm:text-[0.74rem] sm:tracking-[0.12em]";
 
 export default function Wishlist() {
   const { items, remove } = useWishlist();
   const { add } = useCart();
-  const { toast } = useToast();
+  const { data: catalog = [] } = useCatalog();
+  // Saved from a card without picking a size or flower count: that happens on its page.
+  const needsOption = (i) => !i.variant_id && catalog.find((p) => p.id === i.product_id)?.variants?.some((v) => v.variant_name);
 
   if (items.length === 0)
     return (
@@ -49,14 +53,15 @@ export default function Wishlist() {
             <div className="p-3 sm:p-5">
               <h3 className="font-display text-[0.85rem] leading-snug sm:text-lg"><Link to={`/product/${i.slug}`}>{i.name}</Link></h3>
               <p className="mt-1 font-serif text-base font-semibold sm:text-xl">{inr(i.price)}</p>
-              <button
-                onClick={() => { add({ ...i, stock: i.stock ?? 10 }); toast(`${i.name} added to cart`); }}
-                className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-full bg-gradient-to-br from-blush-400 to-blush-600 py-2 text-[0.68rem] uppercase tracking-[0.1em] text-white transition hover:shadow-lift sm:mt-3 sm:gap-2 sm:py-2.5 sm:text-[0.74rem] sm:tracking-[0.12em]"
-              >
-                <FiShoppingBag size={13} />
-                <span className="sm:hidden">Add</span>
-                <span className="hidden sm:inline">Add to Cart</span>
-              </button>
+              {needsOption(i) ? (
+                <Link to={`/product/${i.slug}`} className={btn}>Choose</Link>
+              ) : (
+                <button onClick={() => add({ ...i, stock: i.stock ?? 10 })} className={btn}>
+                  <FiShoppingBag size={13} />
+                  <span className="sm:hidden">Add</span>
+                  <span className="hidden sm:inline">Add to Cart</span>
+                </button>
+              )}
             </div>
           </motion.div>
         ))}

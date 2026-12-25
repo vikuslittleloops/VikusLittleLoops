@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,11 +8,11 @@ import { FiCheckCircle, FiShield, FiCreditCard } from "react-icons/fi";
 import Button from "@/components/ui/Button";
 import { cartKey, useCart } from "@/context/CartContext";
 import { useCustomerAuth } from "@/context/CustomerAuthContext";
-import { useToast } from "@/context/ToastContext";
 import { inr, img } from "@/lib/format";
 import { customerApi } from "@/lib/api";
 import { loadRazorpay } from "@/lib/loadScript";
 import { gaItem, track, trackCart } from "@/lib/analytics";
+import { needsModel } from "@/lib/seoContent";
 
 const schema = z.object({
   name: z.string().min(2, "Please enter your full name"),
@@ -60,15 +60,20 @@ async function openRazorpay({ keyId, razorpayOrderId, amount, name, email, phone
 export default function Checkout() {
   const { items, subtotal, deliveryCharge, total, freeDeliveryThreshold, clear } = useCart();
   const { customer, loading: authLoading, updateProfile } = useCustomerAuth();
-  const { toast } = useToast();
   const navigate = useNavigate();
   const [placed, setPlaced] = useState(null);
   const [error, setError] = useState("");
   const [useSaved, setUseSaved] = useState(Boolean(customer?.address));
   const [saveAddress, setSaveAddress] = useState(true);
 
-  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm({
-    resolver: zodResolver(schema),
+  // Phone cases are made for one model, so the order can't go through without it.
+  const model = items.map((i) => needsModel(i.name)).find(Boolean);
+  const resolver = useMemo(
+    () => zodResolver(model ? schema.extend({ notes: z.string().trim().min(3, `Please write your ${model}, so it fits`) }) : schema),
+    [model]
+  );
+  const { register, handleSubmit, reset, getValues, formState: { errors, isSubmitting } } = useForm({
+    resolver,
     defaultValues: {
       name: customer?.name || "",
       email: customer?.email || "",
@@ -88,8 +93,8 @@ export default function Checkout() {
       city: withSaved ? customer.city || "" : "",
       state: withSaved ? customer.state || "" : "",
       pincode: withSaved ? customer.pincode || "" : "",
-      coupon_code: "",
-      notes: "",
+      coupon_code: getValues("coupon_code") || "",
+      notes: getValues("notes") || "",
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [customer, useSaved]);
@@ -100,10 +105,16 @@ export default function Checkout() {
   // Analytics: checkout started (once per visit to this page).
   const startedRef = useRef(false);
   useEffect(() => {
-    if (startedRef.current || !customer || items.length === 0 || placed) return;
+    if (startedRef.current || items.length === 0 || placed) return;
     startedRef.current = true;
     trackCart("begin_checkout", items);
-  }, [customer, items, placed]);
+  }, [items, placed]);
+
+  // The pay button is far down the page, so bring the good news into view.
+  useEffect(() => { if (placed) window.scrollTo({ top: 0, behavior: "instant" }); }, [placed]);
+
+  // An order that is waiting for its payment. Trying again uses the same one.
+  const unpaid = useRef(null);
 
   // ── Success screen ──────────────────────────────────────────────────────────
   if (placed) {
@@ -120,8 +131,8 @@ export default function Checkout() {
             <p className="text-5xl">💗</p>
             <h2 className="heading-display mt-3 text-2xl">Thank you for your order!</h2>
             <p className="mt-2 font-serif text-base text-ink-soft">
-              Your payment has been verified. We'll start crafting your order right away.
-              You can track it anytime from your account.
+              Your payment has been verified. We'll start crafting your order right away
+              {customer ? ", and you can track it anytime from your account." : <> and send updates to <b className="text-ink">{placed.email}</b>.</>}
             </p>
             <div className="mt-5 flex items-center justify-center gap-2 text-sm text-olive-deep">
               <FiShield size={16} />
@@ -129,13 +140,22 @@ export default function Checkout() {
             </div>
           </div>
 
-          <div className="mt-7"><Button to="/account">View My Orders</Button></div>
+          {customer ? (
+            <div className="mt-7"><Button to="/account">View My Orders</Button></div>
+          ) : (
+            <>
+              <div className="mt-7"><Button to="/shop">Keep Browsing</Button></div>
+              <p className="mt-4 text-sm text-ink-soft">
+                Want to see your order online? <Link to="/login" className="font-semibold text-blush-700 underline underline-offset-4">Create an account</Link> with the same email and open the link we send you.
+              </p>
+            </>
+          )}
         </motion.div>
       </main>
     );
   }
 
-  // ── Loading / empty / guest guards ─────────────────────────────────────────
+  // ── Loading / empty guards ──────────────────────────────────────────────────
   if (authLoading)
     return (
       <main className="grid min-h-[60vh] place-items-center pt-36">
@@ -154,37 +174,6 @@ export default function Checkout() {
       </main>
     );
 
-  if (!customer)
-    return (
-      <main className="container-lux grid min-h-[60vh] place-items-center pt-36 text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="max-w-md rounded-xl3 border border-blush-200/50 bg-ivory/80 p-10 shadow-soft"
-        >
-          <p className="text-6xl">🔐</p>
-          <h1 className="heading-display mt-5 text-3xl">Please sign in to checkout</h1>
-          <p className="mt-3 font-serif text-lg text-ink-soft">
-            Create an account or log in so we can save your order and let you track it anytime.
-          </p>
-          <div className="mt-7 flex flex-col items-center gap-3">
-            <Button
-              to="/login"
-              state={{ from: { pathname: "/checkout" } }}
-              className="w-full justify-center"
-            >
-              Login / Create Account
-            </Button>
-            <Link to="/cart" className="text-sm text-ink-soft hover:text-blush-600">
-              ← Back to cart
-            </Link>
-          </div>
-          <p className="mt-5 text-xs text-warmgray">Your {items.length} item{items.length > 1 ? "s" : ""} will be waiting in your cart.</p>
-        </motion.div>
-      </main>
-    );
-
   // ── Main submit handler ─────────────────────────────────────────────────────
   const onSubmit = async (form) => {
     setError("");
@@ -196,10 +185,15 @@ export default function Checkout() {
         ...form,
         items: items.map((i) => ({ product_id: i.product_id, variant_id: i.variant_id ?? null, quantity: i.quantity })),
       };
-      const { data } = await customerApi.post("/orders", payload);
-      order = data;
+      const key = JSON.stringify(payload);
+      if (unpaid.current?.key !== key) {
+        const { data } = await customerApi.post("/orders", payload);
+        unpaid.current = { key, order: data };
+      }
+      order = unpaid.current.order;
     } catch (e) {
-      setError(e?.response?.data?.detail || "Could not place order. Please try again.");
+      const detail = e?.response?.data?.detail;
+      setError(typeof detail === "string" ? detail : "Could not place the order. Please check your details and try again.");
       return;
     }
 
@@ -216,11 +210,11 @@ export default function Checkout() {
         orderNumber: order.order_number,
       });
     } catch (e) {
-      // User closed the modal or payment failed — order is already created
-      // but unpaid. Let them know and don't clear the cart.
+      // User closed the modal or payment failed — the order exists but is
+      // unpaid. Let them know and don't clear the cart.
       setError(
         e?.message === "Payment window closed"
-          ? "Payment cancelled. Your order is saved — you can complete payment from your account."
+          ? "The payment window was closed, so your order isn't placed yet. Press “Place Order & Pay” to try again. Your details are still here."
           : `Payment failed: ${e?.message || "please try again."}`
       );
       return;
@@ -239,7 +233,7 @@ export default function Checkout() {
     }
 
     // 4️⃣ Optionally save this address to the profile for next time.
-    if (!useSaved && saveAddress) {
+    if (customer && !useSaved && saveAddress) {
       try {
         await updateProfile({ address: form.address, city: form.city, state: form.state, pincode: form.pincode });
       } catch {
@@ -256,22 +250,27 @@ export default function Checkout() {
       items: items.map((i) => gaItem(i)),
     });
     clear();
-    setPlaced(order);
+    setPlaced({ ...order, email: form.email });
   };
 
   const field = "w-full rounded-2xl border border-blush-300/50 bg-white/80 px-5 py-3.5 text-sm outline-none transition-shadow focus:border-blush-500 focus:shadow-glow";
 
   return (
     <main className="container-lux pb-16 pt-28 sm:pb-28 sm:pt-36">
-      <h1 className="heading-display mb-8 text-[clamp(2rem,5vw,3.2rem)] sm:mb-10">Checkout</h1>
+      <h1 className="heading-display text-[clamp(2rem,5vw,3.2rem)]">Checkout</h1>
+      <p className="mb-8 mt-2 text-sm text-ink-soft sm:mb-10">
+        {customer ? <>Signed in as {customer.email}</> : (
+          <>No account needed. Have one? <Link to="/login" state={{ from: { pathname: "/checkout" } }} className="font-semibold text-blush-700 underline underline-offset-4">Sign in</Link></>
+        )}
+      </p>
       <div className="flex flex-col-reverse gap-8 lg:grid lg:grid-cols-[1.5fr_1fr] lg:gap-12">
         {/* Form */}
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
-          <h3 className="font-display text-xl">Shipping details</h3>
+          <h2 className="font-display text-xl">Shipping details</h2>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Full name" error={errors.name}><input className={field} placeholder="Your full name" {...register("name")} /></Field>
-            <Field label="Email" error={errors.email}><input type="email" className={field} placeholder="your@email.com" {...register("email")} /></Field>
-            <Field label="Phone" error={errors.phone}><input className={field} placeholder="10-digit mobile number" {...register("phone")} /></Field>
+            <Field label="Full name" error={errors.name}><input className={field} autoComplete="name" placeholder="Your full name" {...register("name")} /></Field>
+            <Field label="Email" error={errors.email}><input type="email" autoComplete="email" className={field} placeholder="your@email.com" {...register("email")} /></Field>
+            <Field label="Phone" error={errors.phone}><input type="tel" autoComplete="tel" className={field} placeholder="10-digit mobile number" {...register("phone")} /></Field>
           </div>
           {customer?.address && (
             <div className="flex flex-wrap gap-3">
@@ -298,12 +297,12 @@ export default function Checkout() {
             </div>
           ) : (
             <>
-              <Field label="Address" error={errors.address}><textarea rows={2} className={field} placeholder="House/flat no., Street, Area" {...register("address")} /></Field>
+              <Field label="Address" error={errors.address}><textarea rows={2} autoComplete="street-address" className={field} placeholder="House/flat no., Street, Area" {...register("address")} /></Field>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="City" error={errors.city}><input className={field} placeholder="City" {...register("city")} /></Field>
-                <Field label="State" error={errors.state}><input className={field} placeholder="State" {...register("state")} /></Field>
+                <Field label="City" error={errors.city}><input autoComplete="address-level2" className={field} placeholder="City" {...register("city")} /></Field>
+                <Field label="State" error={errors.state}><input autoComplete="address-level1" className={field} placeholder="State" {...register("state")} /></Field>
               </div>
-              <Field label="Pincode" error={errors.pincode}><input className={field} placeholder="6-digit pincode" maxLength={6} {...register("pincode")} /></Field>
+              <Field label="Pincode" error={errors.pincode}><input inputMode="numeric" autoComplete="postal-code" className={field} placeholder="6-digit pincode" maxLength={6} {...register("pincode")} /></Field>
               {customer && (
                 <label className="flex items-center gap-2 text-sm text-ink-soft">
                   <input type="checkbox" checked={saveAddress} onChange={(e) => setSaveAddress(e.target.checked)} />
@@ -312,8 +311,15 @@ export default function Checkout() {
               )}
             </>
           )}
+          <Field label={model ? `Your ${model} and any colour wishes` : "Order notes: colours, size, gift message (optional)"} error={errors.notes}>
+            <textarea
+              rows={2}
+              className={field}
+              placeholder={model === "phone model" ? "e.g. iPhone 15, cherry red with a cream bow" : model ? "e.g. boAt Airdopes 141" : "e.g. Lilac tulips please. Note: Happy birthday, Riya!"}
+              {...register("notes")}
+            />
+          </Field>
           <Field label="Coupon code (optional)"><input className={`${field} uppercase`} {...register("coupon_code")} /></Field>
-          <Field label="Order notes (optional)"><textarea rows={2} className={field} {...register("notes")} /></Field>
 
           {error && (
             <div className="rounded-2xl border border-blush-200 bg-blush-50/60 px-5 py-4 text-sm text-blush-700">
@@ -338,7 +344,7 @@ export default function Checkout() {
 
         {/* Order Summary */}
         <div className="h-fit rounded-xl2 border border-blush-200/50 bg-ivory/80 p-7 shadow-soft">
-          <h3 className="font-display text-xl">Your Order</h3>
+          <h2 className="font-display text-xl">Your Order</h2>
           <div className="mt-5 space-y-4">
             {items.map((i) => (
               <div key={cartKey(i)} className="flex items-center gap-3">
@@ -359,7 +365,8 @@ export default function Checkout() {
               <span>Delivery</span>
               {deliveryCharge > 0 ? <span className="text-ink">{inr(deliveryCharge)}</span> : <span className="text-olive-deep">Free</span>}
             </div>
-            <div className="flex justify-between"><span>Payment</span><span className="text-ink">Razorpay</span></div>
+            <div className="flex justify-between"><span>Gift wrapping</span><span className="text-olive-deep">Free</span></div>
+            <div className="flex justify-between"><span>Ships in</span><span className="text-ink">2–3 weeks</span></div>
             {deliveryCharge > 0 && (
               <p className="text-xs text-blush-600">
                 Add {inr(freeDeliveryThreshold - subtotal)} more to unlock free delivery! 🌷
@@ -378,10 +385,10 @@ export default function Checkout() {
 
 function Field({ label, error, children }) {
   return (
-    <div>
-      <label className="mb-1.5 block text-sm font-medium">{label}</label>
+    <label className="block">
+      <span className="mb-1.5 block text-sm font-medium">{label}</span>
       {children}
-      {error && <p className="mt-1 text-xs text-blush-700">{error.message}</p>}
-    </div>
+      {error && <span className="mt-1 block text-xs text-blush-700">{error.message}</span>}
+    </label>
   );
 }

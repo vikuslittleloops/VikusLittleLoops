@@ -1,11 +1,12 @@
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { m as motion } from "framer-motion";
 import { FiHeart } from "react-icons/fi";
 import Button from "@/components/ui/Button";
+import Html from "@/components/Html";
 import ProductCard from "@/components/ui/ProductCard";
 import { fadeUp, stagger } from "@/lib/motion";
-import { useProduct, useProducts } from "@/lib/hooks";
+import { useCatalog, useProduct } from "@/lib/hooks";
 import { productView, inr, img } from "@/lib/format";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
@@ -15,14 +16,17 @@ import Reviews from "@/components/product/Reviews";
 import RecentlyViewed from "@/components/product/RecentlyViewed";
 import Seo from "@/components/Seo";
 import { INSTAGRAM_DM_URL } from "@/lib/instagram";
-import { categoryPath, productDescription, productTitle } from "@/lib/seoContent";
+import { aboutHtml, factsHtml, moreLinksHtml, relatedPieces } from "@/lib/productInfo";
+import { season } from "@/lib/season";
+import { categoryPath, crochetName, productDescription, productTitle } from "@/lib/seoContent";
 import { track } from "@/lib/analytics";
 
 export default function Product() {
   const { slug } = useParams();
   const navigate = useNavigate();
   const { data, isLoading, error } = useProduct(slug);
-  const { data: more } = useProducts({ page_size: 4, sort: "featured" });
+  const { data: catalog = [] } = useCatalog();
+  const optionId = useSearchParams()[0].get("option"); // links from Google name the exact option
   const { add } = useCart();
   const { has, toggle } = useWishlist();
   const { toast } = useToast();
@@ -38,6 +42,11 @@ export default function Product() {
     setNudge(false);
     setActiveImg(0);
   }, [slug]);
+
+  useEffect(() => {
+    const v = optionId && data?.variants?.find((x) => String(x.id) === optionId);
+    if (v) setSelectedVariant(v);
+  }, [data?.id, optionId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Track recently viewed (and tell Analytics) once the product loads.
   useEffect(() => {
@@ -69,13 +78,17 @@ export default function Product() {
       </main>
     );
 
-  if (!data || error?.response?.status === 404)
+  // Only a real "not found" is hidden from search engines, not a slow server.
+  const missing = error?.response?.status === 404;
+  if (!data || missing)
     return (
       <main className="container-lux grid min-h-[60vh] place-items-center pt-36 text-center">
-        <Seo title="Piece not found" noindex />
+        {missing && <Seo title="Piece not found" noindex />}
         <div>
           <p className="text-6xl">🧶</p>
-          <p className="mt-4 font-serif text-2xl text-ink-soft">We couldn't find that piece.</p>
+          <p className="mt-4 font-serif text-2xl text-ink-soft">
+            {missing ? "We couldn't find that piece." : "We couldn't load this piece just now. Please refresh in a minute."}
+          </p>
           <div className="mt-6"><Button to="/shop">Back to Shop</Button></div>
         </div>
       </main>
@@ -85,6 +98,7 @@ export default function Product() {
   if (data.is_published === false)
     return (
       <main className="container-lux grid min-h-[60vh] place-items-center pt-36 text-center">
+        <Seo title={data.name} noindex />
         <div>
           <p className="text-6xl">🧶</p>
           <p className="mt-4 font-display text-3xl font-bold text-ink">{data.name}</p>
@@ -102,7 +116,8 @@ export default function Product() {
   const p = productView(data);
   const images = data.images?.length ? data.images : [];
   const out = p.stock === 0;
-  const related = (more?.items || []).filter((x) => x.id !== data.id).slice(0, 4);
+  const related = relatedPieces(data, catalog);
+  const seasonal = season();
 
   const productVariants = (data.variants || []).filter((v) => v.variant_name);
 
@@ -145,7 +160,7 @@ export default function Product() {
   };
 
   // Returns false (and points the shopper at the picker) when an option is needed.
-  const addToCart = () => {
+  const addToCart = (show = true) => {
     if (out) return false;
     if (needsOption) {
       setNudge(true);
@@ -153,8 +168,7 @@ export default function Product() {
       document.getElementById("option-picker")?.scrollIntoView({ behavior: "smooth", block: "center" });
       return false;
     }
-    add(mini, qty);
-    toast(`${p.name}${selectedVariant ? ` (${selectedVariant.variant_name})` : ""} added to cart`);
+    add(mini, qty, show);
     return true;
   };
 
@@ -173,6 +187,8 @@ export default function Product() {
         type="product"
       />
       <nav aria-label="Breadcrumb" className="text-sm text-ink-soft">
+        <Link to="/" className="hover:text-blush-600">Home</Link>
+        <span className="mx-1.5 text-warmgray">/</span>
         <Link to="/shop" className="hover:text-blush-600">Shop</Link>
         {data.category?.slug && (
           <>
@@ -184,7 +200,7 @@ export default function Product() {
         <span className="text-ink">{p.name}</span>
       </nav>
 
-      <div className="mt-6 grid gap-12 lg:grid-cols-2">
+      <div className="mt-6 grid gap-x-12 gap-y-8 lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
         {/* Gallery */}
         <div>
           <motion.div
@@ -195,7 +211,7 @@ export default function Product() {
             style={{ aspectRatio: "4/3" }}
           >
             {activeImageUrl ? (
-              <img src={img(activeImageUrl, 1200)} alt={`Handmade crochet ${p.name}${selectedVariant ? ` — ${selectedVariant.variant_name}` : ""}`} className="h-full w-full object-cover" />
+              <img src={img(activeImageUrl, 1200)} alt={`Handmade crochet ${p.name}${selectedVariant ? ` — ${selectedVariant.variant_name}` : ""}`} fetchPriority="high" className="h-full w-full object-cover" />
             ) : (
               <span className="absolute inset-0 grid place-items-center text-[9rem]">{p.emoji}</span>
             )}
@@ -219,15 +235,15 @@ export default function Product() {
         </div>
 
         {/* Details */}
-        <motion.div variants={stagger} initial="hidden" animate="show">
+        <motion.div variants={stagger} initial="hidden" animate="show" className="lg:row-span-2">
           <motion.p variants={fadeUp} className="text-[0.72rem] uppercase tracking-[0.2em] text-olive-deep">
             {p.categoryName}
           </motion.p>
-          <motion.h1 variants={fadeUp} className="heading-display mt-2 text-[clamp(2rem,4vw,3rem)]">
-            {p.name}
+          <motion.h1 variants={fadeUp} className="heading-display mt-2 text-[clamp(1.9rem,4vw,3rem)] leading-tight">
+            {crochetName(p.name)}
           </motion.h1>
 
-          <motion.div variants={fadeUp} className="mt-5 font-serif text-3xl font-semibold">
+          <motion.div variants={fadeUp} className="mt-4 font-serif text-3xl font-semibold">
             {needsOption && <span className="mr-2 text-lg font-normal text-ink-soft">From</span>}
             {inr(effectivePrice)}
             {p.oldPrice && !hasOptions && <span className="ml-3 text-xl font-normal text-warmgray line-through">{inr(p.oldPrice)}</span>}
@@ -237,20 +253,15 @@ export default function Product() {
             {out ? (
               <span className="text-blush-700">Currently sold out</span>
             ) : p.stock <= 3 ? (
-              <span className="text-blush-700">Only {p.stock} left — made to order</span>
+              <span className="text-blush-700">Only {p.stock} left</span>
             ) : (
-              <span className="text-olive-deep">In stock</span>
+              <span className="text-olive-deep">✓ Taking orders now, made just for you</span>
             )}
           </motion.p>
 
           {data.short_description && (
-            <motion.p variants={fadeUp} className="mt-5 max-w-md font-serif text-lg text-ink-soft">
+            <motion.p variants={fadeUp} className="mt-4 max-w-md font-serif text-lg text-ink-soft">
               {data.short_description}
-            </motion.p>
-          )}
-          {data.long_description && (
-            <motion.p variants={fadeUp} className="mt-3 max-w-md text-sm leading-relaxed text-ink-soft">
-              {data.long_description}
             </motion.p>
           )}
 
@@ -308,11 +319,11 @@ export default function Product() {
 
           {/* CTA */}
           <motion.div variants={fadeUp} className="mt-7 flex flex-wrap items-center gap-3">
-            <Button size="lg" onClick={addToCart} className={`flex-1 justify-center sm:flex-none ${out ? "pointer-events-none opacity-50" : ""}`}>
+            <Button size="lg" onClick={() => addToCart()} className={`flex-1 justify-center whitespace-nowrap max-sm:px-4 sm:flex-none ${out ? "pointer-events-none opacity-50" : ""}`}>
               {out ? "Sold Out" : "Add to Cart"}
             </Button>
             <button
-              onClick={() => { if (addToCart()) navigate("/cart"); }}
+              onClick={() => { if (addToCart(false)) navigate("/checkout"); }}
               disabled={out}
               className="flex-1 rounded-full border border-blush-300/60 bg-white/60 px-5 py-4 text-[0.84rem] uppercase tracking-[0.12em] text-ink transition hover:bg-white disabled:opacity-50 sm:flex-none sm:px-7"
             >
@@ -323,26 +334,31 @@ export default function Product() {
             </button>
           </motion.div>
 
-          <motion.div variants={fadeUp} className="mt-8 space-y-2 border-t border-blush-200/50 pt-6 font-serif text-base text-ink-soft">
-            {data.material && <p>🧶 Material: {data.material}</p>}
-            <p>🚚 Ships in 2–3 weeks</p>
-            {data.care_instructions && <p>💗 {data.care_instructions}</p>}
+          <motion.div variants={fadeUp} className="mt-7 border-t border-blush-200/50 pt-6">
+            <Html html={factsHtml(data, effectivePrice)} />
+            {seasonal && !out && (
+              <Link to={seasonal.to} className="mt-5 inline-block rounded-2xl bg-blush-100 px-4 py-2.5 text-sm font-semibold text-blush-700 hover:bg-blush-200">💌 {seasonal.text}</Link>
+            )}
           </motion.div>
         </motion.div>
+
+        {/* Under the photos on large screens, after the details on phones */}
+        <Html html={aboutHtml(data, catalog)} className="lg:col-start-1" />
       </div>
 
-      <Reviews productId={data.id} />
-
       {related.length > 0 && (
-        <section className="mt-28">
-          <h2 className="heading-display mb-10 text-center text-[clamp(1.8rem,4vw,2.6rem)]">You May Also Love</h2>
+        <section className="mt-16 sm:mt-24">
+          <h2 className="heading-display mb-8 text-center text-[clamp(1.8rem,4vw,2.6rem)] sm:mb-10">You May Also Love</h2>
           <div className="grid grid-cols-2 gap-3 sm:gap-8 lg:grid-cols-4">
             {related.map((rp) => (
               <ProductCard key={rp.id} product={rp} />
             ))}
           </div>
+          <Html html={moreLinksHtml(data, fromPrice)} />
         </section>
       )}
+
+      <Reviews productId={data.id} />
 
       <RecentlyViewed excludeId={data.id} />
     </main>

@@ -5,16 +5,11 @@ import Button from "@/components/ui/Button";
 import Seo from "@/components/Seo";
 import { useHomepage } from "@/lib/hooks";
 import { img } from "@/lib/format";
+import { ABOUT } from "@/content/pages";
+import { ABOUT_DESCRIPTION, ABOUT_TITLE } from "@/lib/seoContent";
 
 /* Fallback if no photos uploaded in admin yet: drop files in /public/creator/. */
 const FALLBACK_PHOTOS = ["/creator/varnika-1.jpg", "/creator/varnika-2.jpg"];
-
-const process = [
-  { icon: "🧶", title: "Choose the Yarn", text: "The required type and color of yarn." },
-  { icon: "🪡", title: "Hand Crochet", text: "Every stitch made slowly, by hand — never rushed." },
-  { icon: "🌸", title: "Finishing Touches", text: "Shaped, blocked, and detailed with quiet care." },
-  { icon: "🎁", title: "Lovingly Packaged", text: "Wrapped for a warm, joyful unboxing." },
-];
 
 const florals = [
   { e: "🧶", c: "left-[6%] top-[22%] text-3xl" },
@@ -44,16 +39,16 @@ export default function About() {
 
   // Admin-editable texts (Admin → Site Content → About Page Texts)
   const texts = hp?.about_texts?.content || {};
-  const creatorKicker = texts.creator_kicker || "Meet the Creator";
-  const creatorHeading = texts.creator_heading || "Hello, lovely soul ✨";
-  const creatorSignature = texts.creator_signature || "With love and gratitude,\nVarnika Agarwal 💗";
+  const creatorKicker = texts.creator_kicker || ABOUT.creator.kicker;
+  const creatorHeading = texts.creator_heading || ABOUT.creator.heading;
+  const creatorSignature = texts.creator_signature || ABOUT.creator.signature;
   const creatorParagraphs = texts.creator_body
     ? texts.creator_body.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
-    : null;
+    : ABOUT.creator.paragraphs;
 
   return (
     <main>
-      <Seo title="Our Story" description="From a single ball of yarn to a tiny atelier of handmade treasures — meet the maker behind Viku's Little Loops." />
+      <Seo title={ABOUT_TITLE} description={ABOUT_DESCRIPTION} url="/about" />
 
       {/* ===== HERO ===== */}
       <header className="relative overflow-hidden px-4 pb-12 pt-28 text-center sm:px-6 sm:pb-16 sm:pt-40">
@@ -80,8 +75,7 @@ export default function About() {
             <span className="italic font-medium text-blush-600">of Love</span>
           </motion.h1>
           <motion.p variants={fadeUp} className="mx-auto mt-6 max-w-xl font-serif text-[clamp(1.15rem,2.2vw,1.5rem)] text-ink-soft">
-            From a single ball of yarn to a tiny atelier of handmade treasures —
-            everything here is made by hand, one loop at a time.
+            {ABOUT.lead}
           </motion.p>
         </motion.div>
       </header>
@@ -91,18 +85,14 @@ export default function About() {
         <motion.div variants={scaleIn} {...reveal} className="mx-auto max-w-3xl py-16 text-center">
           <span className="mx-auto block h-px w-16 bg-blush-300" />
           <p className="mt-8 font-serif text-2xl leading-relaxed text-ink md:text-3xl">
-            Viku's Little Loops began as a quiet way to slow down — and turned into a
-            cozy world of crochet made to be <span className="italic text-blush-600">treasured, gifted, and kept close</span> for years to come.
+            {ABOUT.story[0]}<span className="italic text-blush-600">{ABOUT.story[1]}</span>{ABOUT.story[2]}
           </p>
           <span className="mx-auto mt-8 block h-px w-16 bg-blush-300" />
         </motion.div>
 
         {/* ===== MISSION / VISION ===== */}
         <div className="grid gap-7 py-10 md:grid-cols-2">
-          {[
-            { icon: "🌙", t: "Our Mission", d: "To bring a little handmade warmth into everyday moments — pieces that feel personal, gentle, and made just for you." },
-            { icon: "✨", t: "Our Vision", d: "A world that slows down to cherish the handmade: imperfect, soulful, and stitched with intention." },
-          ].map((b) => (
+          {ABOUT.cards.map((b) => (
             <motion.div
               key={b.t}
               variants={fadeUp}
@@ -124,7 +114,7 @@ export default function About() {
             <h2 className="heading-display mt-3 text-[clamp(2rem,4.4vw,3rem)]">The Crafting Process</h2>
           </div>
           <motion.div variants={stagger} {...reveal} className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {process.map((p, i) => (
+            {ABOUT.process.map((p, i) => (
               <motion.div key={p.title} variants={fadeUp} className="relative rounded-xl2 border border-blush-200/50 bg-ivory/60 p-7 text-center shadow-soft">
                 <span className="absolute right-5 top-4 font-display text-3xl text-blush-200">0{i + 1}</span>
                 <span className="grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-blush-100 to-lavender text-3xl">{p.icon}</span>
@@ -139,7 +129,7 @@ export default function About() {
         <motion.section variants={scaleIn} {...reveal} className="my-12 overflow-hidden rounded-xl3 bg-gradient-to-br from-blush-100 via-peach to-lavender px-6 py-14 text-center sm:my-16 sm:px-8 sm:py-20">
           <span className="font-display text-5xl leading-[0] text-white/70 sm:text-6xl">“</span>
           <p className="mx-auto mt-5 max-w-2xl font-serif text-xl italic leading-relaxed text-ink sm:mt-6 sm:text-3xl md:text-4xl">
-            Every loop tells a quiet little story of patience and love.
+            {ABOUT.quote}
           </p>
         </motion.section>
 
@@ -162,27 +152,7 @@ export default function About() {
               <span className="text-[0.72rem] uppercase tracking-[0.2em] text-olive-deep">{creatorKicker}</span>
               <h2 className="heading-display mt-3 text-2xl sm:text-3xl">{creatorHeading}</h2>
               <div className="mt-4 space-y-3.5 font-serif text-lg leading-relaxed text-ink-soft">
-                {creatorParagraphs ? (
-                  creatorParagraphs.map((p, i) => <p key={i}>{p}</p>)
-                ) : (
-                  <>
-                    <p>
-                      Welcome to my cozy little corner of the internet — stitched together with love, cute
-                      vibes, and a whole lot of yarn. I'm a physicist, artist, and empath at heart, happiest
-                      when my hands are busy making something beautiful.
-                    </p>
-                    <p>
-                      Crochet found me during my master's as a gentle escape — a way to make gifts for
-                      friends that bloomed into a little shop of the cutest packages. For me it's about joy,
-                      not just a product: every order is hand-packed in decorated paper, sealed with cute
-                      stickers, and sprinkled with a little extra love.
-                    </p>
-                    <p>
-                      Here you'll find my crochet goodies alongside my hand-drawn portraits. Thank you for
-                      being here, and for letting me be a part of your story.
-                    </p>
-                  </>
-                )}
+                {creatorParagraphs.map((p, i) => <p key={i}>{p}</p>)}
                 <p className="whitespace-pre-line font-serif text-lg italic text-blush-600">
                   {creatorSignature}
                 </p>

@@ -1,8 +1,14 @@
+import { useState } from "react";
 import { m as motion } from "framer-motion";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import Button from "@/components/ui/Button";
+import { Blocks } from "@/components/Html";
+import Seo from "@/components/Seo";
+import { CUSTOM } from "@/content/pages";
+import { INSTAGRAM_DM_URL } from "@/lib/instagram";
+import { CUSTOM_DESCRIPTION, CUSTOM_TITLE, WHATSAPP_URL } from "@/lib/seoContent";
 import { fadeUp, stagger, reveal } from "@/lib/motion";
 import { api } from "@/lib/api";
 import { track } from "@/lib/analytics";
@@ -31,31 +37,37 @@ const yarns = [
 ];
 
 export default function CustomOrder() {
-  const { register, handleSubmit, reset, formState: { errors, isSubmitSuccessful } } =
+  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } =
     useForm({ resolver: zodResolver(schema) });
+  const [status, setStatus] = useState(null); // "sent" | "error"
+
+  const send = async ({ date, ...rest }) => {
+    setStatus(null);
+    try {
+      await api.post("/custom-orders", { ...rest, delivery_date: date || null });
+      track("generate_lead", { form: "custom_order" });
+      setStatus("sent");
+      reset();
+    } catch {
+      setStatus("error");
+    }
+  };
 
   return (
     <main className="container-lux pb-16 pt-28 sm:pb-28 sm:pt-36">
+      <Seo title={CUSTOM_TITLE} description={CUSTOM_DESCRIPTION} url="/custom-order" />
       <header className="mx-auto max-w-2xl text-center">
         <span className="text-[0.72rem] uppercase tracking-[0.2em] text-olive-deep">Made Just For You</span>
-        <h1 className="heading-display mt-3 text-[clamp(2.4rem,5.5vw,4rem)]">Custom Order</h1>
-        <p className="mx-auto mt-4 max-w-lg font-serif text-xl text-ink-soft">
-          Dreaming of something one-of-a-kind? Tell us your vision and we'll
-          handcraft it, loop by loop.
-        </p>
+        <h1 className="heading-display mt-3 text-balance text-[clamp(2.2rem,5.5vw,4rem)] leading-tight">{CUSTOM.h1}</h1>
+        <p className="mx-auto mt-4 max-w-lg font-serif text-xl text-ink-soft">{CUSTOM.intro}</p>
       </header>
 
       <motion.form
         variants={stagger}
         {...reveal}
-        onSubmit={handleSubmit(async (d) => {
-          const { date, ...rest } = d;
-          await api.post("/custom-orders", { ...rest, delivery_date: date || null });
-          track("generate_lead", { form: "custom_order" });
-          reset();
-        })}
+        onSubmit={handleSubmit(send)}
         noValidate
-        className="mx-auto mt-14 max-w-3xl rounded-xl3 border border-blush-200/50 bg-ivory/80 p-8 shadow-soft md:p-12"
+        className="mx-auto mt-10 max-w-3xl sm:mt-14 rounded-xl3 border border-blush-200/50 bg-ivory/80 p-8 shadow-soft md:p-12"
       >
         <div className="grid gap-6 md:grid-cols-2">
           <Field label="Your name" error={errors.name}><input {...register("name")} className={inp} /></Field>
@@ -71,8 +83,11 @@ export default function CustomOrder() {
           </Field>
           <Field label="Budget (₹, optional)"><input {...register("budget")} className={inp} placeholder="e.g. 1500" /></Field>
           <Field label="Needed by (optional)"><input type="date" {...register("date")} className={inp} /></Field>
-          <Field label="Inspiration image (optional)">
-            <input type="file" accept="image/*" className="w-full rounded-2xl border border-dashed border-blush-300/70 bg-white/60 px-5 py-3 text-sm file:mr-3 file:rounded-full file:border-0 file:bg-blush-500 file:px-4 file:py-2 file:text-white" />
+          <Field label="Have a picture?">
+            <span className="block rounded-2xl border border-dashed border-blush-300/70 bg-white/60 px-5 py-3.5 text-sm text-ink-soft">
+              Send it on <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={link}>WhatsApp</a> or{" "}
+              <a href={INSTAGRAM_DM_URL} target="_blank" rel="noopener noreferrer" className={link}>Instagram</a> after this form.
+            </span>
           </Field>
         </div>
 
@@ -81,23 +96,29 @@ export default function CustomOrder() {
         </Field>
 
         <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
-          <Button type="submit" size="lg">Send Request</Button>
+          <Button type="submit" size="lg" disabled={isSubmitting}>{isSubmitting ? "Sending…" : "Send Request"}</Button>
           <span className="font-serif text-base text-ink-soft">We reply within 24 hours 🌸</span>
         </div>
-        {isSubmitSuccessful && <p className="mt-4 text-sm text-olive-deep">Your request is on its way! We'll be in touch soon.</p>}
+        <p role="status" aria-live="polite" className="mt-4 text-sm">
+          {status === "sent" && <span className="text-olive-deep">Your request reached Viku! We'll be in touch soon. 🌸</span>}
+          {status === "error" && <span className="text-blush-700">Couldn't send right now. Please try again, or message us on WhatsApp or Instagram.</span>}
+        </p>
       </motion.form>
+
+      <Blocks blocks={CUSTOM.blocks} faqs={CUSTOM.faqs} className="mx-auto mt-16 max-w-3xl" />
     </main>
   );
 }
 
+const link = "font-semibold text-blush-700 underline underline-offset-4";
 const inp = "w-full rounded-2xl border border-blush-300/50 bg-white/80 px-5 py-3.5 text-sm outline-none transition-shadow focus:border-blush-500 focus:shadow-glow";
 
 function Field({ label, error, children, full }) {
   return (
-    <motion.div variants={fadeUp} className={full ? "mt-6" : ""}>
-      <label className="mb-2 block text-sm font-medium">{label}</label>
+    <motion.label variants={fadeUp} className={`block ${full ? "mt-6" : ""}`}>
+      <span className="mb-2 block text-sm font-medium">{label}</span>
       {children}
-      {error && <p className="mt-1 text-xs text-blush-700">{error.message}</p>}
-    </motion.div>
+      {error && <span className="mt-1 block text-xs text-blush-700">{error.message}</span>}
+    </motion.label>
   );
 }

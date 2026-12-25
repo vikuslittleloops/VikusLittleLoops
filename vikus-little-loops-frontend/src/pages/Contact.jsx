@@ -10,7 +10,7 @@ import { useState } from "react";
 import { useFaqs } from "@/lib/hooks";
 import { api } from "@/lib/api";
 import { track } from "@/lib/analytics";
-import { FAQS } from "@/lib/seoContent";
+import { EMAIL, FAQS, INSTAGRAM_URL, WHATSAPP_URL } from "@/lib/seoContent";
 
 const schema = z.object({
   name: z.string().min(2, "Please enter your name"),
@@ -99,9 +99,9 @@ export default function Contact() {
         <div>
           <div className="flex flex-col gap-3">
             {[
-              { icon: <FaInstagram />, label: "@vikuslittleloops", href: "https://www.instagram.com/vikuslittleloops" },
-              { icon: <FaWhatsapp />, label: "Chat on WhatsApp", href: "https://wa.me/918979011405" },
-              { icon: <FaEnvelope />, label: "hello@vikuslittleloops.com", href: "mailto:hello@vikuslittleloops.com" },
+              { icon: <FaInstagram />, label: "@vikuslittleloops", href: INSTAGRAM_URL },
+              { icon: <FaWhatsapp />, label: "Chat on WhatsApp", href: WHATSAPP_URL },
+              { icon: <FaEnvelope />, label: EMAIL, href: `mailto:${EMAIL}` },
             ].map((c) => (
               <a key={c.label} href={c.href} target="_blank" rel="noopener noreferrer"
                 className="flex items-center gap-4 rounded-2xl border border-blush-200/50 bg-white/60 p-5 shadow-soft transition-transform hover:-translate-y-1">
@@ -111,7 +111,7 @@ export default function Contact() {
             ))}
           </div>
 
-          <h3 className="heading-display mt-10 text-2xl">Little FAQs</h3>
+          <h2 className="heading-display mt-10 text-2xl">Little FAQs</h2>
           <div className="mt-4 space-y-4">
             {faqs.map(([q, a]) => (
               <details key={q} className="group rounded-2xl border border-blush-200/50 bg-white/60 p-5">

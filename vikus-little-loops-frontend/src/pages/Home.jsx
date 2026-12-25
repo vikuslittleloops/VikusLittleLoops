@@ -2,17 +2,20 @@ import Hero from "@/components/home/Hero";
 import GalleryStrip from "@/components/home/GalleryStrip";
 import WhyChooseUs from "@/components/home/WhyChooseUs";
 import FeaturedCategories from "@/components/home/FeaturedCategories";
-import BestSellers from "@/components/home/BestSellers";
+import GiftIdeas from "@/components/home/GiftIdeas";
+import Picks from "@/components/home/Picks";
 import Testimonials from "@/components/home/Testimonials";
 import Newsletter from "@/components/home/Newsletter";
 import InstagramFeed from "@/components/home/InstagramFeed";
+import { Blocks } from "@/components/Html";
 import Seo from "@/components/Seo";
+import { HOME_BLOCKS, HOME_FAQS } from "@/content/home";
 import { useHomepage } from "@/lib/hooks";
 
 const DEFAULT_MARQUEE = [
   "Handmade in small batches",
   "Free gift wrapping",
-  "Natural cotton yarn",
+  "Made to order in your colours",
   "Custom orders welcome",
   "Stitched with love",
 ];
@@ -41,12 +44,16 @@ export default function Home() {
         </div>
       </div>
 
-      <GalleryStrip />
-      <WhyChooseUs />
+      <Picks />
       <FeaturedCategories />
-      <BestSellers />
+      <GiftIdeas />
+      <WhyChooseUs />
+      <GalleryStrip />
       <InstagramFeed />
       <Testimonials />
+      <section className="container-lux py-14 sm:py-20">
+        <Blocks blocks={HOME_BLOCKS} faqs={HOME_FAQS} faqTitle="Crochet questions, answered" />
+      </section>
       <Newsletter />
 
       <style>{`@keyframes scrollx{to{transform:translateX(-50%)}}`}</style>

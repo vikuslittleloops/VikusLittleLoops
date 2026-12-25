@@ -4,24 +4,32 @@ import { lazyPage } from "@/lib/lazyPage";
 const Shop = lazyPage(() => import("./Shop"));
 const Product = lazyPage(() => import("./Product"));
 const Cart = lazyPage(() => import("./Cart"));
+const Collections = lazyPage(() => import("./Collections"));
+const Guides = lazyPage(() => import("./Guides"));
 
-// Every shop page and its address. The last one catches unknown addresses.
+// Every shop page and its address. A third entry marks a private page: it is its
+// browser-tab title, and search engines are told to skip it. The last page
+// catches unknown addresses.
 export const PAGES = [
   ["/", lazyPage(() => import("./Home"))],
   ["/shop", Shop],
   ["/category/:slug", Shop],
   ["/product/:slug", Product],
+  ["/collections", Collections],
+  ["/collections/:slug", Collections],
+  ["/guides", Guides],
+  ["/guides/:slug", Guides],
   ["/about", lazyPage(() => import("./About"))],
   ["/contact", lazyPage(() => import("./Contact"))],
   ["/custom-order", lazyPage(() => import("./CustomOrder"))],
-  ["/cart", Cart],
-  ["/checkout", lazyPage(() => import("./Checkout"))],
-  ["/wishlist", lazyPage(() => import("./Wishlist"))],
-  ["/login", lazyPage(() => import("./Login"))],
-  ["/account", lazyPage(() => import("./Account"))],
-  ["/verify-email", lazyPage(() => import("./VerifyEmail"))],
-  ["/forgot-password", lazyPage(() => import("./ForgotPassword"))],
-  ["/reset-password", lazyPage(() => import("./ResetPassword"))],
+  ["/cart", Cart, "Your Cart"],
+  ["/checkout", lazyPage(() => import("./Checkout")), "Checkout"],
+  ["/wishlist", lazyPage(() => import("./Wishlist")), "Your Wishlist"],
+  ["/login", lazyPage(() => import("./Login")), "Sign In"],
+  ["/account", lazyPage(() => import("./Account")), "Your Account"],
+  ["/verify-email", lazyPage(() => import("./VerifyEmail")), "Verify Your Email"],
+  ["/forgot-password", lazyPage(() => import("./ForgotPassword")), "Forgot Password"],
+  ["/reset-password", lazyPage(() => import("./ResetPassword")), "Choose a New Password"],
   ["*", lazyPage(() => import("./NotFound"))],
 ];
 
