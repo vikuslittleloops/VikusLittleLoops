@@ -1,0 +1,83 @@
+@config "../../tailwind.admin.config.js";
+@tailwind components;
+@tailwind utilities;
+
+/* The two looks. Every text colour is readable (4.5:1 or more) on every
+   background here, so check again after changing one. */
+html[data-admin] {
+  color-scheme: dark;
+  scroll-behavior: auto;
+  --adm-page: 21 16 26;
+  --adm-panel: 28 21 34;
+  --adm-inset: 23 17 29;
+  --adm-hover: 39 29 47;
+  --adm-line: 51 40 60;
+  --adm-field: 122 106 134;
+  --adm-strong: 255 255 255;
+  --adm-body: 251 234 241;
+  --adm-muted: 195 169 183;
+  --adm-faint: 168 144 157;
+  --adm-accent: 255 174 202;
+  --adm-btn: 194 65 110;
+  --adm-btnhover: 169 53 96;
+  --adm-bar: 217 95 139;
+  --adm-ok: 110 231 183;
+  --adm-warn: 252 211 77;
+  --adm-bad: 252 165 165;
+  --adm-info: 125 211 252;
+  --adm-violet: 196 181 253;
+}
+html[data-admin="light"] {
+  color-scheme: light;
+  --adm-page: 255 247 249;
+  --adm-panel: 255 255 255;
+  --adm-inset: 255 250 251;
+  --adm-hover: 255 240 245;
+  --adm-line: 243 219 228;
+  --adm-field: 172 127 146;
+  --adm-strong: 58 32 48;
+  --adm-body: 74 44 58;
+  --adm-muted: 116 82 95;
+  --adm-faint: 126 94 108;
+  --adm-accent: 160 43 83;
+  --adm-btn: 194 65 110;
+  --adm-btnhover: 169 53 96;
+  --adm-bar: 217 83 127;
+  --adm-ok: 4 98 71;
+  --adm-warn: 126 76 10;
+  --adm-bad: 170 30 43;
+  --adm-info: 7 86 128;
+  --adm-violet: 91 33 182;
+}
+
+html[data-admin],
+html[data-admin] body {
+  background: rgb(var(--adm-page));
+  color: rgb(var(--adm-body));
+}
+html[data-admin] body::before {
+  display: none; /* the shop's pink dots */
+}
+html[data-admin] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+html[data-admin] ::-webkit-scrollbar-thumb {
+  background: rgb(var(--adm-field) / 0.7);
+  background-clip: padding-box;
+  border: 3px solid transparent;
+}
+
+/* A long name must not make a box wider than a phone. */
+:where(html[data-admin] .grid > *) {
+  min-width: 0;
+}
+
+/* Where the keyboard is. */
+html[data-admin] :is(a, button, summary, [tabindex], input[type="checkbox"]):focus-visible,
+html[data-admin] label:has(input[type="file"]:focus-visible) {
+  outline: 2px solid rgb(var(--adm-accent));
+  outline-offset: 2px;
+}
+html[data-admin] :is(input, textarea, select):focus {
+  box-shadow: 0 0 0 3px rgb(var(--adm-accent) / 0.3);
+}
