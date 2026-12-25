@@ -1,5 +1,9 @@
+import logging
+
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DataError, IntegrityError
 
 from app.api.routes import admin, auth, catalog, customer, homepage, misc, orders, products, uploads
 from app.core.config import settings
@@ -17,6 +21,23 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+log = logging.getLogger(__name__)
+
+
+# When the database refuses something, tell the person why: the shop's forms and
+# the admin panel show "detail". Without this they only saw "server error".
+@app.exception_handler(DataError)
+def too_long(request, exc):
+    log.warning("%s %s: %s", request.method, request.url.path, exc.orig)
+    return JSONResponse({"detail": "One of the texts or numbers is too long. Please shorten it and try again."}, status_code=422)
+
+
+@app.exception_handler(IntegrityError)
+def clash(request, exc):
+    log.warning("%s %s: %s", request.method, request.url.path, exc.orig)
+    return JSONResponse({"detail": "This clashes with something that is already saved. Reload the page and try again."}, status_code=409)
+
 
 api = APIRouter(prefix=settings.API_PREFIX)
 api.include_router(auth.router)
