@@ -23,7 +23,8 @@ export function CartProvider({ children }) {
   }, [items]);
 
   // A product bought in two options (e.g. Small and Large) is two cart lines.
-  const add = (product, qty = 1) => {
+  // The cart slides open to show it, except for "Buy now", which goes to checkout.
+  const add = (product, qty = 1, show = true) => {
     const key = cartKey(product);
     setItems((prev) => {
       const found = prev.find((i) => cartKey(i) === key);
@@ -34,7 +35,7 @@ export function CartProvider({ children }) {
       }
       return [...prev, { ...product, quantity: qty }];
     });
-    setOpen(true);
+    if (show) setOpen(true);
     const it = gaItem(product, qty);
     track("add_to_cart", { currency: "INR", value: it.price * qty, items: [it] });
   };

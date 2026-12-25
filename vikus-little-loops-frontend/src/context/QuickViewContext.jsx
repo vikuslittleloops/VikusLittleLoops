@@ -84,7 +84,7 @@ function QuickViewModal({ slug, onClose }) {
                     </Link>
                     ) : (
                     <button
-                      onClick={() => { add({ product_id: p.id, slug: p.slug, name: p.name, image: p.image, emoji: p.emoji, price: p.displayPrice, stock: p.stock }); toast(`${p.name} added to cart`); onClose(); }}
+                      onClick={() => { add({ product_id: p.id, slug: p.slug, name: p.name, image: p.image, emoji: p.emoji, price: p.displayPrice, stock: p.stock }); onClose(); }}
                       disabled={p.stock === 0}
                       className="flex items-center gap-2 rounded-full bg-gradient-to-br from-blush-400 to-blush-600 px-7 py-3.5 text-sm uppercase tracking-[0.12em] text-white transition hover:shadow-lift disabled:opacity-50"
                     >
