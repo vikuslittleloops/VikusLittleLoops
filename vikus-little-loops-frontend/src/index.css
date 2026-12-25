@@ -2,6 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Stand-ins until the real fonts have loaded, at the same width, so the text
+   doesn't change its line breaks. */
+@font-face {
+  font-family: "Quicksand Fallback";
+  src: local("Arial"), local("ArialMT"), local("Roboto");
+  size-adjust: 106%;
+}
+@font-face {
+  font-family: "Caveat Fallback";
+  src: local("Comic Sans MS Bold"), local("ComicSansMS-Bold"), local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 400 700;
+  size-adjust: 71%;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;

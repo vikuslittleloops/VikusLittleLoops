@@ -4,7 +4,7 @@ import { AnimatePresence, m as motion } from "framer-motion";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import ScrollWidgets from "@/components/ui/ScrollWidgets";
-import Button from "@/components/ui/Button";
+import Seo from "@/components/Seo";
 import { PAGES } from "@/pages";
 // The admin panel loads only when someone opens /admin, so shoppers never download it.
 const AdminApp = lazy(() => import("@/admin/AdminApp"));
@@ -22,19 +22,6 @@ function ScrollToTop() {
   return null;
 }
 
-// Simple "coming soon" page for cart / wishlist placeholders.
-function ComingSoon({ title, emoji }) {
-  return (
-    <main className="grid min-h-[70vh] place-items-center px-6 pt-24 text-center">
-      <div>
-        <p className="text-7xl">{emoji}</p>
-        <h1 className="heading-display mt-5 text-4xl">{title}</h1>
-        <p className="mt-3 font-serif text-xl text-ink-soft">Coming soon — stitched with love.</p>
-        <div className="mt-7"><Button to="/shop">Continue Shopping</Button></div>
-      </div>
-    </main>
-  );
-}
 
 function PageLoading() {
   return (
@@ -57,7 +44,9 @@ function AnimatedRoutes() {
     >
       <Suspense fallback={<PageLoading />}>
         <Routes location={location}>
-          {PAGES.map(([path, Page]) => <Route key={path} path={path} element={<Page />} />)}
+          {PAGES.map(([path, Page, privateTitle]) => (
+            <Route key={path} path={path} element={<>{privateTitle && <Seo title={privateTitle} noindex />}<Page /></>} />
+          ))}
         </Routes>
       </Suspense>
     </motion.div>

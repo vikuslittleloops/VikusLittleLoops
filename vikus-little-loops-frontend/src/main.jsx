@@ -10,14 +10,10 @@ import { WishlistProvider } from "@/context/WishlistContext";
 import { ToastProvider } from "@/context/ToastContext";
 import { QuickViewProvider } from "@/context/QuickViewContext";
 import { CustomerAuthProvider } from "@/context/CustomerAuthContext";
+import { dropBuildTags } from "@/components/Seo";
 import { loadSnapshot } from "@/lib/snapshot";
 import { preloadNextPages, preloadPage } from "@/pages";
 import "./index.css";
-
-// Pages generated at build time (scripts/prerender.mjs) carry their own
-// <title>/meta tags for crawlers. React manages those tags from here on, so
-// drop the build-time copies to avoid two titles after the first navigation.
-document.querySelectorAll("head [data-prerender]").forEach((el) => el.remove());
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -34,6 +30,10 @@ const queryClient = new QueryClient({
 
 // Admin always works from live data only.
 const isAdmin = window.location.pathname.startsWith("/admin");
+if (isAdmin) {
+  dropBuildTags();
+  document.title = "Admin · Viku's Little Loops";
+}
 const ready = isAdmin ? Promise.resolve() : Promise.all([loadSnapshot(), preloadPage(window.location.pathname)]);
 ready.then(() => ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
