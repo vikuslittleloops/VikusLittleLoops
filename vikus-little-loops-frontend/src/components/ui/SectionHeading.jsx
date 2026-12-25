@@ -7,7 +7,7 @@ export default function SectionHeading({ kicker, title, subtitle, align = "cente
     <motion.div
       variants={fadeUp}
       {...reveal}
-      className={`mb-14 max-w-2xl ${alignment}`}
+      className={`mb-9 max-w-2xl sm:mb-14 ${alignment}`}
     >
       {kicker && (
         <span className="sticker -rotate-2 text-[0.8rem]">

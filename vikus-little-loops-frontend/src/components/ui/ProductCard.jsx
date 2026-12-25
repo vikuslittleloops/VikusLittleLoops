@@ -39,7 +39,6 @@ export default function ProductCard({ product }) {
     if (out) return;
     if (hasOptions) return navigate(`/product/${p.slug}`);
     add(mini);
-    toast(`${p.name} added to cart`);
   };
 
   const buyNow = (e) => {
@@ -47,8 +46,8 @@ export default function ProductCard({ product }) {
     e.stopPropagation();
     if (out) return;
     if (hasOptions) return navigate(`/product/${p.slug}`);
-    add(mini);
-    navigate("/cart");
+    add(mini, 1, false);
+    navigate("/checkout");
   };
 
   const toggleWish = (e) => {
@@ -81,8 +80,9 @@ export default function ProductCard({ product }) {
             {p.image ? (
               <img
                 src={p.image}
-                alt={p.name}
+                alt={`Handmade crochet ${p.name}`}
                 loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover transition-transform duration-[1100ms] ease-lux group-hover:scale-110"
               />
             ) : (
