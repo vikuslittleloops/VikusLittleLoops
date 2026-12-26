@@ -2,6 +2,11 @@
 <html lang="en-IN">
   <head>
     <meta charset="UTF-8" />
+    <!-- One address for the shop: www visits move to the main one, or Google lists pages twice. -->
+    <script>
+      if (location.hostname === 'www.vikuslittleloops.com')
+        location.replace('https://vikuslittleloops.com' + location.pathname + location.search + location.hash);
+    </script>
     <link rel="icon" type="image/png" href="/logo-192.png" />
     <link rel="apple-touch-icon" href="/logo-192.png" />
     <link rel="manifest" href="/site.webmanifest" />
