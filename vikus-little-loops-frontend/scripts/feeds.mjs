@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { esc, money, plain, plainFaqs, priceText } from "../src/lib/blocks.js";
 import { gallery, photo } from "../src/lib/format.js";
-import { DELIVERY_CHARGE, FREE_DELIVERY_FROM } from "../src/lib/productInfo.js";
+import { COURIER_DAYS, DELIVERY_CHARGE, FREE_DELIVERY_FROM } from "../src/lib/productInfo.js";
 import { PRODUCT_COPY } from "../src/content/products.js";
 import { COLLECTIONS } from "../src/content/collections.js";
 import { GUIDE_CONTENT } from "../src/content/guides.js";
@@ -80,7 +80,7 @@ export function googleFeed(products) {
         tag("identifier_exists", "no"), // handmade, so there is no barcode
         tag("product_type", `Handmade Crochet > ${seo?.h1 || p.category?.name || "Gifts"}`),
         v ? tag(/colou?r/i.test(label) ? "color" : /size|flower|number|pack|count/i.test(label) ? "size" : "pattern", v.variant_name) : "",
-        `<g:shipping><g:country>IN</g:country><g:price>${(prices[i] >= FREE_DELIVERY_FROM ? 0 : DELIVERY_CHARGE).toFixed(2)} INR</g:price></g:shipping>`,
+        `<g:shipping><g:country>IN</g:country><g:price>${(prices[i] >= FREE_DELIVERY_FROM ? 0 : DELIVERY_CHARGE).toFixed(2)} INR</g:price>${tag("min_transit_time", COURIER_DAYS[0])}${tag("max_transit_time", COURIER_DAYS[1])}</g:shipping>`,
         tag("min_handling_time", 10), // business days: 2–3 weeks
         tag("max_handling_time", 15),
       ].join("")}</item>`;
@@ -99,7 +99,8 @@ export function llmsTxt({ categories, inCategory, products, faqs }) {
     "## Quick facts", "",
     `- What it sells: ${products.length} handmade crochet pieces, from ${money(Math.min(...products.flatMap(optionPrices)))} to ${money(Math.max(...products.flatMap(optionPrices)))}`,
     "- Made to order: pieces usually ship in 2–3 weeks; custom orders take about 1–2 weeks to make",
-    `- Delivery: India, by courier; free from ${money(FREE_DELIVERY_FROM)}, otherwise ${money(DELIVERY_CHARGE)}`,
+    `- Delivery: India, by courier; free from ${money(FREE_DELIVERY_FROM)}, otherwise ${money(DELIVERY_CHARGE)}; the courier takes about 4–6 days after a piece ships`,
+    "- Returns: a damaged, faulty or wrong piece is made again for free (or refunded if that isn't possible) when reported within 7 days of delivery; no change-of-mind returns; orders can be cancelled for a full refund until making starts",
     "- Gift wrapping: free on every order",
     "- Payment: UPI, cards, net banking and wallets through Razorpay; no cash on delivery; no account needed",
     `- Contact: ${EMAIL}, WhatsApp ${WHATSAPP_URL}, Instagram ${INSTAGRAM_URL}`, "",
@@ -109,6 +110,7 @@ export function llmsTxt({ categories, inCategory, products, faqs }) {
     link("Custom crochet orders", "/custom-order"),
     link("Crochet guides", "/guides"),
     link("Contact and FAQ", "/contact"),
+    link("Return policy: returns, refunds, cancelling, delivery times", "/return-policy"),
     link("About the maker", "/about"), "",
     "## Gift ideas", "",
     ...COLLECTIONS.map((c) => link(c.h1, giftPath(c.slug), c.intro)), "",

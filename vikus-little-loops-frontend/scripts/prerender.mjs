@@ -27,12 +27,12 @@ import {
 } from "../src/lib/seoContent.js";
 import { blocksHtml, esc, linkTiles, money, pageHeader, photoOf, plain, plainFaqs } from "../src/lib/blocks.js";
 import { gallery, img, photo, productView } from "../src/lib/format.js";
-import { DELIVERY_CHARGE, FREE_DELIVERY_FROM, aboutHtml, factsHtml, moreLinksHtml, relatedPieces } from "../src/lib/productInfo.js";
+import { COURIER_DAYS, DELIVERY_CHARGE, FREE_DELIVERY_FROM, MAKING_DAYS, aboutHtml, factsHtml, moreLinksHtml, relatedPieces } from "../src/lib/productInfo.js";
 import { CATEGORY_CONTENT } from "../src/content/categories.js";
 import { COLLECTIONS, GIFT_HUB, collectionGroups } from "../src/content/collections.js";
 import { GUIDE_CONTENT, GUIDE_HUB, guideDate } from "../src/content/guides.js";
 import { HOME_BLOCKS, HOME_FAQS, categoryTiles, giftTiles, guideTiles, heroText, homePicks } from "../src/content/home.js";
-import { ABOUT, CUSTOM } from "../src/content/pages.js";
+import { ABOUT, CUSTOM, RETURNS, returnsNote } from "../src/content/pages.js";
 import { PRODUCT_COPY } from "../src/content/products.js";
 import { ADMIN_HEAD } from "../src/admin/theme.js";
 import { googleFeed, llmsTxt, optionPrices, sitemapXml } from "./feeds.mjs";
@@ -78,7 +78,7 @@ async function mapLimit(items, limit, fn) {
 let manifest = {};
 const PAGE_FILES = [
   [/^\/$/, "Home"], [/^\/(shop$|category\/)/, "Shop"], [/^\/product\//, "Product"], [/^\/collections/, "Collections"], [/^\/guides/, "Guides"],
-  [/^\/contact$/, "Contact"], [/^\/about$/, "About"], [/^\/custom-order$/, "CustomOrder"],
+  [/^\/contact$/, "Contact"], [/^\/about$/, "About"], [/^\/custom-order$/, "CustomOrder"], [/^\/return-policy$/, "ReturnPolicy"],
   [/^\/cart$/, "Cart"], [/^\/checkout$/, "Checkout"], [/^\/login$/, "Login"], [/^\/account$/, "Account"], [/^\/wishlist$/, "Wishlist"],
   [/^\/verify-email$/, "VerifyEmail"], [/^\/forgot-password$/, "ForgotPassword"], [/^\/reset-password$/, "ResetPassword"],
 ];
@@ -236,6 +236,17 @@ function productCards(products, grid = SHOP_GRID) {
 }
 
 // ---------------------------------------------------------------- structured data
+// For Google, "returns" means sending back a piece you simply don't want. The shop
+// doesn't offer that, so claiming a 7-day return window here would mislead buyers.
+// Damaged or wrong pieces are always put right; the linked page says how.
+const returnPolicy = {
+  "@type": "MerchantReturnPolicy",
+  applicableCountry: "IN",
+  returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
+  merchantReturnLink: `${SITE_URL}/return-policy`,
+  itemDefectReturnFees: "https://schema.org/FreeReturn",
+};
+const days = ([minValue, maxValue]) => ({ "@type": "QuantitativeValue", minValue, maxValue, unitCode: "DAY" });
 const organization = {
   "@type": "OnlineStore",
   "@id": `${SITE_URL}/#store`,
@@ -250,6 +261,7 @@ const organization = {
   contactPoint: { "@type": "ContactPoint", contactType: "customer service", email: EMAIL, telephone: `+${WHATSAPP_URL.split("/").pop()}`, url: `${SITE_URL}/contact`, areaServed: "IN", availableLanguage: ["en", "hi"] },
   sameAs: [INSTAGRAM_URL],
   areaServed: { "@type": "Country", name: "India" },
+  hasMerchantReturnPolicy: returnPolicy,
   currenciesAccepted: "INR",
   paymentAccepted: "UPI, Credit Card, Debit Card, Net Banking, Wallets",
   knowsAbout: ["Crochet", "Amigurumi", "Crochet flowers", "Crochet bags", "Handmade gifts"],
@@ -290,8 +302,9 @@ function productLd(p, cat) {
       "@type": "OfferShippingDetails",
       shippingRate: { "@type": "MonetaryAmount", value: price >= FREE_DELIVERY_FROM ? 0 : DELIVERY_CHARGE, currency: "INR" },
       shippingDestination: { "@type": "DefinedRegion", addressCountry: "IN" },
-      deliveryTime: { "@type": "ShippingDeliveryTime", handlingTime: { "@type": "QuantitativeValue", minValue: 14, maxValue: 21, unitCode: "DAY" } },
+      deliveryTime: { "@type": "ShippingDeliveryTime", handlingTime: days(MAKING_DAYS), transitTime: days(COURIER_DAYS) },
     },
+    hasMerchantReturnPolicy: returnPolicy,
   });
   const about = productText(p);
   const base = {
@@ -461,8 +474,20 @@ function contactPage(faqs) {
     body: `<main class="${PAGE}"><header class="text-center"><span class="${EYEBROW}">Say Hello</span><h1 class="heading-display mt-3 text-[clamp(2.4rem,5.5vw,4rem)]">Let's Chat</h1><p class="mx-auto mt-4 max-w-lg font-serif text-xl text-ink-soft">Questions, custom ideas, or just want to say hi? We'd love to hear from you.</p></header>
 <div class="mt-16 grid gap-12 lg:grid-cols-[1.2fr_1fr]"><div aria-hidden="true" class="rounded-xl2 border border-blush-200/50 bg-ivory/80 p-8 shadow-soft md:p-10">${box("Your name", "&#160;", "mb-5")}${box("Email", "&#160;", "mb-5")}${box("Message", "&#160;", "mb-6", TALL)}<span class="${BTN} ${BTN_MD} ${PRIMARY}">Send Message</span><p class="mt-3 text-sm"></p></div>
 <div><!--email_off--><div class="flex flex-col gap-3">${[[INSTAGRAM_URL, "@vikuslittleloops"], [WHATSAPP_URL, "Chat on WhatsApp"], [`mailto:${EMAIL}`, EMAIL]].map(([href, label]) => `<a href="${href}" class="flex items-center gap-4 rounded-2xl border border-blush-200/50 bg-white/60 p-5 shadow-soft"><span class="grid h-11 w-11 place-items-center rounded-full bg-gradient-to-br from-blush-200 to-peach text-lg"></span><span class="font-medium">${label}</span></a>`).join("")}</div><!--/email_off-->
-<h2 class="heading-display mt-10 text-2xl">Little FAQs</h2><div class="mt-4 space-y-4">${faqs.map(([q, a]) => `<details class="group rounded-2xl border border-blush-200/50 bg-white/60 p-5"><summary class="cursor-pointer list-none font-medium marker:hidden">${esc(q)}</summary><p class="mt-2 font-serif text-base text-ink-soft">${esc(a)}</p></details>`).join("")}</div></div></div></main>`,
+<h2 class="heading-display mt-10 text-2xl">Little FAQs</h2><div class="mt-4 space-y-4">${faqs.map(([q, a]) => `<details class="group rounded-2xl border border-blush-200/50 bg-white/60 p-5"><summary class="cursor-pointer list-none font-medium marker:hidden">${esc(q)}</summary><p class="mt-2 font-serif text-base text-ink-soft">${esc(a)}</p></details>`).join("")}</div><p class="mt-5 text-sm"><a href="/return-policy" class="font-semibold text-blush-700 underline underline-offset-4">Read our return policy</a></p></div></div></main>`,
     jsonld: [...faqLd(faqs), breadcrumbs([["Home", "/"], ["Contact", "/contact"]])],
+  };
+}
+
+function returnsPage(products) {
+  const trail = [["Home", "/"], ["Return policy", "/return-policy"]];
+  return {
+    path: "/return-policy", title: RETURNS.title, description: RETURNS.description, priority: "0.5",
+    body: `<main class="${PAGE}">${pageHeader({ trail, eyebrow: "Our promise", h1: RETURNS.h1, intro: RETURNS.intro, note: returnsNote })}<div class="mx-auto max-w-3xl">${showEmail(blocksHtml(RETURNS.blocks, products))}</div></main>`,
+    jsonld: [
+      { "@type": "WebPage", name: RETURNS.h1, url: `${SITE_URL}/return-policy`, description: RETURNS.description, inLanguage: "en-IN", dateModified: RETURNS.updated, about: STORE, isPartOf: { "@id": `${SITE_URL}/#website` } },
+      breadcrumbs(trail),
+    ],
   };
 }
 
@@ -594,6 +619,7 @@ async function main() {
     ...GUIDES.map((g) => guidePage(g, products)),
     aboutPage(),
     contactPage(faqs),
+    returnsPage(products),
   ];
   for (const pg of pages) await write(pg.path, render(template, pg));
 
