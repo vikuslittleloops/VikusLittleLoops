@@ -6,15 +6,48 @@
 
 let snap = null;
 
-// Waits briefly for the copy; the site works without it, just slower.
+const pause = (ms) => new Promise((res) => setTimeout(res, ms));
+
+async function fetchCopy(href) {
+  for (const wait of [0, 700, 2000]) {
+    if (wait) await pause(wait);
+    try {
+      const r = await fetch(href);
+      const d = r.ok ? await r.json() : null;
+      if (d?.products?.length && d.orders) { snap = d; return true; }
+      if (r.status === 404) return false; // an older page: the copy has a new name by now
+    } catch { /* connection trouble: try again */ }
+  }
+  return false;
+}
+
+async function apiAnswers() {
+  const url = `${import.meta.env.VITE_API_URL || "http://localhost:8000/api"}/categories`;
+  for (let i = 0; i < 12; i++) {
+    if (await fetch(url).then((r) => r.ok, () => false)) return;
+    await pause(3000);
+  }
+  return new Promise(() => {}); // nothing to show: the ready-made page stays
+}
+
+/**
+ * Resolves when the app has something to show. Most pages arrive with their text
+ * ready-made (scripts/prerender.mjs), and that text must not be swapped for empty
+ * placeholders: Google once caught the shop like that and took 84 products for
+ * copies of one page. So such a page stays until the copy, or else the API, is
+ * there, or until a shopper clicks something. Pages without text wait 2.5 s.
+ */
 export async function loadSnapshot(maxWait = 2500) {
   const href = document.querySelector("link[data-catalog]")?.getAttribute("href");
   if (!href) return;
-  const load = fetch(href)
-    .then((r) => (r.ok ? r.json() : null))
-    .then((d) => { if (d?.products?.length && d.orders) snap = d; })
-    .catch(() => {});
-  await Promise.race([load, new Promise((res) => setTimeout(res, maxWait))]);
+  const readyMade = Boolean(document.querySelector("#root main h1"));
+  const clicked = new Promise((res) => {
+    for (const type of ["click", "keydown"]) window.addEventListener(type, res, { once: true, capture: true });
+  });
+  await Promise.race([
+    fetchCopy(href).then((ok) => ok || apiAnswers()),
+    pause(maxWait).then(() => (readyMade ? clicked : undefined)),
+  ]);
 }
 
 // Marks the copy as old, so React Query still asks the API for fresh data.

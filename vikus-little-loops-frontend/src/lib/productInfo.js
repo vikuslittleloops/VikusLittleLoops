@@ -1,7 +1,8 @@
 // What a product page says besides the photo, name and price. Shared by
 // src/pages/Product.jsx and scripts/prerender.mjs. Plain JS, HTML strings.
 import { PRODUCT_COPY } from "../content/products.js";
-import { blocksHtml, esc, inline, photoOf } from "./blocks.js";
+import { PRODUCT_TIPS } from "../content/productTips.js";
+import { blocksHtml, esc, inline, money, photoOf, priceRange } from "./blocks.js";
 import { CATEGORY_SEO, SITE_URL, WHATSAPP_URL, categoryPath, crochetName, giftLinksFor, needsModel, productText } from "./seoContent.js";
 
 export const FREE_DELIVERY_FROM = 499;
@@ -13,7 +14,7 @@ export function factsHtml(p, price) {
   const ask = `${WHATSAPP_URL}?text=${encodeURIComponent(question).replace(/[()'*]/g, (c) => `%${c.charCodeAt(0).toString(16)}`)}`;
   const model = needsModel(p.name);
   const facts = [
-    ["🧶", "**Made to order for you.** Usually ships in 2–3 weeks."],
+    ["🧶", "**Handmade to order for you by Viku.** Usually ships in 2–3 weeks."],
     ["🎁", "Free gift wrapping on every order."],
     ["🚚", price >= FREE_DELIVERY_FROM ? "Free delivery in India on this piece." : `Delivery in India is ₹${DELIVERY_CHARGE}, and free from ₹${FREE_DELIVERY_FROM}.`],
     ["🎨", model ? `Write your ${model}, and any colour wish, in the order notes at checkout.` : "Want another colour? Write it in the order notes at checkout."],
@@ -28,14 +29,35 @@ export function factsHtml(p, price) {
     `<li class="flex gap-2.5"><span aria-hidden="true">${icon}</span><span>${inline(text)}</span></li>`).join("")}</ul>`;
 }
 
-/** "About this piece": the longer text from the admin panel, then our own lines. */
+/** "Make it a set": the pieces that go with this one and what they cost together today. */
+export function setText(p, products) {
+  const others = (PRODUCT_TIPS[p.slug]?.[2] || [])
+    .map((slug) => products.find((x) => x.slug === slug))
+    .filter((x) => x && x.stock !== 0 && x.is_published !== false);
+  if (!others.length || p.stock === 0) return "";
+  const low = (x) => priceRange(x)[0];
+  const from = (x) => (priceRange(x)[1] > low(x) ? "from " : "");
+  const list = others
+    .map((x) => `the [${x.name.replace(/^the\s+/i, "").replace(/[[\]]/g, "")}](/product/${x.slug}) (${from(x)}${money(low(x))})`)
+    .join(" and ");
+  if (low(p) >= FREE_DELIVERY_FROM) return `**Goes well with** ${list}.`;
+  const total = [p, ...others].reduce((sum, x) => sum + low(x), 0);
+  const costs = `it comes to ${[p, ...others].some(from) ? "about " : ""}${money(total)}`;
+  return `**Make it a set:** with ${list} ${costs}, ${total >= FREE_DELIVERY_FROM ? "so delivery in India is free" : "and you pay for delivery only once"}.`;
+}
+
+/** "About this piece": the longer text from the admin panel, our own lines, then tips and a matching set. */
 export function aboutHtml(p, products) {
   const { paragraphs, instagram } = productText(p);
   const texts = [...paragraphs, PRODUCT_COPY[p.slug]].filter(Boolean);
-  if (!texts.length && !instagram) return "";
+  const tips = PRODUCT_TIPS[p.slug];
+  const set = setText(p, products);
+  if (!texts.length && !tips && !instagram) return "";
   return blocksHtml([
     ["h2", "About this piece"],
     ...texts.map((t) => ["p", t]),
+    ...(tips ? [["h3", tips[0]], ["p", tips[1]]] : []),
+    ...(set ? [["p", set]] : []),
     ...(instagram ? [["p", `[Watch it on Instagram](${instagram})`]] : []),
   ], products);
 }

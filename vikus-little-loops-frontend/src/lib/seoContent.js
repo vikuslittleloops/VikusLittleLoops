@@ -166,12 +166,17 @@ export function giftLinksFor(product, price) {
 /** Made for one phone or earbuds model, so we must know which. */
 export const needsModel = (name = "") => (/phone case/i.test(name) ? "phone model" : /earbuds/i.test(name) ? "earbuds model" : null);
 
+// The line nearly every piece carries in the admin panel. Product pages say all of
+// it in their list of facts already, and the same sentence on 90 pages makes them
+// look like copies to Google, so it isn't shown a second time.
+const STOCK_LINE = /Handmade to order by Viku( in small batches)? — (every piece is a little different|tell us your phone model at checkout)\. Want a different colour\? Mention it at checkout or DM us on Instagram\./g;
+
 /** Splits a product's long text into its own words and its Instagram link. */
 export function productText(product) {
   const short = (product?.short_description || "").trim();
   let text = (product?.long_description || "").trim();
   const instagram = text.match(/https:\/\/www\.instagram\.com\/[^\s)]+/)?.[0] || null;
-  text = text.replace(/\s*See it on Instagram:\s*https:\/\/www\.instagram\.com\/\S+/i, "").trim();
+  text = text.replace(/\s*See it on Instagram:\s*https:\/\/www\.instagram\.com\/\S+/i, "").replace(STOCK_LINE, "").trim();
   if (short && text.startsWith(short)) text = text.slice(short.length).trim();
   return { paragraphs: text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean), instagram };
 }
