@@ -72,10 +72,10 @@ export default function ProductCard({ product }) {
         className="group relative flex h-full flex-col overflow-hidden rounded-[24px] bg-ivory"
       >
         <Link to={`/product/${p.slug}`} className="block">
-          {/* Image frame — strictly 4:3 */}
+          {/* Image frame: the same upright 4:5 everywhere, like the photos */}
           <div
             className={`relative m-2 overflow-hidden rounded-[20px] bg-gradient-to-br ${p.gradient}`}
-            style={{ aspectRatio: "4/3" }}
+            style={{ aspectRatio: "4/5" }}
           >
             {p.image ? (
               <img
@@ -83,7 +83,7 @@ export default function ProductCard({ product }) {
                 alt={`Handmade crochet ${p.name}`}
                 loading="lazy"
                 decoding="async"
-                className="h-full w-full object-cover transition-transform duration-[1100ms] ease-lux group-hover:scale-110"
+                className="h-full w-full object-cover transition-transform duration-[1100ms] ease-lux group-hover:scale-105"
               />
             ) : (
               <div className="absolute inset-0 grid place-items-center text-[4.4rem] transition-transform duration-[1100ms] ease-lux group-hover:scale-110 group-hover:rotate-3">
