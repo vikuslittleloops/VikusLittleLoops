@@ -62,7 +62,7 @@ const LINK = "font-semibold text-blush-700 underline decoration-blush-300 underl
 /** One line of text with [links](/shop) and **bold**. */
 export const inline = (text) =>
   esc(text)
-    .replace(/\[([^\]]+)\]\((\/[^)\s]*|#[^)\s]*|https:\/\/[^)\s]+)\)/g, (_, words, href) =>
+    .replace(/\[([^\]]+)\]\((\/[^)\s]*|#[^)\s]*|https:\/\/[^)\s]+|mailto:[^)\s]+)\)/g, (_, words, href) =>
       `<a href="${href}" class="${LINK}"${href.startsWith("https") ? ' target="_blank" rel="noopener noreferrer"' : ""}>${words}</a>`)
     .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-ink">$1</strong>');
 

@@ -7,6 +7,9 @@ import { CATEGORY_SEO, SITE_URL, WHATSAPP_URL, categoryPath, crochetName, giftLi
 
 export const FREE_DELIVERY_FROM = 499;
 export const DELIVERY_CHARGE = 99;
+// Days, for Google and the product feed. The pages say "2–3 weeks" and "about 4–6 days".
+export const MAKING_DAYS = [14, 21];
+export const COURIER_DAYS = [4, 6];
 
 /** Time, delivery, wrapping, payment and care: what buyers want to know before they click. */
 export function factsHtml(p, price) {
@@ -14,7 +17,7 @@ export function factsHtml(p, price) {
   const ask = `${WHATSAPP_URL}?text=${encodeURIComponent(question).replace(/[()'*]/g, (c) => `%${c.charCodeAt(0).toString(16)}`)}`;
   const model = needsModel(p.name);
   const facts = [
-    ["🧶", "**Handmade to order for you by Viku.** Usually ships in 2–3 weeks."],
+    ["🧶", "**Handmade to order for you by Viku.** Usually ships in 2–3 weeks, then about 4–6 days with the courier."],
     ["🎁", "Free gift wrapping on every order."],
     ["🚚", price >= FREE_DELIVERY_FROM ? "Free delivery in India on this piece." : `Delivery in India is ₹${DELIVERY_CHARGE}, and free from ₹${FREE_DELIVERY_FROM}.`],
     ["🎨", model ? `Write your ${model}, and any colour wish, in the order notes at checkout.` : "Want another colour? Write it in the order notes at checkout."],
@@ -23,6 +26,7 @@ export function factsHtml(p, price) {
     p.dimensions && ["📏", `Size: ${p.dimensions}`],
     p.weight && ["⚖️", `Weight: ${p.weight}`],
     p.care_instructions && ["💗", `${p.care_instructions} [Washing tips](/guides/how-to-wash-crochet)`],
+    ["🩹", "Arrived damaged or wrong? Tell us within 7 days and we'll make you a new one. [Return policy](/return-policy)"],
     ["💬", `Not sure? [Ask Viku on WhatsApp](${ask})`],
   ].filter(Boolean);
   return `<ul class="space-y-2.5 font-serif text-base leading-relaxed text-ink-soft">${facts.map(([icon, text]) =>

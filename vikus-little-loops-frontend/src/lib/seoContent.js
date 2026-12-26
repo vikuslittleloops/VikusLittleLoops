@@ -116,7 +116,7 @@ export const NAV_LINKS = [["/shop", "Shop"], ["/collections", "Gift Ideas"], ["/
 export const footerColumns = (categories) => [
   ["Shop", categories?.length ? categories.map((c) => [c.name, categoryPath(c.slug)]) : [["All Creations", "/shop"]]],
   ["Gift ideas", GIFTS.map((g) => [g.label, giftPath(g.slug)])],
-  ["Help & guides", [["Custom orders", "/custom-order"], ["Delivery & FAQ", "/contact"], ...GUIDES.map((g) => [g.name, guidePath(g.slug)]), ["Our story", "/about"], ["Privacy", "/privacy"]]],
+  ["Help & guides", [["Custom orders", "/custom-order"], ["Delivery & FAQ", "/contact"], ["Return policy", "/return-policy"], ...GUIDES.map((g) => [g.name, guidePath(g.slug)]), ["Our story", "/about"], ["Privacy", "/privacy"]]],
 ];
 
 /** "Rose Bag" -> "Crochet Rose Bag": the name with the word people search for. */
@@ -190,11 +190,15 @@ export const FAQS = [
   ],
   [
     "How long does delivery take?",
-    "Pieces are made to order and usually ship in 2–3 weeks. Custom orders take about 1–2 weeks to make, and we'll always share a timeline before starting.",
+    "Pieces are made to order and usually ship in 2–3 weeks. The courier then takes about 4–6 days. Custom orders take about 1–2 weeks to make, and we'll always share a timeline before starting.",
   ],
   [
     "How much is delivery?",
     "Delivery is free on orders of ₹499 or more. Below that, a flat ₹99 delivery charge applies.",
+  ],
+  [
+    "Can I return or cancel an order?",
+    "If a piece arrives damaged, faulty or wrong, tell us within 7 days and we'll make you a new one for free, or refund you if we can't. You can cancel for a full refund until we start making your piece. Change-of-mind returns aren't possible, because each piece is made just for you.",
   ],
   [
     "Do you gift wrap?",
