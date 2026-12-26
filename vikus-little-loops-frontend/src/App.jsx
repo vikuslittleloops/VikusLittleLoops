@@ -15,10 +15,10 @@ import CartDrawer from "@/components/cart/CartDrawer";
 // and fade back in. Later pages animate as usual.
 const alreadyDrawn = !!document.querySelector("#root [data-page]");
 
-// Reset scroll on every route change.
+// Start every page at the top, at once (the site's smooth scrolling would glide there slowly).
 function ScrollToTop() {
   const { pathname } = useLocation();
-  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  useEffect(() => { window.scrollTo({ top: 0, behavior: "instant" }); }, [pathname]);
   return null;
 }
 
