@@ -96,6 +96,10 @@ function pageCode(path) {
 }
 
 // ---------------------------------------------------------------- page shell
+// Cloudflare hides email addresses behind a link to a page of its own that answers
+// "not found", which Google then reports as an error. These marks switch that off.
+const showEmail = (html) => `<!--email_off-->${html}<!--/email_off-->`;
+
 const withName = (title) => (title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`);
 
 function render(template, { path, title, description, image = "/og-image.jpg", type = "website", jsonld = [], body, noindex = false, root, extraHead = "" }) {
@@ -180,7 +184,7 @@ function shell(body) {
 function footer() {
   return `<footer class="container-lux pb-12 pt-10"><div class="grid gap-10 sm:grid-cols-3">${footerColumns(allCategories).map(([title, links]) =>
     `<div><h2 class="font-display text-base font-medium">${esc(title)}</h2><ul class="mt-4 space-y-2.5">${links.map(([label, to]) => `<li><a href="${to}" class="text-sm text-ink-soft">${esc(label)}</a></li>`).join("")}</ul></div>`).join("")}</div>
-<p class="mt-10 text-sm text-ink-soft">${esc(SITE_NAME)} · handmade crochet by ${esc(MAKER)}, India · <a href="${INSTAGRAM_URL}">Instagram</a> · <a href="${WHATSAPP_URL}">WhatsApp</a> · <a href="mailto:${EMAIL}">${EMAIL}</a></p></footer>`;
+<p class="mt-10 text-sm text-ink-soft">${esc(SITE_NAME)} · handmade crochet by ${esc(MAKER)}, India · <a href="${INSTAGRAM_URL}">Instagram</a> · <a href="${WHATSAPP_URL}">WhatsApp</a> · ${showEmail(`<a href="mailto:${EMAIL}">${EMAIL}</a>`)}</p></footer>`;
 }
 
 function hero() {
@@ -456,7 +460,7 @@ function contactPage(faqs) {
     description: "Answers about delivery times, free gift wrapping, custom colours and crochet phone cases — or reach Viku's Little Loops via Instagram, WhatsApp or email.",
     body: `<main class="${PAGE}"><header class="text-center"><span class="${EYEBROW}">Say Hello</span><h1 class="heading-display mt-3 text-[clamp(2.4rem,5.5vw,4rem)]">Let's Chat</h1><p class="mx-auto mt-4 max-w-lg font-serif text-xl text-ink-soft">Questions, custom ideas, or just want to say hi? We'd love to hear from you.</p></header>
 <div class="mt-16 grid gap-12 lg:grid-cols-[1.2fr_1fr]"><div aria-hidden="true" class="rounded-xl2 border border-blush-200/50 bg-ivory/80 p-8 shadow-soft md:p-10">${box("Your name", "&#160;", "mb-5")}${box("Email", "&#160;", "mb-5")}${box("Message", "&#160;", "mb-6", TALL)}<span class="${BTN} ${BTN_MD} ${PRIMARY}">Send Message</span><p class="mt-3 text-sm"></p></div>
-<div><div class="flex flex-col gap-3">${[[INSTAGRAM_URL, "@vikuslittleloops"], [WHATSAPP_URL, "Chat on WhatsApp"], [`mailto:${EMAIL}`, EMAIL]].map(([href, label]) => `<a href="${href}" class="flex items-center gap-4 rounded-2xl border border-blush-200/50 bg-white/60 p-5 shadow-soft"><span class="grid h-11 w-11 place-items-center rounded-full bg-gradient-to-br from-blush-200 to-peach text-lg"></span><span class="font-medium">${label}</span></a>`).join("")}</div>
+<div><!--email_off--><div class="flex flex-col gap-3">${[[INSTAGRAM_URL, "@vikuslittleloops"], [WHATSAPP_URL, "Chat on WhatsApp"], [`mailto:${EMAIL}`, EMAIL]].map(([href, label]) => `<a href="${href}" class="flex items-center gap-4 rounded-2xl border border-blush-200/50 bg-white/60 p-5 shadow-soft"><span class="grid h-11 w-11 place-items-center rounded-full bg-gradient-to-br from-blush-200 to-peach text-lg"></span><span class="font-medium">${label}</span></a>`).join("")}</div><!--/email_off-->
 <h2 class="heading-display mt-10 text-2xl">Little FAQs</h2><div class="mt-4 space-y-4">${faqs.map(([q, a]) => `<details class="group rounded-2xl border border-blush-200/50 bg-white/60 p-5"><summary class="cursor-pointer list-none font-medium marker:hidden">${esc(q)}</summary><p class="mt-2 font-serif text-base text-ink-soft">${esc(a)}</p></details>`).join("")}</div></div></div></main>`,
     jsonld: [...faqLd(faqs), breadcrumbs([["Home", "/"], ["Contact", "/contact"]])],
   };
