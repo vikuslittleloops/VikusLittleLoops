@@ -2,8 +2,7 @@ import { createContext, useContext, useState } from "react";
 import { AnimatePresence, m as motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { FiX, FiShoppingBag, FiHeart } from "react-icons/fi";
-import { useQuery } from "@tanstack/react-query";
-import { api } from "@/lib/api";
+import { useProduct } from "@/lib/hooks";
 import { productView, inr } from "@/lib/format";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
@@ -28,11 +27,7 @@ function QuickViewModal({ slug, onClose }) {
   const { add } = useCart();
   const { toast } = useToast();
   const { has, toggle } = useWishlist();
-  const { data } = useQuery({
-    queryKey: ["quickview", slug],
-    queryFn: () => api.get(`/products/${slug}`).then((r) => r.data),
-    enabled: Boolean(slug),
-  });
+  const { data } = useProduct(slug);
 
   const p = data ? productView(data) : null;
 
@@ -45,12 +40,14 @@ function QuickViewModal({ slug, onClose }) {
             onClick={onClose}
             className="fixed inset-0 z-[110] bg-ink/50 backdrop-blur-sm"
           />
+          {/* The wrapper centres the window: the animation replaces any CSS transform on the window itself. */}
+          <div className="pointer-events-none fixed inset-0 z-[115] grid place-items-center p-4">
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed left-1/2 top-1/2 z-[115] w-[92%] max-w-3xl -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-xl3 bg-cream shadow-2xl"
+            className="pointer-events-auto relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-xl3 bg-cream shadow-2xl"
           >
             <button onClick={onClose} aria-label="Close" className="absolute right-4 top-4 z-10 grid h-9 w-9 place-items-center rounded-full bg-white/80 text-ink-soft hover:text-blush-600">
               <FiX size={18} />
@@ -61,8 +58,8 @@ function QuickViewModal({ slug, onClose }) {
               </div>
             ) : (
               <div className="grid gap-6 md:grid-cols-2">
-                <div className={`grid aspect-square place-items-center bg-gradient-to-br ${p.gradient}`}>
-                  {p.image ? <img src={p.image} alt={p.name} className="h-full w-full object-cover" /> : <span className="text-[7rem]">{p.emoji}</span>}
+                <div className={`grid aspect-square place-items-center overflow-hidden bg-gradient-to-br md:aspect-[4/5] ${p.gradient}`}>
+                  {p.imageBig ? <img src={p.imageBig} alt={p.name} className="h-full w-full object-cover" /> : <span className="text-[7rem]">{p.emoji}</span>}
                 </div>
                 <div className="p-7">
                   <p className="text-[0.7rem] uppercase tracking-[0.16em] text-olive-deep">{p.categoryName}</p>
@@ -106,6 +103,7 @@ function QuickViewModal({ slug, onClose }) {
               </div>
             )}
           </motion.div>
+          </div>
         </>
       )}
     </AnimatePresence>
