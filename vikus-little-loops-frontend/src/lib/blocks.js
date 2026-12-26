@@ -14,7 +14,7 @@
 // Inside text, [words](/link) and **bold** work, and {slug} becomes that piece's
 // price today ({slug^} its dearest option). When a piece leaves the shop, the
 // sentence, row or photo about it disappears by itself.
-import { img } from "./format.js";
+import { photo } from "./format.js";
 import { CATEGORY_SEO, categoryPath } from "./seoContent.js";
 
 export const esc = (s) =>
@@ -88,9 +88,9 @@ export const plainFaqs = (faqs, products) =>
 /** Photo tiles that link somewhere: [{ href, title, note, image, emoji }]. */
 export function linkTiles(tiles, cols = "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4") {
   return `<div class="grid gap-3 sm:gap-5 ${cols}">${tiles.map((t) =>
-    `<a href="${esc(t.href)}" class="group block overflow-hidden rounded-[24px] border-[3px] border-white bg-white shadow-[0_6px_0_0_#FFC9DC] ring-1 ring-blush-200 transition-transform duration-300 hover:-translate-y-1"><span class="relative block overflow-hidden rounded-[20px] bg-gradient-to-br from-blush-100 to-peach" style="aspect-ratio:1/1">${
+    `<a href="${esc(t.href)}" class="group block overflow-hidden rounded-[24px] border-[3px] border-white bg-white shadow-[0_6px_0_0_#FFC9DC] ring-1 ring-blush-200 transition-transform duration-300 hover:-translate-y-1"><span class="relative block overflow-hidden rounded-[20px] bg-gradient-to-br from-blush-100 to-peach" style="aspect-ratio:4/5">${
       t.image
-        ? `<img src="${esc(img(t.image, 500))}" alt="${esc(t.alt || t.title)}" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />`
+        ? `<img src="${esc(photo(t.image))}" alt="${esc(t.alt || t.title)}" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />`
         : `<span class="absolute inset-0 grid place-items-center text-5xl">${esc(t.emoji || "🧶")}</span>`
     }</span><span class="block px-3 pb-3 pt-2.5 sm:px-4"><span class="block font-display text-[0.92rem] font-medium leading-snug text-ink sm:text-lg">${esc(t.title)}</span>${
       t.note ? `<span class="mt-0.5 block font-serif text-[0.82rem] text-ink-soft sm:text-sm">${esc(t.note)}</span>` : ""

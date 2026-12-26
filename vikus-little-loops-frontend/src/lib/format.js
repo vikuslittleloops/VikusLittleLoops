@@ -1,3 +1,5 @@
+import { PHOTOS } from "../content/photos.js";
+
 // Currency in INR.
 export const inr = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
 
@@ -11,6 +13,22 @@ export function img(url, width = 800) {
     return url.replace("/upload/", `/upload/f_auto,q_auto,c_limit,w_${width}/`);
   return url;
 }
+
+// Product photos in the shop's one frame shape, an upright 4:5. The photos in
+// PHOTOS were cut by hand (scripts/photos.py); anything uploaded later is cut
+// around the piece by Cloudinary.
+export function photo(url, width = 480) {
+  if (!url || typeof url !== "string") return url;
+  const name = /\/ig\/|res\.cloudinary\.com/.test(url) && PHOTOS[url.match(/([^/]+)\.\w+$/)?.[1]];
+  if (name) return `/photos/${name}-${width > 480 ? 800 : 480}.webp`;
+  if (url.includes("res.cloudinary.com") && url.includes("/upload/") && !/\/upload\/[^/]*f_auto/.test(url))
+    return url.replace("/upload/", `/upload/f_auto,q_auto,c_fill,g_auto,ar_4:5,w_${width}/`);
+  return img(url, width);
+}
+
+// Every different photo of a product, options included, once each.
+export const gallery = (p, width = 800) =>
+  [...new Set([...(p?.images || []).map((i) => i.url), ...(p?.variants || []).map((v) => v.image_url)].filter(Boolean).map((u) => photo(u, width)))];
 
 // Soft gradient fallback when a product has no image yet.
 const GRADIENTS = [
@@ -41,7 +59,8 @@ export function productView(p) {
 
   return {
     ...p,
-    image: img(primary?.url) || null,
+    image: photo(primary?.url) || null,
+    imageBig: photo(primary?.url, 800) || null,
     emoji: p.category?.emoji || EMOJI[idx],
     gradient: GRADIENTS[idx],
     displayPrice: salePrice,
