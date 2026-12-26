@@ -7,7 +7,7 @@ import { priceRange } from "../lib/blocks.js";
 const now = new Date();
 // The next Valentine's Day (the page turns to next year on 15 February).
 export const VALENTINE_YEAR = now.getFullYear() + (now.getMonth() > 1 || (now.getMonth() === 1 && now.getDate() > 14) ? 1 : 0);
-export const VALENTINE_ORDER_BY = "18 January";
+export const VALENTINE_ORDER_BY = "15 January";
 
 const named = (re) => (p) => re.test(p.name);
 const between = (low, high) => (p) => { const [min] = priceRange(p); return min >= low && min <= high; };

@@ -24,7 +24,7 @@ export const CATEGORY_CONTENT = {
       ["How long do crochet flowers last?", "For years. Crochet flowers need no water or sunlight and never wilt. Keep them dry and out of strong sun so the colours stay bright."],
       ["How do I clean crochet flowers?", "Dust them with a soft, dry brush. A single unwrapped flower can be hand washed gently in cold water and dried flat. Don't wet a wrapped bouquet or a flower in a pot."],
       ["Can I choose the flowers and colours?", "Yes. Tell us your colours in the order notes at checkout, or use the [custom order page](/custom-order) for a different mix of flowers."],
-      ["When should I order crochet flowers for Valentine's Day?", "By about 18 January for 14 February. Each piece takes 2–3 weeks to make, and the courier needs a few days after that. Ordering later? Message us on WhatsApp before you order."],
+      ["When should I order crochet flowers for Valentine's Day?", "By 15 January for 14 February. Each piece takes 2–3 weeks to make, and the courier needs a few days after that. Ordering later? Message us on WhatsApp before you order."],
       ["Are crochet flowers a good gift?", "Yes, when you want something they can keep. They suit people with pollen allergies, hostel rooms and office desks, and they work for birthdays, anniversaries, Teachers' Day and thank-yous."],
     ],
   },
