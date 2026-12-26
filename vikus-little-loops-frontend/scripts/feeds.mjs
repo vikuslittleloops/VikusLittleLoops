@@ -2,6 +2,7 @@
 // sitemap.xml, the product feed, and llms.txt for AI assistants.
 import { createHash } from "node:crypto";
 import { esc, money, plain, plainFaqs, priceText } from "../src/lib/blocks.js";
+import { gallery, photo } from "../src/lib/format.js";
 import { DELIVERY_CHARGE, FREE_DELIVERY_FROM } from "../src/lib/productInfo.js";
 import { PRODUCT_COPY } from "../src/content/products.js";
 import { COLLECTIONS } from "../src/content/collections.js";
@@ -53,7 +54,7 @@ export async function sitemapXml(pages) {
 export function googleFeed(products) {
   const tag = (name, value) => (value === null || value === undefined || value === "" ? "" : `<g:${name}>${esc(value)}</g:${name}>`);
   const items = products.flatMap((p) => {
-    const photos = (p.images || []).map((i) => i.url).filter(Boolean);
+    const photos = gallery({ images: p.images });
     const opts = (p.variants || []).filter((v) => v.variant_name);
     const prices = optionPrices(p);
     const link = `${SITE_URL}/product/${p.slug}`;
@@ -61,7 +62,7 @@ export function googleFeed(products) {
     const text = [p.short_description, plain(PRODUCT_COPY[p.slug] || "", products), "Handmade to order in India, ships in 2–3 weeks. Free gift wrapping."].filter(Boolean).join(" ").replace(/\s+/g, " ");
     const seo = CATEGORY_SEO[p.category?.slug];
     return (opts.length ? opts : [null]).map((v, i) => {
-      const image = v?.image_url || photos[0];
+      const image = photo(v?.image_url, 800) || photos[0];
       if (!image) return "";
       const label = v?.color_label || "";
       return `<item>${[

@@ -26,7 +26,7 @@ import {
   categoryPath, crochetName, footerColumns, giftPath, guidePath, productDescription, productText, productTitle,
 } from "../src/lib/seoContent.js";
 import { blocksHtml, esc, linkTiles, money, pageHeader, photoOf, plain, plainFaqs } from "../src/lib/blocks.js";
-import { img, productView } from "../src/lib/format.js";
+import { gallery, img, photo, productView } from "../src/lib/format.js";
 import { DELIVERY_CHARGE, FREE_DELIVERY_FROM, aboutHtml, factsHtml, moreLinksHtml, relatedPieces } from "../src/lib/productInfo.js";
 import { CATEGORY_CONTENT } from "../src/content/categories.js";
 import { COLLECTIONS, GIFT_HUB, collectionGroups } from "../src/content/collections.js";
@@ -229,7 +229,7 @@ function productCards(products, grid = SHOP_GRID) {
     const href = `/product/${esc(p.slug)}`;
     const sale = p.badge?.includes("%");
     return `<li class="h-full rounded-xl2 border-[3px] border-white bg-white shadow-[0_6px_0_0_#FFC9DC] ring-1 ring-blush-200"><div class="relative flex h-full flex-col overflow-hidden rounded-[24px] bg-ivory">
-<a href="${href}" class="block"><div class="relative m-2 overflow-hidden rounded-[20px] bg-gradient-to-br ${p.gradient}" style="aspect-ratio:4/3">${p.image ? `<img src="${esc(p.image)}" alt="Handmade crochet ${esc(p.name)}" loading="lazy" fetchpriority="low" decoding="async" class="h-full w-full object-cover" />` : `<div class="absolute inset-0 grid place-items-center text-[4.4rem]">${esc(p.emoji)}</div>`}${p.badge ? `<span class="absolute left-3 top-3 z-10 -rotate-6 rounded-full border-2 border-white px-3 py-1 font-display text-[0.72rem] font-semibold shadow-sticker ${sale ? "bg-butter text-ink" : "bg-blush-400 text-white"}">${sale ? "✦" : "♡"} ${esc(p.badge)}</span>` : ""}</div></a>
+<a href="${href}" class="block"><div class="relative m-2 overflow-hidden rounded-[20px] bg-gradient-to-br ${p.gradient}" style="aspect-ratio:4/5">${p.image ? `<img src="${esc(p.image)}" alt="Handmade crochet ${esc(p.name)}" loading="lazy" fetchpriority="low" decoding="async" class="h-full w-full object-cover" />` : `<div class="absolute inset-0 grid place-items-center text-[4.4rem]">${esc(p.emoji)}</div>`}${p.badge ? `<span class="absolute left-3 top-3 z-10 -rotate-6 rounded-full border-2 border-white px-3 py-1 font-display text-[0.72rem] font-semibold shadow-sticker ${sale ? "bg-butter text-ink" : "bg-blush-400 text-white"}">${sale ? "✦" : "♡"} ${esc(p.badge)}</span>` : ""}</div></a>
 <div class="flex flex-1 flex-col px-3 pb-3.5 pt-2 sm:px-5 sm:pb-5 sm:pt-3"><p class="text-[0.6rem] uppercase tracking-[0.14em] text-olive-deep sm:text-[0.68rem] sm:tracking-[0.16em]">${esc(p.categoryName)}</p><h3 class="mt-1 font-display text-[0.85rem] font-medium leading-snug sm:mt-1.5 sm:text-xl"><a href="${href}">${esc(p.name)}</a></h3><div class="mt-1 font-serif text-base font-semibold sm:mt-2 sm:text-2xl">${opts.length ? '<span class="mr-1 text-xs font-normal text-ink-soft sm:text-sm">From</span>' : ""}${money(p.displayPrice)}${p.oldPrice && !opts.length ? `<span class="ml-1.5 text-xs font-normal text-warmgray line-through sm:ml-2 sm:text-base">${money(p.oldPrice)}</span>` : ""}</div>
 <div class="mt-auto flex flex-col gap-2 pt-3 sm:gap-2.5 sm:pt-4"><span class="${btn} border-[1.5px] border-blush-400 bg-white text-blush-700">${out ? "Sold out" : opts.length ? `Choose ${esc((labels.length === 1 ? labels[0] : "option").toLowerCase())}` : "Add to cart"}</span>${out ? "" : `<span class="${btn} bg-blush-500 text-white">Buy it now</span>`}</div></div></div></li>`;
   }).join("")}</ul>`;
@@ -280,7 +280,7 @@ function productLd(p, cat) {
   const url = `${SITE_URL}/product/${p.slug}`;
   const opts = (p.variants || []).filter((v) => v.variant_name);
   const prices = optionPrices(p);
-  const images = [...new Set([...(p.images || []).map((i) => i.url), ...opts.map((v) => v.image_url)].filter(Boolean))].map(abs);
+  const images = gallery(p).map(abs);
   const offer = (price, link) => ({
     "@type": "Offer", price, priceCurrency: "INR", url: link,
     availability: (p.stock ?? 0) > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
@@ -317,7 +317,7 @@ function productLd(p, cat) {
     "@type": "ProductGroup", productGroupID: p.sku || p.slug, ...base, variesBy: [`https://schema.org/${varies}`],
     hasVariant: opts.map((v, i) => ({
       "@type": "Product", sku: `${p.slug}-${v.id}`, name: `${name}, ${v.variant_name}`, description: base.description,
-      ...(v.image_url || images[0] ? { image: abs(v.image_url) || images[0] } : {}),
+      ...(v.image_url || images[0] ? { image: v.image_url ? abs(photo(v.image_url, 800)) : images[0] } : {}),
       [varies]: v.variant_name, offers: offer(prices[i], `${url}?option=${v.id}`),
     })),
   };
@@ -333,7 +333,7 @@ function productPage(p, products, categories) {
   const path = `/product/${p.slug}`;
   const name = crochetName(p.name);
   const view = productView(p);
-  const photos = (p.images || []).map((i) => i.url);
+  const photos = gallery(p);
   const out = p.stock === 0;
   const related = relatedPieces(p, products);
   const slash = '<span class="mx-1.5 text-warmgray">/</span>';
@@ -341,14 +341,14 @@ function productPage(p, products, categories) {
   const body = `<main class="${PAGE}">
 <nav aria-label="Breadcrumb" class="text-sm text-ink-soft"><a href="/">Home</a>${slash}<a href="/shop">Shop</a>${cat ? `${slash}<a href="${categoryPath(cat.slug)}">${esc(cat.name)}</a>` : ""}${slash}<span class="text-ink">${esc(p.name)}</span></nav>
 <div class="mt-6 grid gap-x-12 gap-y-8 lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
-<div><div class="relative w-full overflow-hidden rounded-xl3 bg-gradient-to-br ${view.gradient} shadow-soft" style="aspect-ratio:4/3">${photos[0] ? `<img src="${esc(img(photos[0], 1200))}" alt="Handmade crochet ${esc(p.name)}" fetchpriority="high" class="h-full w-full object-cover" />` : `<span class="absolute inset-0 grid place-items-center text-[9rem]">${esc(view.emoji)}</span>`}</div>
-${photos.length > 1 ? `<div class="mt-4 flex flex-wrap gap-3">${photos.map((u, i) => `<img src="${esc(img(u, 200))}" alt="${esc(p.name)} — photo ${i + 1}" loading="lazy" decoding="async" class="h-20 w-20 rounded-xl border-2 object-cover ${i ? "border-transparent opacity-70" : "border-blush-500"}" />`).join("")}</div>` : ""}</div>
+<div${photos.length > 1 ? ' class="flex min-w-0 flex-col gap-4 lg:flex-row-reverse"' : ""}><div class="relative w-full overflow-hidden rounded-xl3 bg-gradient-to-br ${view.gradient} shadow-soft ${photos.length > 1 ? "lg:min-w-0 lg:flex-1" : "lg:max-w-[520px]"}" style="aspect-ratio:4/5">${photos[0] ? `<img src="${esc(photos[0])}" alt="Handmade crochet ${esc(p.name)}" fetchpriority="high" class="h-full w-full object-cover" />` : `<span class="absolute inset-0 grid place-items-center text-[9rem]">${esc(view.emoji)}</span>`}</div>
+${photos.length > 1 ? `<div class="relative lg:w-20 lg:shrink-0"><div class="flex [scrollbar-width:thin] gap-3 overflow-x-auto lg:absolute lg:inset-0 lg:flex-col lg:overflow-y-auto">${gallery(p, 480).map((u, i) => `<span class="aspect-[4/5] w-16 shrink-0 overflow-hidden rounded-xl border-2 lg:w-full ${i ? "border-transparent opacity-70" : "border-blush-500"}"><img src="${esc(u)}" alt="${esc(p.name)} — photo ${i + 1}" loading="lazy" decoding="async" class="h-full w-full object-cover" /></span>`).join("")}</div></div>` : ""}</div>
 <div class="lg:row-span-2"><p class="${EYEBROW}">${esc(cat?.name || "Handmade")}</p>
 <h1 class="heading-display mt-2 text-[clamp(1.9rem,4vw,3rem)] leading-tight">${esc(name)}</h1>
 <div class="mt-4 font-serif text-3xl font-semibold">${opts.length ? '<span class="mr-2 text-lg font-normal text-ink-soft">From</span>' : ""}${money(low)}${view.oldPrice && !opts.length ? `<span class="ml-3 text-xl font-normal text-warmgray line-through">${money(view.oldPrice)}</span>` : ""}</div>
 <p class="mt-3 text-sm">${out ? '<span class="text-blush-700">Currently sold out</span>' : p.stock <= 3 ? `<span class="text-blush-700">Only ${p.stock} left</span>` : '<span class="text-olive-deep">✓ Taking orders now, made just for you</span>'}</p>
 ${p.short_description ? `<p class="mt-4 max-w-md font-serif text-lg text-ink-soft">${esc(p.short_description)}</p>` : ""}
-${opts.length ? `<div class="mt-6"><p class="mb-3 text-[0.72rem] uppercase tracking-[0.18em] text-ink-soft">${esc(label)}<span class="ml-2 normal-case tracking-normal text-ink-soft">— please choose one</span></p><div class="flex flex-wrap gap-2 rounded-2xl">${opts.map((v, i) => `<span class="flex items-center gap-2 rounded-full border border-blush-200/60 bg-white/60 px-4 py-2.5 text-sm text-ink">${v.image_url ? `<img src="${esc(img(v.image_url, 80))}" alt="" loading="lazy" decoding="async" class="h-6 w-6 rounded-full border border-blush-200/60 object-cover" />` : ""}<span>${esc(v.variant_name)}</span><span class="text-xs text-ink-soft">${money(prices[i])}</span></span>`).join("")}</div></div>` : ""}
+${opts.length ? `<div class="mt-6"><p class="mb-3 text-[0.72rem] uppercase tracking-[0.18em] text-ink-soft">${esc(label)}<span class="ml-2 normal-case tracking-normal text-ink-soft">— please choose one</span></p><div class="flex flex-wrap gap-2 rounded-2xl">${opts.map((v, i) => `<span class="flex items-center gap-2 rounded-full border border-blush-200/60 bg-white/60 px-4 py-2.5 text-sm text-ink">${v.image_url ? `<img src="${esc(photo(v.image_url))}" alt="" loading="lazy" decoding="async" class="h-6 w-6 rounded-full border border-blush-200/60 object-cover" />` : ""}<span>${esc(v.variant_name)}</span><span class="text-xs text-ink-soft">${money(prices[i])}</span></span>`).join("")}</div></div>` : ""}
 <div class="mt-7 flex items-center gap-4" aria-hidden="true"><div class="flex items-center rounded-full border border-blush-300/60 bg-white/60"><span class="${round}">−</span><span class="w-8 text-center">1</span><span class="${round}">+</span></div><span class="font-serif text-lg text-ink-soft">${money(low)}</span></div>
 <div class="mt-7 flex flex-wrap items-center gap-3"><span class="${BTN} px-10 py-4 text-[1.08rem] ${PRIMARY} flex-1 justify-center whitespace-nowrap max-sm:px-4 sm:flex-none ${out ? "opacity-50" : ""}">${out ? "Sold Out" : "Add to Cart"}</span><span class="flex-1 rounded-full border border-blush-300/60 bg-white/60 px-5 py-4 text-center text-[0.84rem] uppercase tracking-[0.12em] text-ink sm:flex-none sm:px-7 ${out ? "opacity-50" : ""}">Buy Now</span><span class="grid h-14 w-14 shrink-0 place-items-center rounded-full border border-blush-300/60 bg-white/60 text-ink-soft" aria-hidden="true">${ICONS.heart}</span></div>
 <div class="mt-7 border-t border-blush-200/50 pt-6">${factsHtml(p, low)}</div></div>
@@ -369,7 +369,7 @@ function categoryPage(cat, items, products, categories) {
   const h1 = seo.h1 || cat.name;
   const more = CATEGORY_CONTENT[cat.slug];
   return {
-    path, title: seo.title || h1, description: seo.intro || SHOP_DESCRIPTION, image: photoOf(items.find(photoOf)) || undefined, priority: "0.9",
+    path, title: seo.title || h1, description: seo.intro || SHOP_DESCRIPTION, image: photo(photoOf(items.find(photoOf)), 800) || undefined, priority: "0.9",
     body: `<main class="${PAGE}">${listHeader("Handmade Crochet", h1, seo.intro)}${toolbar(categories, cat.slug)}${productCards(items)}${more ? guide(more.blocks, more.faqs, products) : ""}</main>`,
     jsonld: [collectionLd(h1, path, seo.intro, items), breadcrumbs([["Home", "/"], ["Shop", "/shop"], [cat.name, path]]), ...faqLd(plainFaqs(more?.faqs, products))],
   };
@@ -401,7 +401,7 @@ function giftPage(c, products) {
   const groups = collectionGroups(c, products);
   const trail = [["Home", "/"], ["Gift ideas", "/collections"], [name, path]];
   return {
-    path, title: c.title, description: c.intro, image: photoOf(products.find((p) => p.slug === cover)) || undefined, priority: "0.9",
+    path, title: c.title, description: c.intro, image: photo(photoOf(products.find((p) => p.slug === cover)), 800) || undefined, priority: "0.9",
     body: `<main class="${PAGE}">${pageHeader({ trail, eyebrow: "Handmade crochet", h1: c.h1, intro: c.intro })}${groups.map((g, i) =>
       `<section${i ? ' class="mt-14"' : ""}>${g.title ? `<h2 class="heading-display mb-5 text-[clamp(1.35rem,3.4vw,1.9rem)] sm:mb-7">${esc(g.title)}</h2>` : ""}${productCards(g.products)}</section>`).join("")}${guide(c.blocks, c.faqs, products)}<h2 class="${H2}">More gift ideas</h2>${linkTiles(giftTiles(products, c.slug))}</main>`,
     jsonld: [collectionLd(c.h1, path, c.intro, groups.flatMap((g) => g.products)), breadcrumbs(trail), ...faqLd(plainFaqs(c.faqs, products))],
@@ -419,7 +419,7 @@ function guideHubPage(products) {
 function guidePage({ slug, name, cover }, products) {
   const g = GUIDE_CONTENT[slug];
   const path = guidePath(slug);
-  const image = photoOf(products.find((p) => p.slug === cover)) || undefined;
+  const image = photo(photoOf(products.find((p) => p.slug === cover)), 800) || undefined;
   const trail = [["Home", "/"], ["Guides", "/guides"], [name, path]];
   return {
     path, title: g.title, description: g.description, image, type: "article", priority: "0.7",
