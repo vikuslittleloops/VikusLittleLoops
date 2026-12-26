@@ -60,7 +60,7 @@ export const HOME_FAQS = [
   ["What is crochet?", "Crochet is a way of making fabric from yarn with one hooked needle, pulling loop through loop. It is how these flowers, bags, caps and dolls are made. Read more in [what is crochet](/guides/what-is-crochet)."],
   ["Where can I buy handmade crochet online in India?", "Here, straight from the maker. Pick a piece in our [crochet shop](/shop), pay by UPI, card, net banking or wallet, and we deliver it across India by courier. You don't need an account."],
   ["How much does handmade crochet cost?", "Small pieces start at {mini-luffy-hat}. A tulip keychain is {tulip-keyring}, a crochet rose {crochet-rose}, a phone cover {cherry-bow-phone-case} and a rose bag from {rose-bag}. See [what crochet costs in India](/guides/crochet-price-in-india)."],
-  ["How long will my order take?", "Pieces are made after you order and usually ship in 2–3 weeks. Need it for a date? Order three to four weeks ahead, or ask us on WhatsApp first."],
+  ["How long will my order take?", "Pieces are made after you order and usually ship in 2–3 weeks. The courier then takes about 4–6 days. Need it for a date? Order three to four weeks ahead, or ask us on WhatsApp first."],
   ["Can I choose my own colours?", "Yes. Write them in the order notes at checkout. For a new design or size, send a [custom order request](/custom-order)."],
   ["What is a good crochet gift?", "Flowers for someone romantic, a keychain for a friend, a muffler for your father and a hamper when you can't decide. Our [gift ideas](/collections) are sorted by person, occasion and budget."],
 ];

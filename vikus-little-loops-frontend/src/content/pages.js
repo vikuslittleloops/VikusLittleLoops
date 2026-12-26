@@ -61,3 +61,45 @@ export const CUSTOM = {
     ["Do you take larger orders for weddings or events?", "Ask us early. One person makes every piece, so bigger orders need more time. Write the quantity and the date, and we'll tell you honestly what is possible."],
   ],
 };
+
+// The return policy page (/return-policy). These are promises to customers, chosen by
+// the shop owner on 26 December 2026: change them only when the owner asks. If they
+// change, also check the "return" lines in lib/seoContent.js, lib/productInfo.js,
+// pages/Checkout.jsx, scripts/prerender.mjs (returnPolicy) and scripts/feeds.mjs.
+export const RETURNS = {
+  title: "Return Policy — Returns, Refunds & Cancelling an Order",
+  description: "What to do if a crochet piece arrives damaged or wrong, how to cancel an order, how refunds work and how long delivery takes at Viku's Little Loops.",
+  h1: "Return Policy",
+  intro: "Every piece is made by hand after you order it. Here is how we put things right, and how to cancel an order.",
+  updated: "2026-12-26",
+  blocks: [
+    ["short", "**In short:** if your piece arrives damaged, faulty or wrong, tell us within 7 days and we'll make you a new one for free. You can cancel for a full refund until we start making your piece. We can't take a piece back because you changed your mind."],
+    ["h2", "If your piece arrives damaged, faulty or wrong"],
+    ["ol", [
+      "**Tell us within 7 days of delivery.** Message us on [WhatsApp](https://wa.me/918979011405) or write to [hello@vikuslittleloops.com](mailto:hello@vikuslittleloops.com). Send your order number and a photo that shows the problem.",
+      "**We tell you what happens next.** If we need the piece back, we pay for the courier.",
+      "**We make you a new one, free of charge.** It takes the same time as a new order: 2–3 weeks to make and about 4–6 days with the courier.",
+      "**If we can't make it again, you get a full refund.**",
+    ]],
+    ["h2", "What we can't take back"],
+    ["ul", [
+      "Pieces you no longer want. Each one is made for you after you order, in the colours you asked for.",
+      "Pieces that were damaged by use or washing. Our [washing tips](/guides/how-to-wash-crochet) help them last.",
+      "Small differences in shade, size or stitches from the photo. Everything is made by hand, so no two pieces are exactly alike.",
+    ]],
+    ["p", "The same rules apply to [custom orders](/custom-order). Not sure about a colour or a size? [Ask us](/contact) before you order."],
+    ["h2", "Cancelling an order"],
+    ["p", "You can cancel and get a full refund until we start making your piece. Message us on [WhatsApp](https://wa.me/918979011405) with your order number as soon as you can, and we'll tell you if we have started. After that, the order can't be cancelled."],
+    ["h2", "How refunds are paid"],
+    ["p", "We send the money back the way you paid: to your UPI account, card, bank account or wallet, through Razorpay. After we send it, your bank can take a few days to show it."],
+    ["h2", "How long delivery takes"],
+    ["table", ["Step", "Time"], [
+      ["We make your piece", "2–3 weeks"],
+      ["The courier brings it to you", "About 4–6 days"],
+      ["From order to door", "About 3–4 weeks"],
+    ]],
+    ["p", "Delivery is free from ₹499. Below that it costs ₹99. Still waiting after four weeks? Message us with your order number and we'll find out where your parcel is."],
+    ["p", "This policy doesn't take away any right you have under Indian consumer law."],
+  ],
+};
+export const returnsNote = `Last updated: ${new Date(RETURNS.updated).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}`;
