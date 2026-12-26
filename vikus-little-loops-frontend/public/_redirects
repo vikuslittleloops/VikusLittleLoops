@@ -21,5 +21,10 @@
 /product/rose-bag-large /product/rose-bag 301
 /product/cat-ear-fur-beanie-white /product/cat-ear-fur-beanie 301
 /product/cozy-cloud-stole /category/winter-wear 302
+# Other addresses people try for the return policy.
+/returns /return-policy 301
+/refund-policy /return-policy 301
+/shipping-policy /return-policy 301
+/cancellation-policy /return-policy 301
 # Every address inside the admin panel opens the admin app.
 /admin/* /admin 200
