@@ -367,6 +367,7 @@ export default function Checkout() {
             </div>
             <div className="flex justify-between"><span>Gift wrapping</span><span className="text-olive-deep">Free</span></div>
             <div className="flex justify-between"><span>Ships in</span><span className="text-ink">2–3 weeks</span></div>
+            <div className="flex justify-between"><span>Then by courier</span><span className="text-ink">about 4–6 days</span></div>
             {deliveryCharge > 0 && (
               <p className="text-xs text-blush-600">
                 Add {inr(freeDeliveryThreshold - subtotal)} more to unlock free delivery! 🌷
@@ -376,6 +377,11 @@ export default function Checkout() {
           <div className="mt-4 flex justify-between border-t border-blush-200/50 pt-4 font-serif text-2xl font-semibold">
             <span>Total</span><span>{inr(total)}</span>
           </div>
+          <p className="mt-4 text-center text-xs leading-relaxed text-ink-soft">
+            You can cancel until we start making your piece.{" "}
+            {/* A new tab, so what they typed here isn't lost. */}
+            <a href="/return-policy" target="_blank" rel="noopener" className="font-semibold text-blush-700 underline underline-offset-4">Return policy</a>
+          </p>
           <Link to="/cart" className="mt-4 block text-center text-sm text-ink-soft hover:text-blush-600">Edit cart</Link>
         </div>
       </div>

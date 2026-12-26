@@ -22,6 +22,7 @@ export const PAGES = [
   ["/about", lazyPage(() => import("./About"))],
   ["/contact", lazyPage(() => import("./Contact"))],
   ["/custom-order", lazyPage(() => import("./CustomOrder"))],
+  ["/return-policy", lazyPage(() => import("./ReturnPolicy"))],
   ["/cart", Cart, "Your Cart"],
   ["/checkout", lazyPage(() => import("./Checkout")), "Checkout"],
   ["/wishlist", lazyPage(() => import("./Wishlist")), "Your Wishlist"],

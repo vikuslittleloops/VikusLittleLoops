@@ -7,6 +7,7 @@ import Button from "@/components/ui/Button";
 import Seo from "@/components/Seo";
 import { fadeUp, stagger, reveal } from "@/lib/motion";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useFaqs } from "@/lib/hooks";
 import { api } from "@/lib/api";
 import { track } from "@/lib/analytics";
@@ -120,6 +121,7 @@ export default function Contact() {
               </details>
             ))}
           </div>
+          <p className="mt-5 text-sm"><Link to="/return-policy" className="font-semibold text-blush-700 underline underline-offset-4">Read our return policy</Link></p>
         </div>
       </div>
     </main>
