@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { m as motion } from "framer-motion";
 import { FaInstagram } from "react-icons/fa";
 import Mascot from "@/components/ui/Mascot";
+import { photo } from "@/lib/format";
 import { INSTAGRAM_URL, INSTAGRAM_DM_URL, INSTAGRAM_HANDLE, INSTAGRAM_POSTS } from "@/lib/instagram";
 
 function PostTile({ p, i }) {
@@ -17,14 +18,14 @@ function PostTile({ p, i }) {
       className="group relative overflow-hidden rounded-[26px] border-4 border-white bg-white shadow-[0_8px_0_0_#FFC9DC]"
     >
       <a href={`https://www.instagram.com/${INSTAGRAM_HANDLE}/${p.post}/`} target="_blank" rel="noopener noreferrer" aria-label={`${p.title} on Instagram`} className="block">
-        <div className="relative aspect-square overflow-hidden rounded-[20px]" style={{ background: p.tint }}>
+        <div className="relative aspect-[4/5] overflow-hidden rounded-[20px]" style={{ background: p.tint }}>
           {!noPhoto ? (
             <img
-              src={`/ig/${p.slug}.webp`}
+              src={photo(`/ig/${p.slug}.jpg`)}
               alt={p.title}
               loading="lazy"
               onError={() => setNoPhoto(true)}
-              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
             />
           ) : (
             <span className="grid h-full w-full place-items-center text-6xl transition-transform duration-700 group-hover:scale-110 sm:text-7xl">
