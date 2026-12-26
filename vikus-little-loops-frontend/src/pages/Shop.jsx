@@ -135,7 +135,7 @@ export default function Shop() {
       ) : isLoading ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-8 lg:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="h-[260px] animate-pulse rounded-xl2 bg-blush-100/60 sm:h-[420px]" />
+            <div key={i} className="h-[400px] animate-pulse rounded-xl2 bg-blush-100/60 sm:h-[570px]" />
           ))}
         </div>
       ) : products.length === 0 ? (

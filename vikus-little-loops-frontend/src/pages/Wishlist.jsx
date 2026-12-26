@@ -4,7 +4,7 @@ import { FiX, FiShoppingBag } from "react-icons/fi";
 import Button from "@/components/ui/Button";
 import { useWishlist } from "@/context/WishlistContext";
 import { useCart } from "@/context/CartContext";
-import { inr, img } from "@/lib/format";
+import { inr, photo } from "@/lib/format";
 import { useCatalog } from "@/lib/hooks";
 
 const btn = "mt-2 flex w-full items-center justify-center gap-1.5 rounded-full bg-gradient-to-br from-blush-400 to-blush-600 py-2 text-[0.68rem] uppercase tracking-[0.1em] text-white transition hover:shadow-lift sm:mt-3 sm:gap-2 sm:py-2.5 sm:text-[0.74rem] sm:tracking-[0.12em]";
@@ -46,8 +46,8 @@ export default function Wishlist() {
               <FiX size={16} />
             </button>
             <Link to={`/product/${i.slug}`} className="block">
-              <div className="grid h-44 place-items-center overflow-hidden bg-blush-100 sm:h-56">
-                {i.image ? <img src={img(i.image)} alt={i.name} loading="lazy" decoding="async"  className="h-full w-full object-cover" /> : <span className="text-4xl sm:text-6xl">{i.emoji}</span>}
+              <div className="grid aspect-[4/5] place-items-center overflow-hidden bg-blush-100">
+                {i.image ? <img src={photo(i.image)} alt={i.name} loading="lazy" decoding="async"  className="h-full w-full object-cover" /> : <span className="text-4xl sm:text-6xl">{i.emoji}</span>}
               </div>
             </Link>
             <div className="p-3 sm:p-5">

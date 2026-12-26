@@ -7,7 +7,7 @@ import Html from "@/components/Html";
 import ProductCard from "@/components/ui/ProductCard";
 import { fadeUp, stagger } from "@/lib/motion";
 import { useCatalog, useProduct } from "@/lib/hooks";
-import { productView, inr, img } from "@/lib/format";
+import { gallery, inr, photo, productView } from "@/lib/format";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useToast } from "@/context/ToastContext";
@@ -48,6 +48,13 @@ export default function Product() {
     if (v) setSelectedVariant(v);
   }, [data?.id, optionId]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Choosing an option shows its photo; the small photos still work after that.
+  const shots = gallery(data);
+  useEffect(() => {
+    const i = shots.indexOf(photo(selectedVariant?.image_url, 800));
+    if (i >= 0) setActiveImg(i);
+  }, [selectedVariant?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Track recently viewed (and tell Analytics) once the product loads.
   useEffect(() => {
     if (!data) return;
@@ -66,7 +73,7 @@ export default function Product() {
       <main className="container-lux pb-16 pt-28 sm:pb-28 sm:pt-36" aria-busy="true" aria-label="Loading product">
         <div className="h-4 w-48 animate-pulse rounded-full bg-blush-100/70" />
         <div className="mt-6 grid gap-12 lg:grid-cols-2">
-          <div className="w-full animate-pulse rounded-xl3 bg-blush-100/60" style={{ aspectRatio: "4/3" }} />
+          <div className="w-full animate-pulse rounded-xl3 bg-blush-100/60 lg:max-w-[520px]" style={{ aspectRatio: "4/5" }} />
           <div className="space-y-4">
             <div className="h-10 w-3/4 animate-pulse rounded-2xl bg-blush-100/70" />
             <div className="h-7 w-32 animate-pulse rounded-full bg-blush-100/70" />
@@ -114,7 +121,6 @@ export default function Product() {
     );
 
   const p = productView(data);
-  const images = data.images?.length ? data.images : [];
   const out = p.stock === 0;
   const related = relatedPieces(data, catalog);
   const seasonal = season();
@@ -137,18 +143,13 @@ export default function Product() {
   const needsOption = hasOptions && !selectedVariant;
   const effectivePrice = selectedVariant ? optionPrice(selectedVariant) : fromPrice;
 
-  // Active image: variant photo takes priority when a variant is selected
-  const activeImageUrl = selectedVariant?.image_url
-    ? selectedVariant.image_url
-    : images.length
-    ? images[activeImg]?.url
-    : null;
+  const activeShot = shots[activeImg] || shots[0];
 
   const mini = {
     product_id: p.id,
     slug: p.slug,
     name: p.name,
-    image: selectedVariant?.image_url || p.image,
+    image: photo(selectedVariant?.image_url) || p.image,
     emoji: p.emoji,
     price: effectivePrice,
     stock: p.stock,
@@ -183,7 +184,7 @@ export default function Product() {
         title={productTitle(data)}
         description={productDescription(data, fromPrice)}
         url={`/product/${data.slug}`}
-        image={p.image}
+        image={p.imageBig}
         type="product"
       />
       <nav aria-label="Breadcrumb" className="text-sm text-ink-soft">
@@ -201,35 +202,38 @@ export default function Product() {
       </nav>
 
       <div className="mt-6 grid gap-x-12 gap-y-8 lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
-        {/* Gallery */}
-        <div>
+        {/* Gallery: small photos below on phones, beside the big one on wide screens */}
+        <div className={shots.length > 1 ? "flex min-w-0 flex-col gap-4 lg:flex-row-reverse" : "min-w-0"}>
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className={`relative w-full overflow-hidden rounded-xl3 bg-gradient-to-br ${p.gradient} shadow-soft`}
-            style={{ aspectRatio: "4/3" }}
+            className={`relative w-full overflow-hidden rounded-xl3 bg-gradient-to-br ${p.gradient} shadow-soft ${shots.length > 1 ? "lg:min-w-0 lg:flex-1" : "lg:max-w-[520px]"}`}
+            style={{ aspectRatio: "4/5" }}
           >
-            {activeImageUrl ? (
-              <img src={img(activeImageUrl, 1200)} alt={`Handmade crochet ${p.name}${selectedVariant ? ` — ${selectedVariant.variant_name}` : ""}`} fetchPriority="high" className="h-full w-full object-cover" />
+            {activeShot ? (
+              <img src={activeShot} alt={`Handmade crochet ${p.name}${selectedVariant ? ` — ${selectedVariant.variant_name}` : ""}`} fetchPriority="high" className="h-full w-full object-cover" />
             ) : (
               <span className="absolute inset-0 grid place-items-center text-[9rem]">{p.emoji}</span>
             )}
           </motion.div>
-          {/* Thumbnail strip — only show when no variant with image selected */}
-          {!selectedVariant?.image_url && images.length > 1 && (
-            <div className="mt-4 flex flex-wrap gap-3">
-              {images.map((im, i) => (
-                <button
-                  key={im.id || i}
-                  onClick={() => setActiveImg(i)}
-                  className={`h-20 w-20 overflow-hidden rounded-xl border-2 transition ${
-                    activeImg === i ? "border-blush-500" : "border-transparent opacity-70"
-                  }`}
-                >
-                  <img src={img(im.url, 200)} alt={`${p.name} — photo ${i + 1}`} loading="lazy" decoding="async" className="h-full w-full object-cover" />
-                </button>
-              ))}
+          {shots.length > 1 && (
+            <div className="relative lg:w-20 lg:shrink-0">
+              <div className="flex [scrollbar-width:thin] gap-3 overflow-x-auto lg:absolute lg:inset-0 lg:flex-col lg:overflow-y-auto">
+                {gallery(data, 480).map((src, i) => (
+                  <button
+                    key={src}
+                    type="button"
+                    onClick={() => setActiveImg(i)}
+                    aria-pressed={shots[i] === activeShot}
+                    className={`aspect-[4/5] w-16 shrink-0 overflow-hidden rounded-xl border-2 transition lg:w-full ${
+                      shots[i] === activeShot ? "border-blush-500" : "border-transparent opacity-70 hover:opacity-100"
+                    }`}
+                  >
+                    <img src={src} alt={`${p.name} — photo ${i + 1}`} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                  </button>
+                ))}
+              </div>
             </div>
           )}
         </div>
@@ -294,7 +298,7 @@ export default function Product() {
                       }`}
                     >
                       {v.image_url && (
-                        <img src={img(v.image_url, 80)} alt="" loading="lazy" decoding="async"  className="h-6 w-6 rounded-full border border-blush-200/60 object-cover" />
+                        <img src={photo(v.image_url)} alt="" loading="lazy" decoding="async"  className="h-6 w-6 rounded-full border border-blush-200/60 object-cover" />
                       )}
                       <span>{v.variant_name}</span>
                       {showChipLabel && v.color_label && (

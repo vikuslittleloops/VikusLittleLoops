@@ -8,7 +8,7 @@ import { FiCheckCircle, FiShield, FiCreditCard } from "react-icons/fi";
 import Button from "@/components/ui/Button";
 import { cartKey, useCart } from "@/context/CartContext";
 import { useCustomerAuth } from "@/context/CustomerAuthContext";
-import { inr, img } from "@/lib/format";
+import { inr, photo } from "@/lib/format";
 import { customerApi } from "@/lib/api";
 import { loadRazorpay } from "@/lib/loadScript";
 import { gaItem, track, trackCart } from "@/lib/analytics";
@@ -348,8 +348,8 @@ export default function Checkout() {
           <div className="mt-5 space-y-4">
             {items.map((i) => (
               <div key={cartKey(i)} className="flex items-center gap-3">
-                <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-lg bg-blush-100">
-                  {i.image ? <img src={img(i.image)} alt={i.name} loading="lazy" decoding="async"  className="h-full w-full object-cover" /> : <span className="text-2xl">{i.emoji}</span>}
+                <span className="grid aspect-[4/5] w-14 shrink-0 place-items-center overflow-hidden rounded-lg bg-blush-100">
+                  {i.image ? <img src={photo(i.image)} alt={i.name} loading="lazy" decoding="async"  className="h-full w-full object-cover" /> : <span className="text-2xl">{i.emoji}</span>}
                 </span>
                 <div className="flex-1 text-sm">
                   <p className="font-medium">{i.name}</p>

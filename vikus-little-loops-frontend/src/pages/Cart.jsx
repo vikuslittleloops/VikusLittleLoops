@@ -3,7 +3,7 @@ import { m as motion } from "framer-motion";
 import { FiMinus, FiPlus, FiTrash2 } from "react-icons/fi";
 import Button from "@/components/ui/Button";
 import { cartKey, useCart } from "@/context/CartContext";
-import { inr, img } from "@/lib/format";
+import { inr, photo } from "@/lib/format";
 
 export default function Cart() {
   const { items, setQty, remove, subtotal, deliveryCharge, total, freeDeliveryThreshold } = useCart();
@@ -31,8 +31,8 @@ export default function Cart() {
               layout
               className="flex items-start gap-4 rounded-xl2 border border-blush-200/50 bg-ivory/70 p-4 shadow-soft sm:items-center sm:gap-5 sm:p-5"
             >
-              <Link to={`/product/${i.slug}`} className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-xl bg-blush-100 sm:h-24 sm:w-24">
-                {i.image ? <img src={img(i.image)} alt={i.name} loading="lazy" decoding="async"  className="h-full w-full object-cover" /> : <span className="text-3xl sm:text-4xl">{i.emoji}</span>}
+              <Link to={`/product/${i.slug}`} className="grid aspect-[4/5] w-20 shrink-0 place-items-center overflow-hidden rounded-xl bg-blush-100 sm:w-24">
+                {i.image ? <img src={photo(i.image)} alt={i.name} loading="lazy" decoding="async"  className="h-full w-full object-cover" /> : <span className="text-3xl sm:text-4xl">{i.emoji}</span>}
               </Link>
               <div className="flex flex-1 flex-col gap-1">
                 <div className="flex items-start justify-between gap-2">
