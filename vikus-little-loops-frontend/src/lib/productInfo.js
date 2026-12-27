@@ -2,7 +2,7 @@
 // src/pages/Product.jsx and scripts/prerender.mjs. Plain JS, HTML strings.
 import { PRODUCT_COPY } from "../content/products.js";
 import { PRODUCT_TIPS } from "../content/productTips.js";
-import { blocksHtml, esc, inline, money, photoOf, priceRange } from "./blocks.js";
+import { blocksHtml, esc, inline, money, photoOf, plain, priceRange } from "./blocks.js";
 import { CATEGORY_SEO, SITE_URL, WHATSAPP_URL, categoryPath, crochetName, giftLinksFor, needsModel, productText } from "./seoContent.js";
 
 export const FREE_DELIVERY_FROM = 499;
@@ -51,17 +51,51 @@ export function setText(p, products) {
   return `**Make it a set:** with ${list} ${costs}, ${total >= FREE_DELIVERY_FROM ? "so delivery in India is free" : "and you pay for delivery only once"}.`;
 }
 
-/** "About this piece": the longer text from the admin panel, our own lines, then tips and a matching set. */
-export function aboutHtml(p, products) {
+// "About this piece" starts out as the longer text of the piece, the lines written
+// for it in src/content/products.js and its tips. Once it is changed in the admin
+// panel, the piece carries this tag and its longer text is the whole story: every
+// line is a paragraph, and "## " in front makes it a small heading.
+export const OWN_ABOUT = "about:own";
+export const ownAbout = (p) => Boolean(p.tags?.includes(OWN_ABOUT));
+const ON_INSTAGRAM = /\s*See it on Instagram:\s*(https:\/\/www\.instagram\.com\/\S+)/i;
+
+function aboutParts(p) {
+  if (ownAbout(p)) {
+    const text = p.long_description || "";
+    const lines = text.replace(ON_INSTAGRAM, "").split("\n").map((line) => line.trim());
+    return {
+      blocks: lines.map((line) => (line.startsWith("##") ? ["h3", line.replace(/^#+\s*/, "")] : ["p", line])).filter(([, words]) => words),
+      instagram: text.match(ON_INSTAGRAM)?.[1],
+    };
+  }
   const { paragraphs, instagram } = productText(p);
-  const texts = [...paragraphs, PRODUCT_COPY[p.slug]].filter(Boolean);
   const tips = PRODUCT_TIPS[p.slug];
+  return {
+    blocks: [...[...paragraphs, PRODUCT_COPY[p.slug]].filter(Boolean).map((t) => ["p", t]), ...(tips ? [["h3", tips[0]], ["p", tips[1]]] : [])],
+    instagram,
+  };
+}
+
+/** What the admin panel shows for editing: all of it, as plain text. */
+export function aboutText(p) {
+  const { blocks, instagram } = aboutParts(p);
+  return [...blocks.map(([type, words]) => (type === "h3" ? `## ${words}` : words)), instagram && `See it on Instagram: ${instagram}`].filter(Boolean).join("\n\n");
+}
+
+/** The description of a piece in one line, for Google and the product feed. */
+export function aboutWords(p, products) {
+  const texts = ownAbout(p) ? aboutParts(p).blocks.filter(([type]) => type === "p").map(([, words]) => words) : [...productText(p).paragraphs, PRODUCT_COPY[p.slug]];
+  return plain(texts.filter(Boolean).join(" "), products).replace(/\s+/g, " ");
+}
+
+/** "About this piece", with a matching set at today's prices. */
+export function aboutHtml(p, products) {
+  const { blocks, instagram } = aboutParts(p);
+  if (!blocks.length && !instagram) return "";
   const set = setText(p, products);
-  if (!texts.length && !tips && !instagram) return "";
   return blocksHtml([
     ["h2", "About this piece"],
-    ...texts.map((t) => ["p", t]),
-    ...(tips ? [["h3", tips[0]], ["p", tips[1]]] : []),
+    ...blocks,
     ...(set ? [["p", set]] : []),
     ...(instagram ? [["p", `[Watch it on Instagram](${instagram})`]] : []),
   ], products);

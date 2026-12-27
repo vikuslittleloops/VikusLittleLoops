@@ -146,7 +146,8 @@ export function productTitle(product) {
 
 /** Meta description for a product: its own words, then price/delivery facts. Max ~160 chars. */
 export function productDescription(product, price) {
-  const base = (product?.short_description || product?.long_description || `${crochetName(product?.name)}, handmade.`)
+  const long = (product?.long_description || "").replace(/^##+\s*/gm, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1"); // without headings and links
+  const base = (product?.short_description || long || `${crochetName(product?.name)}, handmade.`)
     .replace(/\s+/g, " ")
     .trim();
   const tail = ` Handmade to order in India${price ? `, from ₹${Math.round(price).toLocaleString("en-IN")}` : ""}. Free gift wrapping.`;
