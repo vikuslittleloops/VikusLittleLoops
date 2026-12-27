@@ -24,18 +24,17 @@ import {
   ABOUT_DESCRIPTION, ABOUT_TITLE, CATEGORY_SEO, CUSTOM_DESCRIPTION, CUSTOM_TITLE, EMAIL, FAQS, GIFTS, GUIDES,
   HOME_DESCRIPTION, HOME_TITLE, INSTAGRAM_URL, MAKER, NAV_LINKS, SHOP_DESCRIPTION, SHOP_INTRO, SHOP_TITLE,
   SITE_NAME, SITE_URL, WHATSAPP_URL,
-  categoryPath, crochetName, footerColumns, giftPath, guidePath, productDescription, productText, productTitle,
+  categoryPath, crochetName, footerColumns, giftPath, guidePath, productDescription, productTitle,
 } from "../src/lib/seoContent.js";
 import { blocksHtml, esc, linkTiles, money, pageHeader, photoOf, plain, plainFaqs } from "../src/lib/blocks.js";
 import { chooseText, choicesOf, priceFor, priceNote } from "../src/lib/choices.js";
 import { gallery, img, photo, productView } from "../src/lib/format.js";
-import { COURIER_DAYS, DELIVERY_CHARGE, FREE_DELIVERY_FROM, MAKING_DAYS, aboutHtml, factsHtml, moreLinksHtml, relatedPieces } from "../src/lib/productInfo.js";
+import { COURIER_DAYS, DELIVERY_CHARGE, FREE_DELIVERY_FROM, MAKING_DAYS, aboutHtml, aboutWords, factsHtml, moreLinksHtml, relatedPieces } from "../src/lib/productInfo.js";
 import { CATEGORY_CONTENT } from "../src/content/categories.js";
 import { COLLECTIONS, GIFT_HUB, collectionGroups } from "../src/content/collections.js";
 import { GUIDE_CONTENT, GUIDE_HUB, guideDate } from "../src/content/guides.js";
 import { HOME_BLOCKS, HOME_FAQS, categoryTiles, giftTiles, guideTiles, heroText, homePicks } from "../src/content/home.js";
 import { ABOUT, CUSTOM, RETURNS, returnsNote } from "../src/content/pages.js";
-import { PRODUCT_COPY } from "../src/content/products.js";
 import { ADMIN_HEAD } from "../src/admin/theme.js";
 import { googleFeed, googlePicks, llmsTxt, sitemapXml } from "./feeds.mjs";
 
@@ -296,7 +295,7 @@ const faqLd = (faqs) => faqs?.length
 const guide = (blocks, faqs, products, faqTitle = "Questions people ask") =>
   `<div class="mx-auto mt-16 max-w-3xl">${blocksHtml([...blocks, ["h2", faqTitle], ["faq", faqs]], products)}</div>`;
 
-function productLd(p, cat) {
+function productLd(p, cat, products) {
   const name = crochetName(p.name);
   const url = `${SITE_URL}/product/${p.slug}`;
   const { lists, combos } = choicesOf(p);
@@ -314,10 +313,9 @@ function productLd(p, cat) {
     },
     hasMerchantReturnPolicy: returnPolicy,
   });
-  const about = productText(p);
   const base = {
     name, url, brand,
-    description: [p.short_description, ...about.paragraphs, PRODUCT_COPY[p.slug]].filter(Boolean).join(" ").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\s+/g, " ").trim(),
+    description: [p.short_description?.trim(), aboutWords(p, products)].filter(Boolean).join(" "),
     ...(images.length ? { image: images } : {}),
     ...(p.reviews?.length ? {
       aggregateRating: { "@type": "AggregateRating", ratingValue: Math.round((p.reviews.reduce((n, r) => n + r.rating, 0) / p.reviews.length) * 10) / 10, reviewCount: p.reviews.length, bestRating: 5 },
@@ -381,7 +379,7 @@ ${choices.lists.map((list, at) => `<div class="mt-6"><p class="mb-3 text-[0.72re
   return {
     path, title: productTitle(p), description: productDescription(p, low), image: photos[0], type: "product", body,
     images: photos, priority: "0.8",
-    jsonld: [productLd(p, cat), breadcrumbs([["Home", "/"], ["Shop", "/shop"], ...(cat ? [[cat.name, categoryPath(cat.slug)]] : []), [p.name, path]])],
+    jsonld: [productLd(p, cat, products), breadcrumbs([["Home", "/"], ["Shop", "/shop"], ...(cat ? [[cat.name, categoryPath(cat.slug)]] : []), [p.name, path]])],
   };
 }
 

@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { esc, money, plain, plainFaqs, priceText } from "../src/lib/blocks.js";
 import { choicesOf, priceNote, pricesOf } from "../src/lib/choices.js";
 import { gallery, photo } from "../src/lib/format.js";
-import { COURIER_DAYS, DELIVERY_CHARGE, FREE_DELIVERY_FROM } from "../src/lib/productInfo.js";
+import { COURIER_DAYS, DELIVERY_CHARGE, FREE_DELIVERY_FROM, aboutWords, ownAbout } from "../src/lib/productInfo.js";
 import { PRODUCT_COPY } from "../src/content/products.js";
 import { COLLECTIONS } from "../src/content/collections.js";
 import { GUIDE_CONTENT } from "../src/content/guides.js";
@@ -62,7 +62,7 @@ export function googleFeed(products) {
     const { lists, combos } = choicesOf(p);
     const link = `${SITE_URL}/product/${p.slug}`;
     const name = crochetName(p.name);
-    const text = [p.short_description, plain(PRODUCT_COPY[p.slug] || "", products), "Handmade to order in India, ships in 2–3 weeks. Free gift wrapping."].filter(Boolean).join(" ").replace(/\s+/g, " ");
+    const text = [p.short_description, ownAbout(p) ? aboutWords(p, products) : plain(PRODUCT_COPY[p.slug] || "", products), "Handmade to order in India, ships in 2–3 weeks. Free gift wrapping."].filter(Boolean).join(" ").replace(/\s+/g, " ");
     const seo = CATEGORY_SEO[p.category?.slug];
     return (combos.length ? combos : [null]).map((v) => {
       const image = photo(v?.image_url, 800) || photos[0];
