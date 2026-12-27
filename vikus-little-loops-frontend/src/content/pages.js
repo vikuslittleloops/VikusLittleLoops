@@ -55,7 +55,7 @@ export const CUSTOM = {
     ]],
   ],
   faqs: [
-    ["How much does a custom crochet order cost?", "It depends on size, yarn and detail. As a rough guide, our ready designs start at {musical-note-charm} for a keyring, {rose-bud-bouquet} for a bouquet and {phone-bag} for a sling bag. We tell you the exact price before we start."],
+    ["How much does a custom crochet order cost?", "It depends on size, yarn and detail. As a rough guide, our ready designs start at {musical-note-charm} for a keyring, {two-tulip-bouquet} for a bouquet and {phone-bag} for a sling bag. We tell you the exact price before we start."],
     ["Can you make a crochet doll of my pet?", "Yes. Send clear photos from the front and the side, and tell us the size you'd like. We'll reply with a price and a date."],
     ["Can I send a reference picture?", "Yes. Fill in the form first, then send your pictures on [WhatsApp](https://wa.me/918979011405) or Instagram with the same name, so we can match them."],
     ["Do you take larger orders for weddings or events?", "Ask us early. One person makes every piece, so bigger orders need more time. Write the quantity and the date, and we'll tell you honestly what is possible."],

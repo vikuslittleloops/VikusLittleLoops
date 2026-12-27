@@ -19,8 +19,8 @@ export function heroText(homepage) {
 // "Viku's picks": the first two here, then pieces marked Best Seller in the
 // admin panel, then the rest of this list.
 const PICKS = [
-  "rose-bag", "octopus-keyring", "forever-flowers-bouquet", "cherry-bow-phone-case", "sunflower-pot",
-  "sakura-earrings", "crochet-coaster", "tulip-keyring", "handmade-winter-muffler", "sunflower-hamper",
+  "rose-bag", "octopus-charm", "forever-flowers-bouquet", "cherry-bow-phone-case", "sunflower-pot",
+  "sakura-earrings", "crochet-coaster", "tulip-bagcharm", "handmade-winter-muffler", "sunflower-hamper",
 ];
 export function homePicks(products, count = 8) {
   const bySlug = new Map(products.map((p) => [p.slug, p]));
@@ -31,7 +31,7 @@ export function homePicks(products, count = 8) {
 
 // The photo on each category tile: the one uploaded in the admin panel, else a piece from that category.
 const COVERS = {
-  "flowers-bouquets": "rose-bud-bouquet", "gifts-hampers": "gift-combo", "charms-phone-cases": "cherry-bow-phone-case",
+  "flowers-bouquets": "two-tulip-bouquet", "gifts-hampers": "gift-combo", "charms-phone-cases": "cherry-bow-phone-case", "bagcharms-phone-charms": "octopus-charm",
   "bags-pouches": "rose-bag", "earrings-jewellery": "sakura-earrings", "hair-accessories": "two-color-scrunchie",
   "winter-wear": "crochet-cap", coasters: "fruit-coasters", "decor-desk": "baby-krishna", tops: "daisy-lace-top",
 };
@@ -59,7 +59,7 @@ export const HOME_BLOCKS = [
 export const HOME_FAQS = [
   ["What is crochet?", "Crochet is a way of making fabric from yarn with one hooked needle, pulling loop through loop. It is how these flowers, bags, caps and dolls are made. Read more in [what is crochet](/guides/what-is-crochet)."],
   ["Where can I buy handmade crochet online in India?", "Here, straight from the maker. Pick a piece in our [crochet shop](/shop), pay by UPI, card, net banking or wallet, and we deliver it across India by courier. You don't need an account."],
-  ["How much does handmade crochet cost?", "Small pieces start at {mini-luffy-hat}. A tulip keychain is {tulip-keyring}, a crochet rose {crochet-rose}, a phone cover {cherry-bow-phone-case} and a rose bag from {rose-bag}. See [what crochet costs in India](/guides/crochet-price-in-india)."],
+  ["How much does handmade crochet cost?", "Small pieces start at {mini-luffy-hat}. A wrapped crochet tulip is {forever-tulip}, a phone cover {cherry-bow-phone-case} and a rose bag from {rose-bag}. See [what crochet costs in India](/guides/crochet-price-in-india)."],
   ["How long will my order take?", "Pieces are made after you order and usually ship in 2–3 weeks. The courier then takes about 4–6 days. Need it for a date? Order three to four weeks ahead, or ask us on WhatsApp first."],
   ["Can I choose my own colours?", "Yes. Write them in the order notes at checkout. For a new design or size, send a [custom order request](/custom-order)."],
   ["What is a good crochet gift?", "Flowers for someone romantic, a keychain for a friend, a muffler for your father and a hamper when you can't decide. Our [gift ideas](/collections) are sorted by person, occasion and budget."],

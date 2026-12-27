@@ -36,7 +36,7 @@ export const GUIDE_CONTENT = {
         "[Earrings, rings and bracelets](/category/earrings-jewellery)",
         "[Stuffed figures, called amigurumi](/guides/what-is-amigurumi)",
       ]],
-      ["tiles", ["crochet-rose", "rose-bag", "octopus-keyring", "crochet-cap"]],
+      ["tiles", ["forever-tulip", "rose-bag", "octopus-charm", "crochet-cap"]],
       ["h2", "Crochet vs knitting: what is the difference?"],
       ["table", ["", "Crochet", "Knitting"], [
         ["Tool", "One hook", "Two needles"],
@@ -75,12 +75,12 @@ export const GUIDE_CONTENT = {
     h1: "What Does Handmade Crochet Cost in India?",
     description: "Real prices for handmade crochet keychains, bouquets, bags, phone covers, caps and hampers in India, why they differ and how to judge a fair price.",
     blocks: [
-      ["short", "**In our shop, tiny crochet pieces start at {mini-luffy-hat}, keychains at {musical-note-charm}, bouquets at {rose-bud-bouquet}, phone covers at {cherry-bow-phone-case} and bags at {phone-bag}.** Price depends mostly on how many hours a piece takes. Size, yarn and fine detail come next."],
+      ["short", "**In our shop, tiny crochet pieces start at {mini-luffy-hat}, keychains at {musical-note-charm}, bouquets at {two-tulip-bouquet}, phone covers at {cherry-bow-phone-case} and bags at {phone-bag}.** Price depends mostly on how many hours a piece takes. Size, yarn and fine detail come next."],
       ["h2", "Crochet price list by type"],
       ["pricesByCategory"],
       ["p", "These are our own prices, updated whenever the shop changes. Other makers will charge more or less, depending on size, yarn and experience."],
       ["h2", "What crochet costs, piece by piece"],
-      ["prices", ["tulip-keyring", "octopus-keyring", "crochet-rose", "rose-bud-bouquet", "forever-flowers-bouquet", "cherry-bow-phone-case", "phone-bag", "rose-bag", "popcorn-tote", "crochet-cap", "handmade-winter-muffler", "fuzzy-shell-shawl", "crochet-coaster", "baby-krishna", "sunflower-hamper", "daisy-lace-top"]],
+      ["prices", ["tulip-bagcharm", "octopus-charm", "forever-tulip", "two-tulip-bouquet", "forever-flowers-bouquet", "cherry-bow-phone-case", "phone-bag", "rose-bag", "popcorn-tote", "crochet-cap", "handmade-winter-muffler", "fuzzy-shell-shawl", "crochet-coaster", "baby-krishna", "sunflower-hamper", "daisy-lace-top"]],
       ["h2", "Why do crochet prices differ so much?"],
       ["ul", [
         "**Time.** A bow clip is quick. A bag with raised popcorn stitches has thousands of loops.",
@@ -106,8 +106,8 @@ export const GUIDE_CONTENT = {
     ],
     faqs: [
       ["Why is crochet so expensive?", "Because it can't be rushed or made by machine. Even a simple bag means many hours of hand work, plus yarn, fittings and packing."],
-      ["How much does a crochet bouquet cost?", "Ours run from {rose-bud-bouquet} for a rose bud bouquet to {forever-flowers-bouquet^} for ten forever flowers. A single crochet rose is {crochet-rose}."],
-      ["How much does a crochet keychain cost?", "Between {musical-note-charm} and {octopus-charm} in our shop. A tulip keyring is {tulip-keyring}."],
+      ["How much does a crochet bouquet cost?", "Ours run from {two-tulip-bouquet} for two tulips to {forever-flowers-bouquet^} for ten forever flowers. A single wrapped tulip is {forever-tulip}."],
+      ["How much does a crochet keychain cost?", "Between {musical-note-charm} and {octopus-charm} in our shop. A cactus keyring is {cactus-keyring}."],
       ["How much does a crochet bag cost?", "A phone sling bag is {phone-bag}, the rose bag is {rose-bag} to {rose-bag^} and a popcorn stitch tote is {popcorn-tote}."],
       ["How much does a crochet beanie or muffler cost?", "Our crochet beanie is {crochet-beanie}, the cap is {crochet-cap} and the winter muffler is {handmade-winter-muffler}."],
       ["How should I price my own crochet work?", "Add the cost of yarn and fittings, your hours at a fair hourly rate, and packing. Then compare with similar handmade pieces. If the total feels high, make the design simpler instead of paying yourself less."],
@@ -131,7 +131,7 @@ export const GUIDE_CONTENT = {
         ["When to buy", "Order 3–4 weeks ahead", "Same day or next day"],
         ["Afterwards", "Stay on a desk or shelf", "Go to compost"],
       ]],
-      ["tiles", ["crochet-rose", "two-tulip-bouquet", "rose-bud-bouquet", "sunflower-pot"]],
+      ["tiles", ["forever-tulip", "two-tulip-bouquet", "forever-flowers-bouquet", "sunflower-pot"]],
       ["h2", "When crochet flowers are the better gift"],
       ["ul", [
         "**Long-distance love.** They travel by courier and don't wilt on the way.",
@@ -145,9 +145,9 @@ export const GUIDE_CONTENT = {
         "The person loves the smell of real roses.",
         "You are filling a hall or a wedding stage.",
       ]],
-      ["p", "You can also do both: a fresh bunch for the day, with one [crochet rose](/product/crochet-rose) tucked in that stays."],
+      ["p", "You can also do both: a fresh bunch for the day, with one [crochet tulip](/product/forever-tulip) tucked in that stays."],
       ["h2", "What do crochet flowers cost?"],
-      ["p", "A single rose is {crochet-rose} and a wrapped tulip is {forever-tulip}. A small bouquet is {rose-bud-bouquet} to {two-tulip-bouquet}. Ten forever flowers are {forever-flowers-bouquet^}. See all our [crochet flowers and bouquets](/category/flowers-bouquets)."],
+      ["p", "A wrapped tulip is {forever-tulip}. A small bouquet of two is {two-tulip-bouquet}. Ten forever flowers are {forever-flowers-bouquet^}. See all our [crochet flowers and bouquets](/category/flowers-bouquets)."],
       ["h2", "How to keep crochet flowers looking new"],
       ["ul", [
         "Keep them out of strong sunlight, which fades yarn over time.",
@@ -236,10 +236,10 @@ export const GUIDE_CONTENT = {
         "[Baby Krishna](/product/baby-krishna) with a peacock-feather crown ({baby-krishna})",
         "[Hanuman ji showpiece](/product/hanuman-ji-showpiece) for a shelf ({hanuman-ji-showpiece})",
         "[Hanuman ji car hanging](/product/hanuman-ji-car-hanging) ({hanuman-ji-car-hanging})",
-        "[Octopus keyring](/product/octopus-keyring) in baby blue ({octopus-keyring})",
+        "[Octopus charm](/product/octopus-charm) with beads ({octopus-charm})",
         "[Mini octopus deskmate](/product/mini-octopus-deskmate) in pink ({mini-octopus-deskmate})",
       ]],
-      ["tiles", ["baby-krishna", "hanuman-ji-showpiece", "octopus-keyring", "mini-octopus-deskmate"]],
+      ["tiles", ["baby-krishna", "hanuman-ji-showpiece", "octopus-charm", "mini-octopus-deskmate"]],
       ["h2", "Who is amigurumi a good gift for?"],
       ["ul", [
         "**Friends** who like cute things on a desk, a bag or a shelf",
@@ -252,7 +252,7 @@ export const GUIDE_CONTENT = {
     ],
     faqs: [
       ["Is amigurumi crochet or knitting?", "It can be either, but most amigurumi today is crocheted, because crochet makes a firm fabric that holds its shape."],
-      ["How much does an amigurumi doll cost in India?", "In our shop, small ones start at {octopus-keyring}. Detailed figures such as baby Krishna are {baby-krishna}. Custom figures depend on size and detail."],
+      ["How much does an amigurumi doll cost in India?", "In our shop, small ones start at {mini-octopus-deskmate}. Detailed figures such as baby Krishna are {baby-krishna}. Custom figures depend on size and detail."],
       ["How do I clean an amigurumi doll?", "Dust it, or wipe it with a damp cloth and mild soap. If you wash it, use cold water and let it dry completely inside. Our [washing guide](/guides/how-to-wash-crochet) has the steps."],
       ["Can you make an amigurumi of my pet?", "Yes. Send a clear photo with a [custom order request](/custom-order) and we'll share the price first."],
     ],

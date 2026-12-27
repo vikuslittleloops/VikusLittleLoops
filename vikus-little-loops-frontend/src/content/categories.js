@@ -9,18 +9,18 @@ export const CATEGORY_CONTENT = {
     blocks: [
       ["h2", "Which crochet flowers should you pick?"],
       ["ul", [
-        "**One flower, big meaning:** a single [crochet rose](/product/crochet-rose) ({crochet-rose}) or a wrapped [forever tulip](/product/forever-tulip) ({forever-tulip}).",
+        "**One flower, big meaning:** a wrapped [forever tulip](/product/forever-tulip) ({forever-tulip}).",
         "**For a desk or shelf:** the smiling [sunflower pot](/product/sunflower-pot) ({sunflower-pot}) and [tulip pot](/product/tulip-pot) ({tulip-pot}).",
-        "**A small bouquet:** the [rose bud bouquet](/product/rose-bud-bouquet) ({rose-bud-bouquet}) or the gift-wrapped [two tulip bouquet](/product/two-tulip-bouquet) ({two-tulip-bouquet}).",
+        "**A small bouquet:** the gift-wrapped [two tulip bouquet](/product/two-tulip-bouquet) ({two-tulip-bouquet}).",
         "**The big one:** the [forever flowers bouquet](/product/forever-flowers-bouquet), with five blooms ({forever-flowers-bouquet}) or ten ({forever-flowers-bouquet^}).",
       ]],
       ["p", "Every flower is made after you order, so you can ask for your own colours. Write them in the order notes at checkout, or send a [custom order request](/custom-order) for a bouquet you don't see here. Love one flower most? Browse all our [crochet tulips](/collections/crochet-tulips) and [crochet sunflowers](/collections/crochet-sunflowers)."],
       ["h2", "Crochet bouquet and flower prices"],
-      ["prices", ["crochet-rose", "forever-tulip", "rose-bud-bouquet", "sunflower-pot", "tulip-pot", "two-tulip-bouquet", "forever-flowers-bouquet"]],
+      ["prices", ["forever-tulip", "sunflower-pot", "tulip-pot", "two-tulip-bouquet", "forever-flowers-bouquet"]],
       ["p", "Still deciding between yarn and fresh flowers? Read [crochet flowers vs real flowers](/guides/crochet-flowers-vs-real-flowers)."],
     ],
     faqs: [
-      ["How much does a crochet bouquet cost?", "A rose bud bouquet is {rose-bud-bouquet} and a two tulip bouquet is {two-tulip-bouquet}. The forever flowers bouquet is {forever-flowers-bouquet} with five blooms and {forever-flowers-bouquet^} with ten. A single crochet rose is {crochet-rose}."],
+      ["How much does a crochet bouquet cost?", "A two tulip bouquet is {two-tulip-bouquet}. The forever flowers bouquet is {forever-flowers-bouquet} with five blooms and {forever-flowers-bouquet^} with ten. A single wrapped tulip is {forever-tulip}."],
       ["How long do crochet flowers last?", "For years. Crochet flowers need no water or sunlight and never wilt. Keep them dry and out of strong sun so the colours stay bright."],
       ["How do I clean crochet flowers?", "Dust them with a soft, dry brush. A single unwrapped flower can be hand washed gently in cold water and dried flat. Don't wet a wrapped bouquet or a flower in a pot."],
       ["Can I choose the flowers and colours?", "Yes. Tell us your colours in the order notes at checkout, or use the [custom order page](/custom-order) for a different mix of flowers."],
@@ -33,17 +33,30 @@ export const CATEGORY_CONTENT = {
     blocks: [
       ["h2", "Crochet mobile covers, made for your phone"],
       ["p", "Pick [cherry red with a cream bow](/product/cherry-bow-phone-case), [baby blue with pink edges](/product/baby-blue-bow-phone-case), [pink with a white bow](/product/pinteresty-phone-case) or [sunflowers on a midnight sky](/product/midnight-sunflowers-phone-case). Each cover is {cherry-bow-phone-case} and made to order, so write your exact phone model (for example iPhone 15 or Galaxy A55) in the order notes at checkout."],
-      ["h2", "Keychains, bag charms and phone charms"],
-      ["p", "These are the little things people clip on to everything: [tulip keyrings](/product/tulip-keyring), a [baby octopus](/product/octopus-keyring), [musical notes](/product/musical-note-charm), [bows](/product/star-bow-bag-charm) and [sunflowers](/product/versatile-bag-charm). See them together on our [crochet keychains page](/collections/crochet-keychains)."],
-      ["h2", "Phone cover and charm prices"],
-      ["prices", ["cherry-bow-phone-case", "midnight-sunflowers-phone-case", "spiderman-earbuds-case", "octopus-charm", "octopus-keyring", "star-bow-bag-charm", "tulip-keyring", "whimsy-bow-phone-charm", "musical-note-charm", "narutomaki-cable-organiser"]],
+      ["p", "Want something to hang on it? See our [keyrings and charms](/category/bagcharms-phone-charms)."],
+      ["h2", "Phone cover prices"],
+      ["prices", ["cherry-bow-phone-case", "baby-blue-bow-phone-case", "pinteresty-phone-case", "midnight-sunflowers-phone-case", "spiderman-earbuds-case", "narutomaki-cable-organiser"]],
     ],
     faqs: [
       ["How much does a crochet phone cover cost?", "Our crochet phone covers are {cherry-bow-phone-case} each, made to order for your phone model."],
       ["Do you make crochet covers for my phone model?", "Yes. Every cover is made to order, so tell us the exact model in the order notes at checkout."],
       ["Do crochet phone cases protect a phone?", "They add a soft, grippy layer that helps against scratches and small knocks. They are not shock-proof cases, so be careful with hard drops."],
       ["How do I clean a crochet phone cover?", `Take the phone out first. ${WASH}`],
+    ],
+  },
+
+  "bagcharms-phone-charms": {
+    blocks: [
+      ["h2", "Keychains, bag charms and phone charms"],
+      ["p", "These are the little things people clip on to everything: a [cactus keyring](/product/cactus-keyring), a beaded [baby octopus](/product/octopus-charm), [musical notes](/product/musical-note-charm), [bows](/product/star-bow-bag-charm), [tulips](/product/tulip-bagcharm) and [sunflowers](/product/versatile-bag-charm). See them together on our [crochet keychains page](/collections/crochet-keychains)."],
+      ["p", "Every charm is made after you order, so write the colours you want in the order notes at checkout. Looking for a cover to go with it? See our [crochet phone cases](/category/charms-phone-cases)."],
+      ["h2", "Keyring and charm prices"],
+      ["prices", ["musical-note-charm", "mini-luffy-hat-bagcharm", "cross-bookmark-bagcharm", "whimsy-bow-phone-charm", "tulip-bagcharm", "star-bow-bag-charm", "versatile-bag-charm", "cactus-keyring", "octopus-charm"]],
+    ],
+    faqs: [
       ["What is the difference between a bag charm and a keychain?", "A bag charm has a clasp that clips to a strap or zip. A keychain has a ring or a ball chain for keys. Plenty of people use them both ways."],
+      ["How much does a crochet keychain cost?", "Ours start at {musical-note-charm} for a musical note keyring. A cactus keyring is {cactus-keyring}."],
+      ["How do I clean a crochet charm?", "Wipe it with a damp cloth and let it dry in the air. Don't soak charms with beads or metal parts."],
     ],
   },
 

@@ -40,9 +40,9 @@ export const PRODUCT_COPY = {
   "mini-luffy-hat-bagcharm": "A tiny yellow straw hat with a red band, on a loop for your bag or keys. Anime fans will know it at once. It also comes as a [hair clip](/product/mini-luffy-hat-hairclip) and as a [plain mini hat](/product/mini-luffy-hat) for a desk or a figurine.",
 
   // ---- Flowers and bouquets
-  "crochet-rose": "One rolled rose, shown in a warm terracotta red. Give it on its own, tie it to a gift or tuck it into a fresh bouquet so something stays after the other flowers fade. Order several to build your own bunch, and tell us the colours you want.",
+  "crochet-rose": "One rolled crochet rose on a hair clip, shown in a warm terracotta red. Wear it at the side of a bun, a braid or open hair, or give it to someone who loves roses. Tell us the colour you want in the order notes.",
   "forever-tulip": "A white crochet tulip with a smiley face, wrapped in green and finished with a gold bow. It is ready to hand over, so you don't need to wrap a thing. A happy little gift for a birthday, a thank-you or an “I'm sorry”.",
-  "rose-bud-bouquet": "Small yellow and white rose buds with dark green leaves, gathered into a round bunch that fits in your hand. Pretty for a bedside table, a work desk or a bridesmaid. You can ask for other rose colours in the order notes.",
+  "rose-bud-bouquet": "A bunch of little crochet roses with dark green leaves around a coaster, with a little bucket. Choose yellow and white, red and white or pink and white roses. Pretty on a bedside table or a work desk.",
   "sunflower-pot": "A big sunflower standing in a smiling beige pot. It needs no water or sun, so it is perfect for an office desk, a hostel room or a shelf that gets no light. It sits well next to the [tulip pot](/product/tulip-pot).",
   "tulip-pot": "A crochet tulip in a pot with a smiley face, shown in blue and in lilac. Put it beside a laptop, on a bookshelf or by the bed. Because it is made to order, you can choose the tulip colour. A lovely gift for a teacher or a new office.",
   "two-tulip-bouquet": "A blue tulip and a white tulip with a small blue flower, wrapped in white and tied with a blue ribbon. It looks like it came from a florist and it never wilts. Choose your own colours for a birthday, an anniversary or Propose Day.",

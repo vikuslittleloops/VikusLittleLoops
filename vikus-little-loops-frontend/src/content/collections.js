@@ -31,7 +31,7 @@ export const COLLECTIONS = [
     blocks: [
       ["h2", `Valentine's week ${VALENTINE_YEAR}: a handmade gift for each day`],
       ["table", ["Day", "Date", "A crochet idea"], [
-        ["Rose Day", "7 February", "A [crochet rose](/product/crochet-rose) ({crochet-rose}) that never wilts"],
+        ["Rose Day", "7 February", "A [crochet rose clip](/product/crochet-rose) ({crochet-rose}) for her hair, a rose that never wilts"],
         ["Propose Day", "8 February", "The [micro crochet flower ring](/product/micro-crochet-ring) ({micro-crochet-ring})"],
         ["Chocolate Day", "9 February", "Chocolates tucked into a [pink drawstring pouch](/product/cutesy-drawstring-pouch) ({cutesy-drawstring-pouch})"],
         ["Teddy Day", "10 February", "A pair of [teddy bear coasters](/product/bear-coasters-pair) ({bear-coasters-pair})"],
@@ -46,8 +46,8 @@ export const COLLECTIONS = [
     faqs: [
       ["What can I gift my girlfriend on Valentine's Day?", "A crochet rose or bouquet is the classic, because it never wilts. If she likes things she can use, pick a rose bag, a bow phone case or cherry blossom earrings. For one bigger box, the sunflower hamper has a bag charm, earrings, clips, a pouch, a choker and a coaster."],
       ["What can I gift my boyfriend on Valentine's Day?", "Something he'll really use: a crochet cap, a muffler, an earbuds case, a musical note keychain or a cable organiser. A sunflower or tulip pot brightens his desk."],
-      ["Are crochet roses a good Valentine's gift?", "Yes. A fresh rose lasts a few days, while a crochet rose stays on the shelf for years. Ours is {crochet-rose}, with free gift wrapping."],
-      ["What are good Valentine's gifts under ₹500?", "Try a crochet rose ({crochet-rose}), a rose bud bouquet ({rose-bud-bouquet}), a two tulip bouquet ({two-tulip-bouquet}), a tulip pot ({tulip-pot}) or crochet earrings (from {red-pearls-earrings})."],
+      ["Are crochet roses a good Valentine's gift?", "Yes. A fresh rose lasts a few days, while a crochet rose stays for years. Our crochet rose clip for the hair is {crochet-rose}, with free gift wrapping."],
+      ["What are good Valentine's gifts under ₹500?", "Try a crochet rose clip ({crochet-rose}), a rose bucket coaster ({rose-bud-bouquet}), a two tulip bouquet ({two-tulip-bouquet}), a tulip pot ({tulip-pot}) or crochet earrings (from {red-pearls-earrings})."],
       ["By when should I order for Valentine's Day?", `By ${VALENTINE_ORDER_BY}. Pieces take 2–3 weeks to make and a few more days to reach you.`],
     ],
   },
@@ -75,7 +75,7 @@ export const COLLECTIONS = [
     ],
     faqs: [
       ["What is a good handmade birthday gift?", "Something made in their favourite colour that they'll see or use every day. A crochet flower pot, a keychain, a phone bag or a small hamper all work well."],
-      ["What can I gift a friend on their birthday under ₹500?", "Try an octopus keyring ({octopus-keyring}), sunflower earrings ({sunflower-earrings}), a tulip pot ({tulip-pot}), a pair of teddy bear coasters ({bear-coasters-pair}) or the sunflower gift combo ({gift-combo})."],
+      ["What can I gift a friend on their birthday under ₹500?", "Try sunflower earrings ({sunflower-earrings}), a tulip pot ({tulip-pot}), a pair of teddy bear coasters ({bear-coasters-pair}) or the sunflower gift combo ({gift-combo})."],
       ["How much is the crochet birthday hamper?", "The birthday hamper is {birthday-hamper}. A sunflower hamper is {sunflower-hamper} and a sunflower gift combo is {gift-combo}."],
       ["Can I personalise a birthday gift?", "Yes. Tell us the colours in the order notes at checkout, or send a custom order request for something new."],
       ["How early should I order a birthday gift?", "Three to four weeks before the birthday, because every piece is made after you order."],
@@ -108,7 +108,7 @@ export const COLLECTIONS = [
     faqs: [
       ["What are good crochet gifts for girls?", "Crochet keychains, scrunchies, earrings and bow phone cases are easy wins. For something bigger, a rose bag or a forever flowers bouquet feels very special."],
       ["What handmade gift can I give my girlfriend?", "A crochet rose or bouquet that never wilts, a rose bag, or sakura jewellery in her favourite colour. Everything is made to order, so tell us her colours."],
-      ["Which crochet gifts for her cost under ₹300?", "Sunflower earrings ({sunflower-earrings}), a tulip scrunchie ({tulip-scrunchie}), a crochet rose ({crochet-rose}), a tulip bag charm ({tulip-bagcharm}) and sakura earrings ({sakura-earrings})."],
+      ["Which crochet gifts for her cost under ₹300?", "Sunflower earrings ({sunflower-earrings}), a tulip scrunchie ({tulip-scrunchie}), a crochet rose clip ({crochet-rose}), a tulip bag charm ({tulip-bagcharm}) and sakura earrings ({sakura-earrings})."],
       ["Can I ask for a custom colour?", "Yes. Write it in the order notes at checkout or message us on Instagram."],
     ],
   },
@@ -163,8 +163,8 @@ export const COLLECTIONS = [
       ]],
     ],
     faqs: [
-      ["What crochet gifts can I buy under ₹100?", "A mini straw hat ({mini-luffy-hat}), a cable organiser ({narutomaki-cable-organiser}), a musical note keyring ({musical-note-charm}), a bow hair clip ({bow-hairclip}) and lemon, sunflower or snowflake coasters ({crochet-coaster})."],
-      ["What crochet gifts can I buy under ₹200?", "A crochet rose ({crochet-rose}), a forever tulip ({forever-tulip}), sunflower earrings ({sunflower-earrings}), a tulip keyring ({tulip-keyring}) and a scrunchie ({tulip-scrunchie})."],
+      ["What crochet gifts can I buy under ₹100?", "A mini Luffy hat ({mini-luffy-hat}), a cable organiser ({narutomaki-cable-organiser}), a musical note keyring ({musical-note-charm}), a bow hair clip ({bow-hairclip}) and lemon, sunflower or snowflake coasters ({crochet-coaster})."],
+      ["What crochet gifts can I buy under ₹200?", "A crochet rose clip ({crochet-rose}), a forever tulip ({forever-tulip}), sunflower earrings ({sunflower-earrings}) and a scrunchie ({tulip-scrunchie})."],
       ["What are good handmade gifts under ₹500?", "A two tulip bouquet ({two-tulip-bouquet}), a tulip or sunflower pot ({tulip-pot}), an evil eye pouch ({evil-eye-zipper-pouch}), a butterfly wind chime ({butterfly-wind-chime}) or the sunflower gift combo ({gift-combo})."],
       ["Do you make crochet return gifts in bulk?", "Yes, as a custom order. Tell us how many you need, your budget per piece and the date, and we'll reply with a price and time."],
     ],
@@ -182,8 +182,8 @@ export const COLLECTIONS = [
     blocks: [
       ["h2", "Which crochet keychain should you gift?"],
       ["ul", [
-        "**Flower lovers:** the [tulip keyring](/product/tulip-keyring) or a [sunflower charm](/product/versatile-bag-charm).",
-        "**Anyone who likes cute things:** the squishy [baby octopus](/product/octopus-keyring).",
+        "**Flower lovers:** the [tulip bag charm](/product/tulip-bagcharm) or a [sunflower charm](/product/versatile-bag-charm).",
+        "**Anyone who likes cute things:** the squishy [baby octopus](/product/octopus-charm).",
         "**Musicians:** the [musical note](/product/musical-note-charm), as a keyring, phone charm or bag charm.",
         "**Anime fans:** the [mini straw hat](/product/mini-luffy-hat-bagcharm).",
         "**Doctors and nurses:** the [stethoscope lippie pouch](/product/stethoscope-lippie-pouch-charm).",
@@ -194,7 +194,7 @@ export const COLLECTIONS = [
       ["p", "Want an initial, a pet or a lucky evil eye on a keychain? Describe it on the [custom order page](/custom-order). We already make an [evil eye pouch](/product/evil-eye-zipper-pouch)."],
     ],
     faqs: [
-      ["How much does a crochet keychain cost?", "Ours start at {musical-note-charm} for a musical note keyring. A tulip keyring is {tulip-keyring} and a baby octopus keyring is {octopus-keyring}."],
+      ["How much does a crochet keychain cost?", "Ours start at {musical-note-charm} for a musical note keyring. A tulip bag charm is {tulip-bagcharm} and a cactus keyring is {cactus-keyring}."],
       ["Which keychain is lucky?", "In India many people choose the evil eye, or nazar, to keep bad luck away. We make it as a [zipper pouch](/product/evil-eye-zipper-pouch), and can make an evil eye keychain as a custom order."],
       ["Do crochet keychains get dirty?", "A little, like any fabric. Hand wash it gently in cold water with a little mild soap, press it in a towel and let it dry fully before you clip it back on."],
       ["Can I get matching keychains for couples or best friends?", "Yes. Order two and tell us the colours in the order notes, for example one tulip in blue and one in pink."],
@@ -282,7 +282,7 @@ export const GIFT_HUB = {
     ["Are crochet gifts a good idea?", "Yes. They are made by hand, they last for years and nobody else will bring the same thing. You can also match the colours to the person."],
     ["Is gift wrapping included?", "Yes, it is free on every order."],
     ["Can you send the gift directly to someone else?", "Yes. Enter their name, address and phone number at checkout, but your own email, so the order updates come to you."],
-    ["What is the best crochet gift under ₹500?", "A two tulip bouquet ({two-tulip-bouquet}), a sunflower pot ({sunflower-pot}) and an octopus keyring ({octopus-keyring}) are easy to love. See all [gifts under ₹500](/collections/gifts-under-500)."],
+    ["What is the best crochet gift under ₹500?", "A two tulip bouquet ({two-tulip-bouquet}), a sunflower pot ({sunflower-pot}) and an octopus charm ({octopus-charm}) are easy to love. See all [gifts under ₹500](/collections/gifts-under-500)."],
   ],
 };
 
