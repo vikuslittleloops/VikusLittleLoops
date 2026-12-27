@@ -1,10 +1,13 @@
 import { m as motion } from "framer-motion";
 import ProductCard from "@/components/ui/ProductCard";
+import { useCatalog } from "@/lib/hooks";
 import { stagger, reveal } from "@/lib/motion";
-import { getRecentlyViewed } from "@/lib/recentlyViewed";
+import { recentlyViewed } from "@/lib/recentlyViewed";
 
 export default function RecentlyViewed({ excludeId }) {
-  const items = getRecentlyViewed().filter((p) => p.id !== excludeId);
+  // Looked up in the catalogue: today's prices and sizes, and nothing that has left the shop.
+  const { data: catalog = [] } = useCatalog();
+  const items = recentlyViewed().filter((id) => id !== excludeId).map((id) => catalog.find((p) => p.id === id)).filter(Boolean);
   if (items.length === 0) return null;
 
   return (
