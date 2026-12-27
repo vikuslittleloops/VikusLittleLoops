@@ -8,6 +8,7 @@ import { FiCheckCircle, FiShield, FiCreditCard } from "react-icons/fi";
 import Button from "@/components/ui/Button";
 import { cartKey, useCart } from "@/context/CartContext";
 import { useCustomerAuth } from "@/context/CustomerAuthContext";
+import { lineText } from "@/lib/choices";
 import { inr, photo } from "@/lib/format";
 import { customerApi } from "@/lib/api";
 import { loadRazorpay } from "@/lib/loadScript";
@@ -353,7 +354,7 @@ export default function Checkout() {
                 </span>
                 <div className="flex-1 text-sm">
                   <p className="font-medium">{i.name}</p>
-                  <p className="text-ink-soft">{i.variant_name ? `${i.option_label || "Option"}: ${i.variant_name} · ` : ""}Qty {i.quantity}</p>
+                  <p className="text-ink-soft">{i.variant_name ? `${lineText(i)} · ` : ""}Qty {i.quantity}</p>
                 </div>
                 <span className="font-serif font-medium">{inr(i.price * i.quantity)}</span>
               </div>

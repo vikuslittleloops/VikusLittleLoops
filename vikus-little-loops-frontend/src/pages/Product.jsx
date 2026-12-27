@@ -7,6 +7,7 @@ import Html from "@/components/Html";
 import ProductCard from "@/components/ui/ProductCard";
 import { fadeUp, stagger } from "@/lib/motion";
 import { useCatalog, useProduct } from "@/lib/hooks";
+import { choicesOf, fits, picksText, priceFor, priceNote } from "@/lib/choices";
 import { gallery, inr, photo, productView } from "@/lib/format";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
@@ -33,32 +34,42 @@ export default function Product() {
 
   const [activeImg, setActiveImg] = useState(0);
   const [qty, setQty] = useState(1);
-  const [selectedVariant, setSelectedVariant] = useState(null);
+  const [picked, setPicked] = useState([]); // the value chosen in each list (Size, Colour, ...)
   const [nudge, setNudge] = useState(false);
 
-  // A new product page starts with no option chosen.
+  // What can be chosen, and what is chosen. A list with one value needs no click.
+  const { lists, combos } = choicesOf(data);
+  const known = lists.map((list, at) => list.values.find((v) => v.name === picked[at] || list.values.length === 1)?.name);
+  const picks = combos.some((c) => fits(c, known)) ? known : lists.map(() => undefined);
+  const open = picks.findIndex((name) => !name); // the first list without a choice
+  const chosen = lists.length > 0 && open < 0 ? combos.find((c) => fits(c, picks)) : null;
+
+  const shots = gallery(data);
+  const showPhoto = (url) => {
+    const i = shots.indexOf(photo(url, 800));
+    if (i >= 0) setActiveImg(i);
+  };
+  const pick = (at, value) => {
+    const next = picks.map((name, i) => (i === at ? value.name : name));
+    // Not made together with the earlier choices? Then this one counts, and the others are asked again.
+    setPicked(combos.some((c) => fits(c, next)) ? next : next.map((name, i) => (i === at ? name : undefined)));
+    setNudge(false);
+    showPhoto(value.image_url);
+  };
+
+  // A product page starts with nothing chosen, unless the link names a combination.
   useEffect(() => {
-    setSelectedVariant(null);
+    const linked = optionId && combos.find((c) => String(c.id) === optionId);
+    setPicked(linked ? linked.picks : []);
     setNudge(false);
     setActiveImg(0);
-  }, [slug]);
-
-  useEffect(() => {
-    const v = optionId && data?.variants?.find((x) => String(x.id) === optionId);
-    if (v) setSelectedVariant(v);
-  }, [data?.id, optionId]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Choosing an option shows its photo; the small photos still work after that.
-  const shots = gallery(data);
-  useEffect(() => {
-    const i = shots.indexOf(photo(selectedVariant?.image_url, 800));
-    if (i >= 0) setActiveImg(i);
-  }, [selectedVariant?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (linked) showPhoto(linked.image_url);
+  }, [slug, data?.id, optionId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Track recently viewed (and tell Analytics) once the product loads.
   useEffect(() => {
     if (!data) return;
-    pushRecentlyViewed(data);
+    pushRecentlyViewed(data.id);
     const price = Number(data.price) || 0;
     track("view_item", {
       currency: "INR",
@@ -125,48 +136,27 @@ export default function Product() {
   const related = relatedPieces(data, catalog);
   const seasonal = season();
 
-  const productVariants = (data.variants || []).filter((v) => v.variant_name);
-
-  // Products sold in options (size, flower count, ...): the shopper must pick
-  // one, and each option can carry its own price. All options of a product
-  // share one label, stored on each option as color_label (e.g. "Size").
-  const hasOptions = productVariants.length > 0;
-  const labels = [...new Set(productVariants.map((v) => v.color_label).filter(Boolean))];
-  const optionLabel = labels.length === 1 ? labels[0] : "Option";
-  const showChipLabel = labels.length > 1;
-  const discount = Number(data.discount_percent || 0);
-  const optionPrice = (v) =>
-    v?.price_override != null
-      ? Math.round(Number(v.price_override) * (100 - discount)) / 100
-      : p.displayPrice;
-  const fromPrice = hasOptions ? Math.min(...productVariants.map(optionPrice)) : p.displayPrice;
-  const needsOption = hasOptions && !selectedVariant;
-  const effectivePrice = selectedVariant ? optionPrice(selectedVariant) : fromPrice;
-
+  const { price, varies, before } = priceFor(data, picks);
   const activeShot = shots[activeImg] || shots[0];
 
   const mini = {
     product_id: p.id,
     slug: p.slug,
     name: p.name,
-    image: photo(selectedVariant?.image_url) || p.image,
+    image: photo(chosen?.image_url) || p.image,
     emoji: p.emoji,
-    price: effectivePrice,
+    price,
     stock: p.stock,
-    ...(selectedVariant && {
-      variant_id: selectedVariant.id,
-      variant_name: selectedVariant.variant_name,
-      option_label: optionLabel,
-    }),
+    ...(chosen && { variant_id: chosen.id, variant_name: chosen.variant_name, chosen: picksText(lists, chosen.picks) }),
   };
 
-  // Returns false (and points the shopper at the picker) when an option is needed.
+  // Returns false (and points at the list) when the shopper still has to choose something.
   const addToCart = (show = true) => {
     if (out) return false;
-    if (needsOption) {
+    if (open >= 0) {
       setNudge(true);
-      toast(`Please choose a ${optionLabel.toLowerCase()} first`);
-      document.getElementById("option-picker")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      toast(`Please choose the ${lists[open].name.toLowerCase()} first`);
+      document.getElementById(`choice-${open}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
       return false;
     }
     add(mini, qty, show);
@@ -182,7 +172,7 @@ export default function Product() {
     <main className="container-lux pb-16 pt-28 sm:pb-28 sm:pt-36">
       <Seo
         title={productTitle(data)}
-        description={productDescription(data, fromPrice)}
+        description={productDescription(data, p.displayPrice)}
         url={`/product/${data.slug}`}
         image={p.imageBig}
         type="product"
@@ -212,7 +202,7 @@ export default function Product() {
             style={{ aspectRatio: "4/5" }}
           >
             {activeShot ? (
-              <img src={activeShot} alt={`Handmade crochet ${p.name}${selectedVariant ? ` — ${selectedVariant.variant_name}` : ""}`} fetchPriority="high" className="h-full w-full object-cover" />
+              <img src={activeShot} alt={`Handmade crochet ${p.name}${chosen ? ` — ${chosen.variant_name}` : ""}`} fetchPriority="high" className="h-full w-full object-cover" />
             ) : (
               <span className="absolute inset-0 grid place-items-center text-[9rem]">{p.emoji}</span>
             )}
@@ -248,9 +238,9 @@ export default function Product() {
           </motion.h1>
 
           <motion.div variants={fadeUp} className="mt-4 font-serif text-3xl font-semibold">
-            {needsOption && <span className="mr-2 text-lg font-normal text-ink-soft">From</span>}
-            {inr(effectivePrice)}
-            {p.oldPrice && !hasOptions && <span className="ml-3 text-xl font-normal text-warmgray line-through">{inr(p.oldPrice)}</span>}
+            {varies && <span className="mr-2 text-lg font-normal text-ink-soft">From</span>}
+            {inr(price)}
+            {before && <span className="ml-3 text-xl font-normal text-warmgray line-through">{inr(before)}</span>}
           </motion.div>
 
           <motion.p variants={fadeUp} className="mt-3 text-sm">
@@ -269,48 +259,50 @@ export default function Product() {
             </motion.p>
           )}
 
-          {/* Options (size, flower count, ...) */}
-          {hasOptions && (
-            <motion.div variants={fadeUp} id="option-picker" className="mt-6">
+          {/* Size, colour, flower count, ... */}
+          {lists.map((list, at) => (
+            <motion.div key={list.name} variants={fadeUp} id={`choice-${at}`} role="group" aria-label={list.name} className="mt-6">
               <p className="mb-3 text-[0.72rem] uppercase tracking-[0.18em] text-ink-soft">
-                {optionLabel}
-                {selectedVariant ? (
-                  <span className="ml-2 normal-case tracking-normal text-ink">: {selectedVariant.variant_name}</span>
+                {list.name}
+                {picks[at] ? (
+                  <span className="ml-2 normal-case tracking-normal text-ink">: {picks[at]}</span>
                 ) : (
-                  <span className={`ml-2 normal-case tracking-normal ${nudge ? "font-semibold text-blush-700" : "text-ink-soft"}`}>
+                  <span className={`ml-2 normal-case tracking-normal ${nudge && at === open ? "font-semibold text-blush-700" : "text-ink-soft"}`}>
                     — please choose one
                   </span>
                 )}
               </p>
-              <div className={`flex flex-wrap gap-2 rounded-2xl transition ${nudge && needsOption ? "ring-2 ring-blush-400 ring-offset-4 ring-offset-cream" : ""}`}>
-                {productVariants.map((v) => {
-                  const active = selectedVariant?.id === v.id;
+              <div className={`flex flex-wrap gap-2 rounded-2xl transition ${nudge && at === open ? "ring-2 ring-blush-400 ring-offset-4 ring-offset-cream" : ""}`}>
+                {list.values.map((v) => {
+                  const active = picks[at] === v.name;
+                  const made = combos.some((c) => c.picks[at] === v.name && fits(c, picks, at));
+                  const note = priceNote({ lists, combos }, at, v, picks);
                   return (
                     <button
-                      key={v.id}
+                      key={v.name}
                       type="button"
                       aria-pressed={active}
-                      onClick={() => { setSelectedVariant(v); setNudge(false); }}
+                      title={made ? undefined : "Not made together with your other choice"}
+                      onClick={() => pick(at, v)}
                       className={`flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm transition-all duration-200 ${
                         active
                           ? "border-blush-500 bg-blush-500/10 font-medium text-blush-700 shadow-glow"
                           : "border-blush-200/60 bg-white/60 text-ink hover:border-blush-400 hover:bg-white"
-                      }`}
+                      } ${made ? "" : "border-dashed opacity-60"}`}
                     >
-                      {v.image_url && (
-                        <img src={photo(v.image_url)} alt="" loading="lazy" decoding="async"  className="h-6 w-6 rounded-full border border-blush-200/60 object-cover" />
+                      {v.hex ? (
+                        <span className="h-5 w-5 rounded-full border border-ink/15" style={{ background: v.hex }} aria-hidden="true" />
+                      ) : v.image_url && (
+                        <img src={photo(v.image_url)} alt="" loading="lazy" decoding="async" className="h-6 w-6 rounded-full border border-blush-200/60 object-cover" />
                       )}
-                      <span>{v.variant_name}</span>
-                      {showChipLabel && v.color_label && (
-                        <span className="text-xs text-ink-soft opacity-70">· {v.color_label}</span>
-                      )}
-                      <span className={`text-xs ${active ? "text-blush-700" : "text-ink-soft"}`}>{inr(optionPrice(v))}</span>
+                      <span>{v.name}</span>
+                      {note && <span className={`text-xs ${active ? "text-blush-700" : "text-ink-soft"}`}>{note}</span>}
                     </button>
                   );
                 })}
               </div>
             </motion.div>
-          )}
+          ))}
           {/* Quantity */}
           <motion.div variants={fadeUp} className="mt-7 flex items-center gap-4">
             <div className="flex items-center rounded-full border border-blush-300/60 bg-white/60">
@@ -318,7 +310,7 @@ export default function Product() {
               <span className="w-8 text-center">{qty}</span>
               <button onClick={() => setQty((q) => q + 1)} className="flex h-12 w-12 items-center justify-center text-lg">+</button>
             </div>
-            <span className="font-serif text-lg text-ink-soft">{inr(effectivePrice * qty)}</span>
+            <span className="font-serif text-lg text-ink-soft">{inr(price * qty)}</span>
           </motion.div>
 
           {/* CTA */}
@@ -339,7 +331,7 @@ export default function Product() {
           </motion.div>
 
           <motion.div variants={fadeUp} className="mt-7 border-t border-blush-200/50 pt-6">
-            <Html html={factsHtml(data, effectivePrice)} />
+            <Html html={factsHtml(data, price)} />
             {seasonal && !out && (
               <Link to={seasonal.to} className="mt-5 inline-block rounded-2xl bg-blush-100 px-4 py-2.5 text-sm font-semibold text-blush-700 hover:bg-blush-200">💌 {seasonal.text}</Link>
             )}
@@ -358,7 +350,7 @@ export default function Product() {
               <ProductCard key={rp.id} product={rp} />
             ))}
           </div>
-          <Html html={moreLinksHtml(data, fromPrice)} />
+          <Html html={moreLinksHtml(data, p.displayPrice)} />
         </section>
       )}
 

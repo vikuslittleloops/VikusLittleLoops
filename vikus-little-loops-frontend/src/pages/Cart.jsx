@@ -3,6 +3,7 @@ import { m as motion } from "framer-motion";
 import { FiMinus, FiPlus, FiTrash2 } from "react-icons/fi";
 import Button from "@/components/ui/Button";
 import { cartKey, useCart } from "@/context/CartContext";
+import { lineText } from "@/lib/choices";
 import { inr, photo } from "@/lib/format";
 
 export default function Cart() {
@@ -39,7 +40,7 @@ export default function Cart() {
                   <Link to={`/product/${i.slug}`} className="font-display text-base leading-snug sm:text-lg">{i.name}</Link>
                   <p className="shrink-0 font-serif text-base font-semibold sm:text-xl">{inr(i.price * i.quantity)}</p>
                 </div>
-                {i.variant_name && <p className="text-sm text-ink">{i.option_label || "Option"}: {i.variant_name}</p>}
+                {i.variant_name && <p className="text-sm text-ink">{lineText(i)}</p>}
                 <p className="text-sm text-ink-soft">{inr(i.price)}</p>
                 <div className="mt-2 flex items-center gap-3">
                   <div className="flex items-center rounded-full border border-blush-300/60 bg-white/60">
