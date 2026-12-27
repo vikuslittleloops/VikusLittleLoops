@@ -21,6 +21,7 @@ Price = Annotated[Decimal, Field(ge=0, lt=10_000_000, decimal_places=2)]
 OptionPrice = Annotated[Decimal, Field(gt=0, lt=10_000_000, decimal_places=2)]
 Percent = Annotated[int, Field(ge=0, le=99)]
 Count = Annotated[int, Field(ge=0, le=1_000_000)]
+Label = Annotated[str, Field(min_length=1, max_length=60), _Tidy]
 
 
 # ---------- Category ----------
@@ -137,10 +138,35 @@ class ProductImageOut(ProductImageIn):
     id: int
 
 
+class OptionValue(BaseModel):
+    """One thing to choose, e.g. "Small" or "Pink"."""
+    name: Label
+    # Money is only for the admin form, which works out each variant's price from it:
+    # one list says what the piece costs, the others can add something to that.
+    price: Annotated[float, Field(gt=0, lt=10_000_000)] | None = None
+    extra: Annotated[float, Field(ge=0, lt=10_000_000)] | None = None
+    hex: Annotated[str, Field(pattern=r"^#[0-9a-fA-F]{6}$")] | None = None  # a colour's dot
+    image_url: MaybeText = None
+    image_public_id: MaybeText = None
+
+
+class OptionList(BaseModel):
+    """One question on the product page, e.g. "Size", with its answers."""
+    name: Label
+    values: Annotated[list[OptionValue], Field(min_length=1)]
+
+
+class Detail(BaseModel):
+    """One more line in the facts on the product page, e.g. "Flowers: 5 roses"."""
+    label: Label
+    value: Annotated[str, Field(min_length=1, max_length=500), _Tidy]
+
+
 class ProductVariantIn(BaseModel):
     id: int | None = None  # an option this product already has; new options have none
-    variant_name: Name  # what the shopper picks, e.g. "Small"
+    variant_name: Name  # what the shopper picks, e.g. "Small" or "Small, Pink"
     color_label: MaybeText = None  # what is being chosen, e.g. "Size"
+    picks: list[str] | None = None  # one value from each of the product's options
     image_url: MaybeText = None
     image_public_id: MaybeText = None
     sku: MaybeText = None
@@ -153,6 +179,7 @@ class ProductVariantOut(BaseModel):
     id: int
     variant_name: str
     color_label: str | None = None
+    picks: list[str] | None = None
     image_url: str | None = None
     image_public_id: str | None = None
     sku: str | None = None
@@ -185,6 +212,8 @@ class ProductBase(BaseModel):
     meta_title: str | None = None
     meta_description: str | None = None
     alt_text: str | None = None
+    details: list[dict] | None = None
+    options: list[dict] | None = None
 
 
 class ProductCreate(ProductBase):
@@ -194,7 +223,9 @@ class ProductCreate(ProductBase):
     discount_percent: Percent = 0
     sku: MaybeText = None
     stock: Count = 0
+    details: list[Detail] | None = None
     images: list[ProductImageIn] = []
+    options: list[OptionList] | None = None
     variants: list[ProductVariantIn] = []
 
 
@@ -223,8 +254,11 @@ class ProductUpdate(BaseModel):
     meta_title: str | None = None
     meta_description: str | None = None
     alt_text: str | None = None
-    # When provided, each replaces the product's whole list.
+    # When provided, each replaces the product's whole list. Options are only read
+    # together with the variants, which are their combinations.
+    details: list[Detail] | None = None
     images: list[ProductImageIn] | None = None
+    options: list[OptionList] | None = None
     variants: list[ProductVariantIn] | None = None
 
 
@@ -252,6 +286,7 @@ class ProductListOut(BaseModel):
     is_new_arrival: bool
     category: CategoryMini | None = None
     images: list[ProductImageOut] = []
+    options: list[dict] | None = None
     variants: list[ProductVariantOut] = []
 
 
