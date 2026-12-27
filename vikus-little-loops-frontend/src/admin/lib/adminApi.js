@@ -108,7 +108,8 @@ async function smaller(file) {
 // ---- When something goes wrong ----
 const FIELDS = {
   name: "Name", slug: "Web address", price: "Price", discount_percent: "Discount", stock: "Stock", sku: "SKU",
-  variant_name: "Option name", price_override: "Option price", code: "Code", value: "Discount",
+  variant_name: "Option name", price_override: "Option price", extra: "Extra price", hex: "Colour",
+  options: "Choices", details: "Details", label: "Detail", code: "Code", value: "Discount",
   min_order_amount: "Smallest order", usage_limit: "How many times", expires_at: "Last day",
   sort_order: "Position", author_name: "Customer name", rating: "Stars", body: "Review",
 };
