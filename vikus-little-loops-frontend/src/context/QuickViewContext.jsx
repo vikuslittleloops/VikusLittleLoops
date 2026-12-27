@@ -65,7 +65,7 @@ function QuickViewModal({ slug, onClose }) {
                   <p className="text-[0.7rem] uppercase tracking-[0.16em] text-olive-deep">{p.categoryName}</p>
                   <h3 className="mt-1 font-display text-2xl">{p.name}</h3>
                   <div className="mt-3 font-serif text-2xl font-semibold">
-                    {data.variants?.some((v) => v.variant_name) && <span className="mr-1.5 text-base font-normal text-ink-soft">From</span>}
+                    {p.priceVaries && <span className="mr-1.5 text-base font-normal text-ink-soft">From</span>}
                     {inr(p.displayPrice)}
                     {p.oldPrice && <span className="ml-2 text-base font-normal text-warmgray line-through">{inr(p.oldPrice)}</span>}
                   </div>
