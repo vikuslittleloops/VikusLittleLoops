@@ -1,12 +1,20 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { m as motion, useScroll, useSpring, AnimatePresence } from "framer-motion";
 import { FiArrowUp } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
+import { track } from "@/lib/analytics";
+import { SITE_URL, WHATSAPP_URL } from "@/lib/seoContent";
 
 export default function ScrollWidgets() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
   const [show, setShow] = useState(false);
+  // The chat opens with a first line, so Viku sees at once which piece it is about.
+  const { pathname } = useLocation();
+  const message = /^\/(product|category|collections)\/./.test(pathname)
+    ? `Hi Viku! I'm looking at this: ${SITE_URL}${pathname}`
+    : "Hi Viku! I found your crochet shop and I have a question.";
 
   useEffect(() => {
     const onScroll = () => setShow(window.scrollY > 700);
@@ -24,11 +32,12 @@ export default function ScrollWidgets() {
 
       {/* Floating WhatsApp */}
       <a
-        href="https://wa.me/918979011405"
+        href={`${WHATSAPP_URL}?text=${encodeURIComponent(message)}`}
+        onClick={() => track("whatsapp_click", { page_path: pathname })}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"
-        className="fixed bottom-6 left-6 z-[65] grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-2xl text-white shadow-soft transition-transform duration-500 ease-lux hover:scale-110 hover:rotate-6"
+        className="fixed bottom-3 left-2 z-[65] grid h-12 w-12 place-items-center rounded-full bg-[#25D366] text-2xl sm:bottom-6 sm:left-6 sm:h-14 sm:w-14 text-white shadow-soft transition-transform duration-500 ease-lux hover:scale-110 hover:rotate-6"
       >
         <FaWhatsapp />
       </a>
