@@ -21,10 +21,12 @@ export const COLLECTIONS = [
     intro:
       "Handmade crochet roses, tulips and bouquets that never wilt, plus bow phone cases, rose bags and matching jewellery. " +
       `Every gift is made to order and wrapped free. Order by ${VALENTINE_ORDER_BY} to have it in hand for 14 February.`,
+    share: "/share-valentines.jpg", // the picture shown when the link is sent on WhatsApp
     groups: [
+      ["Our Valentine's picks", ["rose-bag", "cherry-bow-phone-case", "forever-flowers-bouquet", "cherry-blossom-earrings"]],
       ["Valentine's gifts under ₹300", ["crochet-rose", "forever-tulip", "rose-bud-bouquet", "bear-coasters-pair", "red-pearls-earrings", "sakura-ring", "tulip-keyring", "sakura-bracelet"]],
-      ["Valentine's gifts from ₹300 to ₹750", ["two-tulip-bouquet", "tulip-pot", "sunflower-pot", "cherry-blossom-ring-bracelet", "micro-crochet-ring", "rose-bag", "cherry-bow-phone-case", "baby-blue-bow-phone-case"]],
-      ["The big surprise", ["forever-flowers-bouquet", "sunflower-hamper", "handmade-winter-muffler", "fuzzy-shell-shawl"]],
+      ["Valentine's gifts from ₹300 to ₹750", ["two-tulip-bouquet", "tulip-pot", "sunflower-pot", "cherry-blossom-ring-bracelet", "micro-crochet-ring", "baby-blue-bow-phone-case"]],
+      ["The big surprise", ["sunflower-hamper", "handmade-winter-muffler", "fuzzy-shell-shawl"]],
     ],
     blocks: [
       ["h2", `Valentine's week ${VALENTINE_YEAR}: a handmade gift for each day`],
