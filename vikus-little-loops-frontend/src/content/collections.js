@@ -2,6 +2,8 @@
 // shop: the listed ones first, then anything new whose name matches, so a page
 // keeps itself up to date. Names, notes and cover photos for the tiles are in
 // GIFTS (src/lib/seoContent.js). Block types and {price} tokens: src/lib/blocks.js.
+// In the admin panel ("Gift pages" in the product form) a piece can be added to a
+// page or taken off it. Added pieces go under the heading `more`.
 import { priceRange } from "../lib/blocks.js";
 
 const now = new Date();
@@ -16,6 +18,7 @@ const between = (low, high) => (p) => { const [min] = priceRange(p); return min 
 export const COLLECTIONS = [
   {
     slug: "valentines-day-gifts",
+    more: "Our Valentine's picks",
     title: `Crochet Valentine's Day Gifts ${VALENTINE_YEAR} — Roses & Bouquets That Last`,
     h1: `Crochet Valentine's Day Gifts ${VALENTINE_YEAR}`,
     intro:
@@ -23,8 +26,8 @@ export const COLLECTIONS = [
       `Every gift is made to order and wrapped free. Order by ${VALENTINE_ORDER_BY} to have it in hand for 14 February.`,
     share: "/share-valentines.jpg", // the picture shown when the link is sent on WhatsApp
     groups: [
-      ["Our Valentine's picks", ["rose-bag", "cherry-bow-phone-case", "forever-flowers-bouquet", "cherry-blossom-earrings"]],
-      ["Valentine's gifts under ₹300", ["crochet-rose", "forever-tulip", "rose-bud-bouquet", "bear-coasters-pair", "red-pearls-earrings", "sakura-ring", "tulip-keyring", "sakura-bracelet"]],
+      ["Our Valentine's picks", ["rose-bag", "rose-bag-red", "cherry-bow-phone-case", "forever-flowers-bouquet", "cherry-blossom-earrings"]],
+      ["Valentine's gifts under ₹300", ["crochet-rose", "forever-tulip", "rose-bud-bouquet", "bear-coasters-pair", "red-pearls-earrings", "sakura-ring", "tulip-keyring", "cactus-keyring", "sakura-bracelet", "morpankh-earrings"]],
       ["Valentine's gifts from ₹300 to ₹750", ["two-tulip-bouquet", "tulip-pot", "sunflower-pot", "cherry-blossom-ring-bracelet", "micro-crochet-ring", "baby-blue-bow-phone-case"]],
       ["The big surprise", ["sunflower-hamper", "handmade-winter-muffler", "fuzzy-shell-shawl"]],
     ],
@@ -53,6 +56,7 @@ export const COLLECTIONS = [
   },
   {
     slug: "birthday-gifts",
+    more: "More birthday gifts",
     title: "Handmade Crochet Birthday Gifts & Birthday Hampers",
     h1: "Crochet Birthday Gifts",
     intro:
@@ -61,8 +65,8 @@ export const COLLECTIONS = [
     groups: [
       ["Birthday hampers and combos", ["birthday-hamper", "sunflower-hamper", "gift-combo"], (p) => p.category?.slug === "gifts-hampers", 8],
       ["Birthday flowers that stay", ["forever-flowers-bouquet", "two-tulip-bouquet", "sunflower-pot", "tulip-pot"]],
-      ["Small birthday gifts under ₹300", ["octopus-keyring", "tulip-keyring", "sunflower-earrings", "tulip-scrunchie", "bear-coasters-pair", "sakura-hair-clips", "star-bow-bag-charm", "mini-octopus-deskmate"]],
-      ["For someone extra special", ["rose-bag", "garden-phone-bag", "midnight-sunflowers-phone-case", "fuzzy-shell-shawl"]],
+      ["Small birthday gifts under ₹300", ["octopus-keyring", "tulip-keyring", "cactus-keyring", "sunflower-earrings", "morpankh-earrings", "tulip-scrunchie", "bear-coasters-pair", "sakura-hair-clips", "star-bow-bag-charm", "mini-octopus-deskmate"]],
+      ["For someone extra special", ["rose-bag", "rose-bag-red", "garden-phone-bag", "midnight-sunflowers-phone-case", "fuzzy-shell-shawl"]],
     ],
     blocks: [
       ["h2", "How to choose a handmade birthday gift"],
@@ -83,16 +87,17 @@ export const COLLECTIONS = [
   },
   {
     slug: "gifts-for-her",
+    more: "More gifts for her",
     title: "Crochet Gifts for Her — Girlfriend, Sister, Mum & Best Friend",
     h1: "Crochet Gifts for Her",
     intro:
       "Handmade crochet gifts for girls and women: rose bags, bow phone cases, sakura and sunflower jewellery, scrunchies and " +
       "bouquets that never wilt. Made to order in her colours, with free gift wrapping.",
     groups: [
-      ["Bags and phone cases", ["rose-bag", "garden-phone-bag", "cherry-bow-phone-case", "pinteresty-phone-case"]],
-      ["Jewellery and hair", ["sakura-earrings", "sunflower-earrings-choker-set", "cherry-blossom-ring-bracelet", "aurora-headband-choker", "sunflower-clips-headband-set", "tulip-scrunchie", "two-in-one-bandana", "pearl-noir-earrings"]],
+      ["Bags and phone cases", ["rose-bag", "rose-bag-red", "garden-phone-bag", "cherry-bow-phone-case", "pinteresty-phone-case"]],
+      ["Jewellery and hair", ["sakura-earrings", "sunflower-earrings-choker-set", "cherry-blossom-ring-bracelet", "aurora-headband-choker", "sunflower-clips-headband-set", "tulip-scrunchie", "two-in-one-bandana", "pearl-noir-earrings", "morpankh-earrings"]],
       ["Flowers and little luxuries", ["forever-flowers-bouquet", "two-tulip-bouquet", "daisy-lace-top", "fuzzy-shell-shawl"]],
-      ["Small gifts for friends", ["tulip-bagcharm", "bow-hairclip", "card-wallet", "tomato-drawstring-pouch"]],
+      ["Small gifts for friends", ["tulip-bagcharm", "cactus-keyring", "bow-hairclip", "card-wallet", "tomato-drawstring-pouch"]],
     ],
     blocks: [
       ["h2", "Gift ideas by who she is"],
@@ -114,6 +119,7 @@ export const COLLECTIONS = [
   },
   {
     slug: "gifts-for-him",
+    more: "More gifts for him",
     title: "Crochet Gifts for Him — Boyfriend, Husband, Brother & Dad",
     h1: "Crochet Gifts for Him",
     intro:
@@ -121,7 +127,7 @@ export const COLLECTIONS = [
       "buddies and coasters. Handmade to order in his colours and wrapped free.",
     groups: [
       ["To wear", ["crochet-beanie", "crochet-cap", "handmade-winter-muffler", "wrist-warmers"]],
-      ["For his desk, bag and car", ["spiderman-earbuds-case", "narutomaki-cable-organiser", "musical-note-charm", "hanuman-ji-car-hanging", "specs-case", "sunflower-pot", "mini-octopus-deskmate", "mini-luffy-hat"]],
+      ["For his desk, bag and car", ["spiderman-earbuds-case", "narutomaki-cable-organiser", "musical-note-charm", "cactus-keyring", "hanuman-ji-car-hanging", "specs-case", "sunflower-pot", "mini-octopus-deskmate", "mini-luffy-hat"]],
       ["For chai, coffee and books", ["crochet-coaster", "bear-coasters-pair", "fruit-coasters", "morpankh-bookmark"]],
     ],
     blocks: [
@@ -286,15 +292,35 @@ export const GIFT_HUB = {
   ],
 };
 
+// What was ticked in the admin panel is kept in the tags of the piece. Without
+// such a tag, the lists and rules above decide.
+const added = (slug) => `gift:${slug}`;
+const removed = (slug) => `no-gift:${slug}`;
+const hasTag = (p, tag) => Boolean(p.tags?.includes(tag));
+const byRule = (c, p) => c.groups.some(([, slugs, also]) => slugs.includes(p.slug) || Boolean(also?.(p)));
+
+/** The pages a piece can be added to by hand (the one under ₹500 goes by price). */
+export const GIFT_PAGES = COLLECTIONS.filter((c) => c.slug !== "gifts-under-500");
+export const onGiftPage = (c, p) => hasTag(p, added(c.slug)) || (byRule(c, p) && !hasTag(p, removed(c.slug)));
+/** The tags of a piece after it was added to a page (on) or taken off it. */
+export function giftTags(c, p, on) {
+  const tags = (p.tags || []).filter((t) => t !== added(c.slug) && t !== removed(c.slug));
+  return on === byRule(c, p) ? tags : [...tags, on ? added(c.slug) : removed(c.slug)];
+}
+
 /** The pieces on a collection page, grouped, without repeats. */
-export function collectionGroups(collection, products) {
+export function collectionGroups(collection, all) {
+  const { slug, more = null } = collection;
   const seen = new Set();
+  const products = all.filter((p) => !hasTag(p, removed(slug)));
   const bySlug = new Map(products.map((p) => [p.slug, p]));
-  return collection.groups
+  const byHand = products.filter((p) => hasTag(p, added(slug)));
+  const groups = collection.groups.some(([title]) => title === more) ? collection.groups : [...collection.groups, [more, []]];
+  return groups
     .map(([title, slugs, also, limit = 24]) => {
       const listed = slugs.map((s) => bySlug.get(s)).filter(Boolean);
       const extra = also ? products.filter((p) => also(p) && !slugs.includes(p.slug)) : [];
-      const items = [...listed, ...extra].filter((p) => !seen.has(p.slug)).slice(0, limit);
+      const items = [...new Set([...listed, ...(title === more ? byHand : []), ...extra])].filter((p) => !seen.has(p.slug)).slice(0, limit);
       items.forEach((p) => seen.add(p.slug));
       return { title, products: items };
     })
