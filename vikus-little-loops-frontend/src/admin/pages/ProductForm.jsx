@@ -11,6 +11,7 @@ import { ChoiceLists } from "@/admin/components/ChoiceLists";
 import { Photos, UploadBox, toFront, useUpload, without } from "@/admin/components/Photos";
 import { GIFT_PAGES, giftTags, onGiftPage } from "@/content/collections";
 import { priceRange } from "@/lib/blocks";
+import { OWN_ABOUT, aboutText } from "@/lib/productInfo";
 import { GIFTS, productDescription, productTitle } from "@/lib/seoContent";
 
 export default function ProductForm({ slug }) {
@@ -30,13 +31,15 @@ export default function ProductForm({ slug }) {
 
 // ---------------------------------------------------------------- what the form edits, and what is sent
 const FLAGS = ["is_published", "is_featured", "is_new_arrival", "is_best_seller", "is_trending"];
-const TEXTS = ["name", "slug", "short_description", "long_description", "sku", "material", "weight", "dimensions", "care_instructions"];
+const TEXTS = ["name", "slug", "short_description", "sku", "material", "weight", "dimensions", "care_instructions"];
 const number = (n) => (Number(n) ? String(Number(n)) : "");
 
 const toForm = (p = { is_published: true }) => ({
   ...Object.fromEntries(TEXTS.map((key) => [key, p[key] || ""])),
   ...Object.fromEntries(FLAGS.map((key) => [key, Boolean(p[key])])),
   ...toLists(p), // sizes, colours and other choices
+  about: aboutText(p),
+  stored: { about: aboutText(p), long: p.long_description || null }, // as it was
   price: number(p.price),
   discount_percent: number(p.discount_percent),
   stock: p.stock === undefined ? "" : String(Math.max(0, p.stock)),
@@ -46,15 +49,17 @@ const toForm = (p = { is_published: true }) => ({
   details: (p.details || []).map((d) => ({ ...d, key: newKey() })),
 });
 
+const aboutChanged = ({ about, stored }) => about.trim() !== stored.about.trim();
 const toPayload = (form) => ({
   ...Object.fromEntries(TEXTS.map((key) => [key, form[key].trim() || null])),
   ...Object.fromEntries(FLAGS.map((key) => [key, form[key]])),
   ...fromLists(form), // the price too
+  long_description: aboutChanged(form) ? form.about.trim() || null : form.stored.long,
   slug: slugify(form.slug || form.name),
   discount_percent: Number(form.discount_percent),
   stock: Number(form.stock),
   category_id: Number(form.category_id) || null,
-  tags: form.tags,
+  tags: aboutChanged(form) ? [...form.tags.filter((t) => t !== OWN_ABOUT), OWN_ABOUT] : form.tags,
   images: form.images.map((im, i) => ({ url: im.url, public_id: im.public_id || null, alt_text: im.alt_text || null, is_primary: i === 0, sort_order: i })),
   details: form.details.map((d) => ({ label: d.label.trim(), value: d.value.trim() })),
 });
@@ -100,7 +105,7 @@ function Form({ product }) {
   const choices = data.options.length > 0;
   const priced = pricedList(form.lists);
   const [low, high] = priceRange(data);
-  const piece = { ...data, category: categories.data?.find((c) => c.id === data.category_id) || product?.category };
+  const piece = { ...data, tags: form.tags, category: categories.data?.find((c) => c.id === data.category_id) || product?.category };
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
@@ -109,7 +114,15 @@ function Form({ product }) {
           <Panel className="space-y-4">
             <Field label="Name"><Input {...box("name")} required maxLength={200} autoFocus={!product} /></Field>
             <Field label="Short text" hint="One or two sentences, shown next to the photo"><Area rows={2} maxLength={400} {...box("short_description")} /></Field>
-            <Field label="Longer text" hint="Shown under “About this piece”. An empty line starts a new paragraph."><Area rows={6} {...box("long_description")} /></Field>
+            <Field
+              label="About this piece"
+              hint={<>
+                The whole text lower down on the page. Every new line is a new paragraph, and ## in front of a line makes it a small heading.
+                {/\]\(/.test(form.about) && " [Words](address) is a link."}
+                {/\{[a-z0-9-]+\^?\}/.test(form.about) && " {name-of-a-piece} turns into its price today."}
+                {product && " A line like “Make it a set”, with today's prices, is added by itself."}
+              </>}
+            ><Area rows={12} {...box("about")} /></Field>
           </Panel>
 
           <Panel>
