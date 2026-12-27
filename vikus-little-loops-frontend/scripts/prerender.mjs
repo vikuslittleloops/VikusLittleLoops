@@ -27,6 +27,7 @@ import {
   categoryPath, crochetName, footerColumns, giftPath, guidePath, productDescription, productText, productTitle,
 } from "../src/lib/seoContent.js";
 import { blocksHtml, esc, linkTiles, money, pageHeader, photoOf, plain, plainFaqs } from "../src/lib/blocks.js";
+import { chooseText, choicesOf, priceFor, priceNote } from "../src/lib/choices.js";
 import { gallery, img, photo, productView } from "../src/lib/format.js";
 import { COURIER_DAYS, DELIVERY_CHARGE, FREE_DELIVERY_FROM, MAKING_DAYS, aboutHtml, factsHtml, moreLinksHtml, relatedPieces } from "../src/lib/productInfo.js";
 import { CATEGORY_CONTENT } from "../src/content/categories.js";
@@ -36,7 +37,7 @@ import { HOME_BLOCKS, HOME_FAQS, categoryTiles, giftTiles, guideTiles, heroText,
 import { ABOUT, CUSTOM, RETURNS, returnsNote } from "../src/content/pages.js";
 import { PRODUCT_COPY } from "../src/content/products.js";
 import { ADMIN_HEAD } from "../src/admin/theme.js";
-import { googleFeed, llmsTxt, optionPrices, sitemapXml } from "./feeds.mjs";
+import { googleFeed, googlePicks, llmsTxt, sitemapXml } from "./feeds.mjs";
 
 const DIST = join(dirname(fileURLToPath(import.meta.url)), "..", "dist");
 const envApi = process.env.VITE_API_URL || "";
@@ -232,15 +233,14 @@ function productCards(products, grid = SHOP_GRID) {
   const btn = "flex h-9 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full text-[0.78rem] font-semibold sm:h-11 sm:text-sm";
   return `<ul class="${grid}">${products.map((raw) => {
     const p = productView(raw);
-    const opts = (raw.variants || []).filter((v) => v.variant_name);
-    const labels = [...new Set(opts.map((v) => v.color_label).filter(Boolean))];
+    const { lists } = choicesOf(raw);
     const out = p.stock === 0;
     const href = `/product/${esc(p.slug)}`;
     const sale = p.badge?.includes("%");
     return `<li class="h-full rounded-xl2 border-[3px] border-white bg-white shadow-[0_6px_0_0_#FFC9DC] ring-1 ring-blush-200"><div class="relative flex h-full flex-col overflow-hidden rounded-[24px] bg-ivory">
 <a href="${href}" class="block"><div class="relative m-2 overflow-hidden rounded-[20px] bg-gradient-to-br ${p.gradient}" style="aspect-ratio:4/5">${p.image ? `<img src="${esc(p.image)}" alt="Handmade crochet ${esc(p.name)}" loading="lazy" fetchpriority="low" decoding="async" class="h-full w-full object-cover" />` : `<div class="absolute inset-0 grid place-items-center text-[4.4rem]">${esc(p.emoji)}</div>`}${p.badge ? `<span class="absolute left-3 top-3 z-10 -rotate-6 rounded-full border-2 border-white px-3 py-1 font-display text-[0.72rem] font-semibold shadow-sticker ${sale ? "bg-butter text-ink" : "bg-blush-400 text-white"}">${sale ? "✦" : "♡"} ${esc(p.badge)}</span>` : ""}</div></a>
-<div class="flex flex-1 flex-col px-3 pb-3.5 pt-2 sm:px-5 sm:pb-5 sm:pt-3"><p class="text-[0.6rem] uppercase tracking-[0.14em] text-olive-deep sm:text-[0.68rem] sm:tracking-[0.16em]">${esc(p.categoryName)}</p><h3 class="mt-1 font-display text-[0.85rem] font-medium leading-snug sm:mt-1.5 sm:text-xl"><a href="${href}">${esc(p.name)}</a></h3><div class="mt-1 font-serif text-base font-semibold sm:mt-2 sm:text-2xl">${opts.length ? '<span class="mr-1 text-xs font-normal text-ink-soft sm:text-sm">From</span>' : ""}${money(p.displayPrice)}${p.oldPrice && !opts.length ? `<span class="ml-1.5 text-xs font-normal text-warmgray line-through sm:ml-2 sm:text-base">${money(p.oldPrice)}</span>` : ""}</div>
-<div class="mt-auto flex flex-col gap-2 pt-3 sm:gap-2.5 sm:pt-4"><span class="${btn} border-[1.5px] border-blush-400 bg-white text-blush-700">${out ? "Sold out" : opts.length ? `Choose ${esc((labels.length === 1 ? labels[0] : "option").toLowerCase())}` : "Add to cart"}</span>${out ? "" : `<span class="${btn} bg-blush-500 text-white">Buy it now</span>`}</div></div></div></li>`;
+<div class="flex flex-1 flex-col px-3 pb-3.5 pt-2 sm:px-5 sm:pb-5 sm:pt-3"><p class="text-[0.6rem] uppercase tracking-[0.14em] text-olive-deep sm:text-[0.68rem] sm:tracking-[0.16em]">${esc(p.categoryName)}</p><h3 class="mt-1 font-display text-[0.85rem] font-medium leading-snug sm:mt-1.5 sm:text-xl"><a href="${href}">${esc(p.name)}</a></h3><div class="mt-1 font-serif text-base font-semibold sm:mt-2 sm:text-2xl">${p.priceVaries ? '<span class="mr-1 text-xs font-normal text-ink-soft sm:text-sm">From</span>' : ""}${money(p.displayPrice)}${p.oldPrice ? `<span class="ml-1.5 text-xs font-normal text-warmgray line-through sm:ml-2 sm:text-base">${money(p.oldPrice)}</span>` : ""}</div>
+<div class="mt-auto flex flex-col gap-2 pt-3 sm:gap-2.5 sm:pt-4"><span class="${btn} border-[1.5px] border-blush-400 bg-white text-blush-700">${out ? "Sold out" : lists.length ? esc(chooseText(lists)) : "Add to cart"}</span>${out ? "" : `<span class="${btn} bg-blush-500 text-white">Buy it now</span>`}</div></div></div></li>`;
   }).join("")}</ul>`;
 }
 
@@ -299,8 +299,7 @@ const guide = (blocks, faqs, products, faqTitle = "Questions people ask") =>
 function productLd(p, cat) {
   const name = crochetName(p.name);
   const url = `${SITE_URL}/product/${p.slug}`;
-  const opts = (p.variants || []).filter((v) => v.variant_name);
-  const prices = optionPrices(p);
+  const { lists, combos } = choicesOf(p);
   const images = gallery(p).map(abs);
   const offer = (price, link) => ({
     "@type": "Offer", price, priceCurrency: "INR", url: link,
@@ -330,17 +329,16 @@ function productLd(p, cat) {
     category: cat ? `Handmade Crochet > ${cat.name}` : "Handmade Crochet",
     ...(p.material && !/^handmade crochet$/i.test(p.material.trim()) ? { material: p.material } : {}),
   };
-  if (!opts.length) return { "@type": "Product", sku: p.sku || p.slug, ...base, offers: offer(prices[0], url) };
+  if (!combos.length) return { "@type": "Product", sku: p.sku || p.slug, ...base, offers: offer(priceFor(p).price, url) };
 
-  // Sold in options: one group, with every option as its own product.
-  const label = opts.map((v) => v.color_label).find(Boolean) || "";
-  const varies = /colou?r/i.test(label) ? "color" : /size|flower|number|pack|count/i.test(label) ? "size" : "pattern";
+  // Comes in sizes, colours, ...: one group, with every combination as its own product.
   return {
-    "@type": "ProductGroup", productGroupID: p.sku || p.slug, ...base, variesBy: [`https://schema.org/${varies}`],
-    hasVariant: opts.map((v, i) => ({
+    "@type": "ProductGroup", productGroupID: p.sku || p.slug, ...base,
+    variesBy: Object.keys(googlePicks(lists, combos[0].picks)).map((key) => `https://schema.org/${key}`),
+    hasVariant: combos.map((v) => ({
       "@type": "Product", sku: `${p.slug}-${v.id}`, name: `${name}, ${v.variant_name}`, description: base.description,
       ...(v.image_url || images[0] ? { image: v.image_url ? abs(photo(v.image_url, 800)) : images[0] } : {}),
-      [varies]: v.variant_name, offers: offer(prices[i], `${url}?option=${v.id}`),
+      ...googlePicks(lists, v.picks), offers: offer(v.price, `${url}?option=${v.id}`),
     })),
   };
 }
@@ -348,13 +346,11 @@ function productLd(p, cat) {
 // ---------------------------------------------------------------- pages
 function productPage(p, products, categories) {
   const cat = p.category || categories.find((c) => c.id === p.category_id);
-  const prices = optionPrices(p);
-  const low = Math.min(...prices);
-  const opts = (p.variants || []).filter((v) => v.variant_name);
-  const label = [...new Set(opts.map((v) => v.color_label).filter(Boolean))][0] || "Option";
+  const choices = choicesOf(p);
   const path = `/product/${p.slug}`;
   const name = crochetName(p.name);
   const view = productView(p);
+  const low = view.displayPrice;
   const photos = gallery(p);
   const out = p.stock === 0;
   const related = relatedPieces(p, products);
@@ -367,10 +363,14 @@ function productPage(p, products, categories) {
 ${photos.length > 1 ? `<div class="relative lg:w-20 lg:shrink-0"><div class="flex [scrollbar-width:thin] gap-3 overflow-x-auto lg:absolute lg:inset-0 lg:flex-col lg:overflow-y-auto">${gallery(p, 480).map((u, i) => `<span class="aspect-[4/5] w-16 shrink-0 overflow-hidden rounded-xl border-2 lg:w-full ${i ? "border-transparent opacity-70" : "border-blush-500"}"><img src="${esc(u)}" alt="${esc(p.name)} — photo ${i + 1}" loading="lazy" decoding="async" class="h-full w-full object-cover" /></span>`).join("")}</div></div>` : ""}</div>
 <div class="lg:row-span-2"><p class="${EYEBROW}">${esc(cat?.name || "Handmade")}</p>
 <h1 class="heading-display mt-2 text-[clamp(1.9rem,4vw,3rem)] leading-tight">${esc(name)}</h1>
-<div class="mt-4 font-serif text-3xl font-semibold">${opts.length ? '<span class="mr-2 text-lg font-normal text-ink-soft">From</span>' : ""}${money(low)}${view.oldPrice && !opts.length ? `<span class="ml-3 text-xl font-normal text-warmgray line-through">${money(view.oldPrice)}</span>` : ""}</div>
+<div class="mt-4 font-serif text-3xl font-semibold">${view.priceVaries ? '<span class="mr-2 text-lg font-normal text-ink-soft">From</span>' : ""}${money(low)}${view.oldPrice ? `<span class="ml-3 text-xl font-normal text-warmgray line-through">${money(view.oldPrice)}</span>` : ""}</div>
 <p class="mt-3 text-sm">${out ? '<span class="text-blush-700">Currently sold out</span>' : p.stock <= 3 ? `<span class="text-blush-700">Only ${p.stock} left</span>` : '<span class="text-olive-deep">✓ Taking orders now, made just for you</span>'}</p>
 ${p.short_description ? `<p class="mt-4 max-w-md font-serif text-lg text-ink-soft">${esc(p.short_description)}</p>` : ""}
-${opts.length ? `<div class="mt-6"><p class="mb-3 text-[0.72rem] uppercase tracking-[0.18em] text-ink-soft">${esc(label)}<span class="ml-2 normal-case tracking-normal text-ink-soft">— please choose one</span></p><div class="flex flex-wrap gap-2 rounded-2xl">${opts.map((v, i) => `<span class="flex items-center gap-2 rounded-full border border-blush-200/60 bg-white/60 px-4 py-2.5 text-sm text-ink">${v.image_url ? `<img src="${esc(photo(v.image_url))}" alt="" loading="lazy" decoding="async" class="h-6 w-6 rounded-full border border-blush-200/60 object-cover" />` : ""}<span>${esc(v.variant_name)}</span><span class="text-xs text-ink-soft">${money(prices[i])}</span></span>`).join("")}</div></div>` : ""}
+${choices.lists.map((list, at) => `<div class="mt-6"><p class="mb-3 text-[0.72rem] uppercase tracking-[0.18em] text-ink-soft">${esc(list.name)}<span class="ml-2 normal-case tracking-normal text-ink-soft">— please choose one</span></p><div class="flex flex-wrap gap-2 rounded-2xl">${list.values.map((v) => {
+    const note = priceNote(choices, at, v);
+    const dot = v.hex ? `<span class="h-5 w-5 rounded-full border border-ink/15" style="background:${esc(v.hex)}"></span>` : v.image_url ? `<img src="${esc(photo(v.image_url))}" alt="" loading="lazy" decoding="async" class="h-6 w-6 rounded-full border border-blush-200/60 object-cover" />` : "";
+    return `<span class="flex items-center gap-2 rounded-full border border-blush-200/60 bg-white/60 px-4 py-2.5 text-sm text-ink">${dot}<span>${esc(v.name)}</span>${note ? `<span class="text-xs text-ink-soft">${note}</span>` : ""}</span>`;
+  }).join("")}</div></div>`).join("")}
 <div class="mt-7 flex items-center gap-4" aria-hidden="true"><div class="flex items-center rounded-full border border-blush-300/60 bg-white/60"><span class="${round}">−</span><span class="w-8 text-center">1</span><span class="${round}">+</span></div><span class="font-serif text-lg text-ink-soft">${money(low)}</span></div>
 <div class="mt-7 flex flex-wrap items-center gap-3"><span class="${BTN} px-10 py-4 text-[1.08rem] ${PRIMARY} flex-1 justify-center whitespace-nowrap max-sm:px-4 sm:flex-none ${out ? "opacity-50" : ""}">${out ? "Sold Out" : "Add to Cart"}</span><span class="flex-1 rounded-full border border-blush-300/60 bg-white/60 px-5 py-4 text-center text-[0.84rem] uppercase tracking-[0.12em] text-ink sm:flex-none sm:px-7 ${out ? "opacity-50" : ""}">Buy Now</span><span class="grid h-14 w-14 shrink-0 place-items-center rounded-full border border-blush-300/60 bg-white/60 text-ink-soft" aria-hidden="true">${ICONS.heart}</span></div>
 <div class="mt-7 border-t border-blush-200/50 pt-6">${factsHtml(p, low)}</div></div>

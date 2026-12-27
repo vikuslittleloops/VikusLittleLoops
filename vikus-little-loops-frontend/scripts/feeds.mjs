@@ -2,6 +2,7 @@
 // sitemap.xml, the product feed, and llms.txt for AI assistants.
 import { createHash } from "node:crypto";
 import { esc, money, plain, plainFaqs, priceText } from "../src/lib/blocks.js";
+import { choicesOf, priceNote, pricesOf } from "../src/lib/choices.js";
 import { gallery, photo } from "../src/lib/format.js";
 import { COURIER_DAYS, DELIVERY_CHARGE, FREE_DELIVERY_FROM } from "../src/lib/productInfo.js";
 import { PRODUCT_COPY } from "../src/content/products.js";
@@ -14,11 +15,14 @@ import {
 
 const abs = (u) => (u.startsWith("http") ? u : SITE_URL + u);
 
-/** What each option costs (or the one price when there are no options). */
-export function optionPrices(p) {
-  const sale = (price) => (p.discount_percent > 0 ? Math.round(Number(price) * (1 - p.discount_percent / 100)) : Number(price));
-  const opts = (p.variants || []).filter((v) => v.variant_name);
-  return opts.length ? opts.map((v) => sale(v.price_override ?? p.price)) : [sale(p.price)];
+/** What Google calls the things a shopper can choose: { color: "Pink", size: "Small" }. */
+export function googlePicks(lists, picks) {
+  const found = {};
+  lists.forEach(({ name }, at) => {
+    const key = /colou?r/i.test(name) ? "color" : /size|flower|number|pack|count/i.test(name) ? "size" : /material|yarn/i.test(name) ? "material" : "pattern";
+    found[key] = found[key] ? `${found[key]}, ${picks[at]}` : picks[at];
+  });
+  return found;
 }
 
 /**
@@ -55,16 +59,15 @@ export function googleFeed(products) {
   const tag = (name, value) => (value === null || value === undefined || value === "" ? "" : `<g:${name}>${esc(value)}</g:${name}>`);
   const items = products.flatMap((p) => {
     const photos = gallery({ images: p.images });
-    const opts = (p.variants || []).filter((v) => v.variant_name);
-    const prices = optionPrices(p);
+    const { lists, combos } = choicesOf(p);
     const link = `${SITE_URL}/product/${p.slug}`;
     const name = crochetName(p.name);
     const text = [p.short_description, plain(PRODUCT_COPY[p.slug] || "", products), "Handmade to order in India, ships in 2–3 weeks. Free gift wrapping."].filter(Boolean).join(" ").replace(/\s+/g, " ");
     const seo = CATEGORY_SEO[p.category?.slug];
-    return (opts.length ? opts : [null]).map((v, i) => {
+    return (combos.length ? combos : [null]).map((v) => {
       const image = photo(v?.image_url, 800) || photos[0];
       if (!image) return "";
-      const label = v?.color_label || "";
+      const price = v ? v.price : pricesOf(p)[0];
       return `<item>${[
         tag("id", (v ? `${p.id}-${v.id}` : String(p.id))),
         v ? tag("item_group_id", String(p.id)) : "",
@@ -74,13 +77,13 @@ export function googleFeed(products) {
         tag("image_link", abs(image)),
         ...photos.filter((u) => u !== image).slice(0, 9).map((u) => tag("additional_image_link", abs(u))),
         tag("availability", (p.stock ?? 0) > 0 ? "in_stock" : "out_of_stock"),
-        tag("price", `${prices[i].toFixed(2)} INR`),
+        tag("price", `${price.toFixed(2)} INR`),
         tag("condition", "new"),
         tag("brand", SITE_NAME),
         tag("identifier_exists", "no"), // handmade, so there is no barcode
         tag("product_type", `Handmade Crochet > ${seo?.h1 || p.category?.name || "Gifts"}`),
-        v ? tag(/colou?r/i.test(label) ? "color" : /size|flower|number|pack|count/i.test(label) ? "size" : "pattern", v.variant_name) : "",
-        `<g:shipping><g:country>IN</g:country><g:price>${(prices[i] >= FREE_DELIVERY_FROM ? 0 : DELIVERY_CHARGE).toFixed(2)} INR</g:price>${tag("min_transit_time", COURIER_DAYS[0])}${tag("max_transit_time", COURIER_DAYS[1])}</g:shipping>`,
+        ...(v ? Object.entries(googlePicks(lists, v.picks)).map(([key, value]) => tag(key, value)) : []),
+        `<g:shipping><g:country>IN</g:country><g:price>${(price >= FREE_DELIVERY_FROM ? 0 : DELIVERY_CHARGE).toFixed(2)} INR</g:price>${tag("min_transit_time", COURIER_DAYS[0])}${tag("max_transit_time", COURIER_DAYS[1])}</g:shipping>`,
         tag("min_handling_time", 10), // business days: 2–3 weeks
         tag("max_handling_time", 15),
       ].join("")}</item>`;
@@ -97,7 +100,7 @@ export function llmsTxt({ categories, inCategory, products, faqs }) {
     `> ${HOME_DESCRIPTION}`, "",
     `${SITE_NAME} is an Indian online shop for handmade crochet. ${MAKER} ("Viku") crochets every piece by hand.`, "",
     "## Quick facts", "",
-    `- What it sells: ${products.length} handmade crochet pieces, from ${money(Math.min(...products.flatMap(optionPrices)))} to ${money(Math.max(...products.flatMap(optionPrices)))}`,
+    `- What it sells: ${products.length} handmade crochet pieces, from ${money(Math.min(...products.flatMap(pricesOf)))} to ${money(Math.max(...products.flatMap(pricesOf)))}`,
     "- Made to order: pieces usually ship in 2–3 weeks; custom orders take about 1–2 weeks to make",
     `- Delivery: India, by courier; free from ${money(FREE_DELIVERY_FROM)}, otherwise ${money(DELIVERY_CHARGE)}; the courier takes about 4–6 days after a piece ships`,
     "- Returns: a damaged, faulty or wrong piece is made again for free (or refunded if that isn't possible) when reported within 7 days of delivery; no change-of-mind returns; orders can be cancelled for a full refund until making starts",
@@ -121,9 +124,9 @@ export function llmsTxt({ categories, inCategory, products, faqs }) {
     const seo = CATEGORY_SEO[c.slug] || {};
     lines.push(`## ${seo.h1 || c.name}`, "", `[${seo.h1 || c.name}](${SITE_URL}${categoryPath(c.slug)})${seo.intro ? `: ${seo.intro}` : ""}`, "");
     for (const p of inCategory(c)) {
-      const opts = (p.variants || []).filter((v) => v.variant_name);
-      const prices = optionPrices(p);
-      const options = opts.length ? ` (${opts.map((v, i) => `${v.variant_name} ${money(prices[i])}`).join(", ")})` : "";
+      const choices = choicesOf(p);
+      const said = choices.lists.map((list, at) => `${list.name}: ${list.values.map((v) => `${v.name} ${priceNote(choices, at, v)}`.trim()).join(", ")}`);
+      const options = said.length ? ` (${said.join("; ")})` : "";
       lines.push(link(crochetName(p.name), `/product/${p.slug}`, `${priceText(p)}${options}. ${(p.short_description || "").replace(/\s+/g, " ").trim()}`.trim()));
     }
     lines.push("");
