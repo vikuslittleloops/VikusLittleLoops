@@ -1,6 +1,6 @@
 // Choosing, uploading and arranging photos.
 import { useState } from "react";
-import { FiStar, FiUploadCloud, FiX } from "react-icons/fi";
+import { FiImage, FiStar, FiUploadCloud, FiX } from "react-icons/fi";
 import { errText, uploadImage } from "@/admin/lib/adminApi";
 import { buttonClass, Thumb } from "@/admin/components/AdminUI";
 
@@ -25,38 +25,35 @@ export function useUpload(onPhoto, track) {
   return { ...state, busy: state.at > 0, upload };
 }
 
-/** Where photos are chosen. `compact`: only the button. */
-export function UploadBox({ up, multiple = true, hint, compact }) {
+/** Where photos are chosen. */
+export function UploadBox({ up, multiple = true, hint }) {
   const [over, setOver] = useState(false);
   const take = (list) => {
     const files = [...list].slice(0, multiple ? undefined : 1);
     if (files.length && !up.busy) up.upload(files);
   };
-  const button = (
-    <label className={`${buttonClass("soft")} ${up.busy ? "cursor-wait" : "cursor-pointer"}`}>
-      {up.busy ? <span role="status">{up.of > 1 ? `Uploading ${up.at} of ${up.of}…` : "Uploading…"}</span> : compact ? "Add a photo" : multiple ? "Choose photos" : "Choose a photo"}
-      <input
-        type="file"
-        accept="image/*"
-        multiple={multiple}
-        disabled={up.busy}
-        className="sr-only"
-        onChange={(e) => { take(e.target.files); e.target.value = ""; /* so the same photo can be chosen again */ }}
-      />
-    </label>
-  );
   return (
     <>
-      {compact ? button : <div
+      <div
         onDragOver={(e) => { e.preventDefault(); setOver(true); }}
         onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files); }}
         className={`grid place-items-center gap-2 rounded-xl border-2 border-dashed px-3 py-5 text-center ${over ? "border-accent bg-hover" : "border-field/60 bg-inset"}`}
       >
         <FiUploadCloud size={24} className="text-accent" aria-hidden="true" />
-        {button}
+        <label className={`${buttonClass("soft")} ${up.busy ? "cursor-wait" : "cursor-pointer"}`}>
+          {up.busy ? <span role="status">{up.of > 1 ? `Uploading ${up.at} of ${up.of}…` : "Uploading…"}</span> : multiple ? "Choose photos" : "Choose a photo"}
+          <input
+            type="file"
+            accept="image/*"
+            multiple={multiple}
+            disabled={up.busy}
+            className="sr-only"
+            onChange={(e) => { take(e.target.files); e.target.value = ""; /* so the same photo can be chosen again */ }}
+          />
+        </label>
         <p className="text-xs text-faint">{hint}<span className="hidden sm:inline">{hint ? " " : ""}You can also drop {multiple ? "photos" : "a photo"} here.</span></p>
-      </div>}
+      </div>
       {up.problems.length > 0 && (
         <ul role="alert" className="mt-2 space-y-1 text-sm text-bad">{up.problems.map((p) => <li key={p}>{p}</li>)}</ul>
       )}
@@ -82,6 +79,33 @@ export function Photos({ photos, onRemove, onFirst, names = [], size = "h-28 w-2
         </li>
       ))}
     </ul>
+  );
+}
+
+/** One small photo in a row of a form. Press it to choose or change the photo. */
+export function PhotoSpot({ label, url, up, onRemove }) {
+  return (
+    <span className="relative h-10 w-10 shrink-0">
+      <label
+        title={url ? "Change the photo" : "Add a photo"}
+        className={`grid h-10 w-10 cursor-pointer place-items-center overflow-hidden rounded-xl border text-muted hover:text-accent ${url ? "border-line" : "border-dashed border-field"}`}
+      >
+        {up.busy
+          ? <span role="status" aria-label="Uploading…" className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+          : url ? <Thumb src={url} className="h-full w-full" /> : <FiImage size={17} aria-hidden="true" />}
+        <input
+          type="file"
+          accept="image/*"
+          aria-label={`Photo of ${label}`}
+          disabled={up.busy}
+          className="sr-only"
+          onChange={(e) => { if (e.target.files.length) up.upload([...e.target.files]); e.target.value = ""; }}
+        />
+      </label>
+      {url && !up.busy && (
+        <button type="button" onClick={onRemove} aria-label={`Remove the photo of ${label}`} title="Remove the photo" className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full bg-black/70 text-white hover:bg-black"><FiX size={12} aria-hidden="true" /></button>
+      )}
+    </span>
   );
 }
 

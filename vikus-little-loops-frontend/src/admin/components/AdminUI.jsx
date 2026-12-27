@@ -1,7 +1,7 @@
 // The pieces every admin page is built from.
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
-import { FiAlertTriangle, FiCheck, FiMoon, FiSun, FiX } from "react-icons/fi";
+import { FiAlertTriangle, FiCheck, FiMoon, FiPlus, FiSun, FiX } from "react-icons/fi";
 import { errText } from "@/admin/lib/adminApi";
 import { setTheme } from "@/admin/theme";
 import { img } from "@/lib/format";
@@ -128,6 +128,18 @@ export function IconButton({ label, icon: Icon, look = "plain", className = "", 
     >
       <Icon size={16} aria-hidden="true" />
     </Tag>
+  );
+}
+
+/** A small button that adds something to a list. `dot`: shows this colour. `main`: the one for "something else". */
+export function Chip({ dot, main, children, ...rest }) {
+  return (
+    <button type="button" {...rest} className={`inline-flex min-h-[2.25rem] items-center gap-2 rounded-full border px-3 text-sm transition-colors ${main ? "border-transparent bg-accent/[0.12] font-medium text-accent hover:bg-accent/20" : "border-line text-body hover:bg-hover"}`}>
+      {dot
+        ? <span className="h-4 w-4 shrink-0 rounded-full border border-field" style={{ background: dot }} aria-hidden="true" />
+        : <FiPlus size={14} className="shrink-0 text-accent" aria-hidden="true" />}
+      {children}
+    </button>
   );
 }
 
