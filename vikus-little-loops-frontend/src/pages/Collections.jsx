@@ -42,7 +42,7 @@ function GiftPage({ c, products }) {
   const name = GIFTS.find((g) => g.slug === c.slug).name;
   return (
     <main className={PAGE}>
-      <Seo title={c.title} description={c.intro} url={giftPath(c.slug)} />
+      <Seo title={c.title} description={c.intro} image={c.share} url={giftPath(c.slug)} />
       <Html html={pageHeader({ trail: [["Home", "/"], ["Gift ideas", "/collections"], [name, ""]], eyebrow: "Handmade crochet", h1: c.h1, intro: c.intro })} />
       {groups.map((g, i) => (
         <section key={g.title || i} className={i ? "mt-14" : ""}>
