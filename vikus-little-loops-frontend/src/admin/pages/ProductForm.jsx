@@ -1,11 +1,13 @@
 import { useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FiExternalLink, FiPlus, FiSave, FiX } from "react-icons/fi";
+import { FiExternalLink, FiSave, FiX } from "react-icons/fi";
 import { createProduct, errText, getCategories, getProduct, updateProduct } from "@/admin/lib/adminApi";
+import { choicesProblem, fromLists, newKey, pricedList, toLists } from "@/admin/lib/choices";
 import { inr, slugify } from "@/admin/lib/format";
 import { useUnsaved } from "@/admin/lib/unsaved";
-import { Area, Button, Field, Heading, IconButton, Input, Loaded, PageTitle, Panel, Select, Toggle, notify } from "@/admin/components/AdminUI";
+import { Area, Button, Chip, Field, Heading, IconButton, Input, Loaded, PageTitle, Panel, Select, Toggle, notify } from "@/admin/components/AdminUI";
+import { ChoiceLists } from "@/admin/components/ChoiceLists";
 import { Photos, UploadBox, toFront, useUpload, without } from "@/admin/components/Photos";
 import { priceRange } from "@/lib/blocks";
 import { productDescription, productTitle } from "@/lib/seoContent";
@@ -33,35 +35,28 @@ const number = (n) => (Number(n) ? String(Number(n)) : "");
 const toForm = (p = { is_published: true }) => ({
   ...Object.fromEntries(TEXTS.map((key) => [key, p[key] || ""])),
   ...Object.fromEntries(FLAGS.map((key) => [key, Boolean(p[key])])),
+  ...toLists(p), // sizes, colours and other choices
   price: number(p.price),
   discount_percent: number(p.discount_percent),
   stock: p.stock === undefined ? "" : String(Math.max(0, p.stock)),
   category_id: String(p.category_id || ""),
   images: [...(p.images || [])].sort((a, b) => b.is_primary - a.is_primary), // the main photo first
-  options: (p.variants || []).map((v) => ({ ...v, key: v.id, price: number(v.price_override) })),
+  details: (p.details || []).map((d) => ({ ...d, key: newKey() })),
 });
 
-function toPayload(form) {
-  const empty = (key) => form[key].trim() || null;
-  const own = form.options.map((o) => Number(o.price));
-  return {
-    ...Object.fromEntries(TEXTS.map((key) => [key, empty(key)])),
-    ...Object.fromEntries(FLAGS.map((key) => [key, form[key]])),
-    slug: slugify(form.slug || form.name),
-    price: own.length && own.every(Boolean) ? Math.min(...own) : Number(form.price), // the shop sorts by this price
-    discount_percent: Number(form.discount_percent),
-    stock: Number(form.stock),
-    category_id: Number(form.category_id) || null,
-    images: form.images.map((im, i) => ({ url: im.url, public_id: im.public_id || null, alt_text: im.alt_text || null, is_primary: i === 0, sort_order: i })),
-    variants: form.options.map((o) => ({
-      ...(o.id && { id: o.id }), variant_name: o.variant_name.trim(), color_label: o.color_label?.trim() || null,
-      price_override: Number(o.price) || null, image_url: o.image_url || null, image_public_id: o.image_public_id || null,
-    })),
-  };
-}
+const toPayload = (form) => ({
+  ...Object.fromEntries(TEXTS.map((key) => [key, form[key].trim() || null])),
+  ...Object.fromEntries(FLAGS.map((key) => [key, form[key]])),
+  ...fromLists(form), // the price too
+  slug: slugify(form.slug || form.name),
+  discount_percent: Number(form.discount_percent),
+  stock: Number(form.stock),
+  category_id: Number(form.category_id) || null,
+  images: form.images.map((im, i) => ({ url: im.url, public_id: im.public_id || null, alt_text: im.alt_text || null, is_primary: i === 0, sort_order: i })),
+  details: form.details.map((d) => ({ label: d.label.trim(), value: d.value.trim() })),
+});
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-const optionsOf = (list) => list.map((v) => [v.variant_name, Number(v.price_override) || null, v.image_url || null].join("|")).sort();
 
 // ---------------------------------------------------------------- the form
 function Form({ product }) {
@@ -80,15 +75,17 @@ function Form({ product }) {
   const data = toPayload(form);
   const before = useMemo(() => toPayload(start), [start]);
   const changes = Object.fromEntries(Object.entries(data).filter(([key, value]) => !same(value, before[key])));
+  if (changes.options || changes.variants) Object.assign(changes, { options: data.options, variants: data.variants }); // they belong together
   const changed = !same(changes, {});
+  const problem = choicesProblem(form);
   useUnsaved(changed || uploads > 0);
 
   const save = useMutation({
     mutationFn: () => (product ? updateProduct(product.id, changes) : createProduct(data)),
     onSuccess: (saved) => {
       for (const key of ["admin-products", "admin-stats", "products", "product"]) qc.invalidateQueries({ queryKey: [key] });
-      if (changes.variants && !same(optionsOf(saved.variants), optionsOf(data.variants))) {
-        notify.error(`${saved.name} is saved, but not its options. They can be changed once the server has its latest update.`);
+      if (saved.details === undefined && (changes.variants || changes.details)) {
+        notify.error(`${saved.name} is saved, but the server needs its latest update before it can keep sizes, colours and extra details completely. Please check this piece again after that.`);
       } else {
         notify.ok(`${saved.name} is saved${saved.is_published ? "" : " and hidden from the shop"}.`);
       }
@@ -97,10 +94,8 @@ function Form({ product }) {
   });
 
   const photos = useUpload((photo) => set((f) => ({ images: [...f.images, photo] })), setUploads);
-  const setOption = (key, patch) => set((f) => ({ options: f.options.map((o) => (o.key === key ? { ...o, ...patch } : o)) }));
-  const addOption = () => set((f) => ({ options: [...f.options, { key: `new${Date.now()}`, variant_name: "", color_label: f.options[0]?.color_label || "", price: "", image_url: null, image_public_id: null }] }));
-  const labels = new Set(form.options.map((o) => o.color_label || ""));
-  const pricedByOptions = form.options.length > 0 && form.options.every((o) => Number(o.price));
+  const choices = data.options.length > 0;
+  const priced = pricedList(form.lists);
   const [low, high] = priceRange(data);
 
   return (
@@ -124,25 +119,17 @@ function Form({ product }) {
             />
           </Panel>
 
-          <Panel>
-            <Heading hint="Only if the shopper has to choose something, for example a size or a colour" action={<Button look="soft" icon={FiPlus} onClick={addOption}>Add an option</Button>}>Options</Heading>
-            {form.options.length > 0 && (
-              <>
-                <Field label="What does the shopper choose?" className="mb-4 sm:max-w-xs">
-                  <Input
-                    maxLength={80}
-                    placeholder={labels.size > 1 ? "Different for each option" : "Size, Colour, Design…"}
-                    value={labels.size > 1 ? "" : [...labels][0]}
-                    onChange={(color_label) => set((f) => ({ options: f.options.map((o) => ({ ...o, color_label })) }))}
-                  />
-                </Field>
-                <ul className="space-y-3">
-                  {form.options.map((o, i) => (
-                    <Option key={o.key} n={i + 1} option={o} price={form.price} change={(patch) => setOption(o.key, patch)} remove={() => set((f) => ({ options: f.options.filter((x) => x.key !== o.key) }))} track={setUploads} />
-                  ))}
-                </ul>
-              </>
-            )}
+          <ChoiceLists form={form} set={set} track={setUploads} />
+
+          <Panel className="space-y-4">
+            <Heading hint="Shown next to the photo. All of these can stay empty.">Details</Heading>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Field label="Material"><Input maxLength={160} placeholder="Cotton yarn" {...box("material")} /></Field>
+              <Field label="Measurements"><Input maxLength={120} placeholder="25 × 20 cm" {...box("dimensions")} /></Field>
+              <Field label="Weight"><Input maxLength={60} placeholder="120 g" {...box("weight")} /></Field>
+            </div>
+            <Field label="Care"><Area rows={2} {...box("care_instructions")} /></Field>
+            <MoreDetails details={form.details} set={set} />
           </Panel>
         </div>
 
@@ -150,18 +137,19 @@ function Form({ product }) {
           <Panel className="space-y-4">
             <Toggle label="Show in the shop" hint="When this is off, its page says “Coming to the shop very soon”" checked={form.is_published} onChange={(is_published) => set({ is_published })} />
             <div className="grid grid-cols-2 items-start gap-4">
-              {pricedByOptions
-                ? <div><p className="mb-1.5 text-[0.8rem] font-semibold text-muted">Price</p><p className="py-2.5 text-sm">Each option has its own price.</p></div>
-                : <Field label="Price (₹)" hint={form.options.length > 0 && "For options without their own price"}><Input type="number" min="1" step="0.01" required={form.is_published} {...box("price")} /></Field>}
+              {priced
+                ? <div><p className="mb-1.5 text-[0.8rem] font-semibold text-muted">Price</p><p className="py-2.5 text-sm">Each {priced.kind === "other" ? "option" : priced.kind} has its own price.</p></div>
+                : <Field label="Price (₹)" hint={choices && "The normal price"}><Input type="number" min="1" step="0.01" required={form.is_published} {...box("price")} /></Field>}
               <Field label="Discount (%)" hint="Empty: no discount"><Input type="number" min="0" max="99" step="1" {...box("discount_percent")} /></Field>
             </div>
-            {(data.discount_percent > 0 || pricedByOptions) && low > 0 && (
+            {(data.discount_percent > 0 || low < high || priced) && low > 0 && (
               <p className="rounded-xl bg-inset px-3.5 py-2.5 text-sm">Shoppers pay {inr(low)}{high > low && ` to ${inr(high)}`}{data.discount_percent > 0 && low === high && ` instead of ${inr(data.price)}`}.</p>
             )}
             <div className="grid grid-cols-2 items-start gap-4">
-              <Field label="How many do you have?" hint={form.options.length ? "All options together. 0: sold out" : "0: sold out"}><Input type="number" min="0" step="1" required {...box("stock")} /></Field>
+              <Field label="How many do you have?" hint={choices ? "All sizes, colours and so on together. 0: sold out" : "0: sold out"}><Input type="number" min="0" step="1" required {...box("stock")} /></Field>
               <Field label="Category"><Select {...box("category_id")} options={[["", "No category"], ...(categories.data || (product?.category ? [product.category] : [])).map((c) => [c.id, c.name])]} /></Field>
             </div>
+            <Field label="SKU" hint="Your own number for this piece. It can stay empty."><Input maxLength={80} {...box("sku")} /></Field>
           </Panel>
 
           <Panel>
@@ -170,17 +158,6 @@ function Form({ product }) {
             <Toggle label="Best seller" hint="Also shown in “Viku's picks” on the homepage" checked={form.is_best_seller} onChange={(is_best_seller) => set({ is_best_seller })} />
             <Toggle label="Trending" checked={form.is_trending} onChange={(is_trending) => set({ is_trending })} />
             <Toggle label="Featured" hint="Comes first in the shop" checked={form.is_featured} onChange={(is_featured) => set({ is_featured })} />
-          </Panel>
-
-          <Panel className="space-y-4">
-            <Heading hint="All of these can stay empty">Details</Heading>
-            <Field label="Care"><Area rows={2} {...box("care_instructions")} /></Field>
-            <Field label="Material"><Input maxLength={160} {...box("material")} /></Field>
-            <div className="grid grid-cols-2 gap-4">
-              <Field label="Size"><Input maxLength={120} placeholder="25 × 20 cm" {...box("dimensions")} /></Field>
-              <Field label="Weight"><Input maxLength={60} placeholder="120 g" {...box("weight")} /></Field>
-            </div>
-            <Field label="SKU" hint="Your own number for this piece"><Input maxLength={80} {...box("sku")} /></Field>
           </Panel>
 
           <Panel className="space-y-4">
@@ -198,9 +175,9 @@ function Form({ product }) {
       </div>
 
       <div className="sticky bottom-0 z-30 -mx-4 mt-6 border-t border-line bg-page/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
-        {save.isError && <p role="alert" className="mb-3 text-sm text-bad">{errText(save.error)}</p>}
+        {(problem || save.isError) && <p role="alert" className="mb-3 text-sm text-bad">{problem || errText(save.error)}</p>}
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" icon={FiSave} busy={save.isPending} disabled={!changed || uploads > 0}>{save.isPending ? "Saving…" : product ? "Save" : "Add product"}</Button>
+          <Button type="submit" icon={FiSave} busy={save.isPending} disabled={!changed || uploads > 0 || Boolean(problem)}>{save.isPending ? "Saving…" : product ? "Save" : "Add product"}</Button>
           <Button look="plain" to={back}>Cancel</Button>
           <span role="status" className="text-sm text-warn">{uploads > 0 ? "A photo is still uploading…" : changed && !save.isPending ? "Not saved yet" : ""}</span>
         </div>
@@ -209,22 +186,31 @@ function Form({ product }) {
   );
 }
 
-function Option({ option: o, n, price, change, remove, track }) {
-  const up = useUpload((photo) => change({ image_url: photo.url, image_public_id: photo.public_id }), track);
+const IDEAS = ["Yarn", "Lining", "Closure", "What you get"];
+
+/** Any other fact about the piece: a name and its text. */
+function MoreDetails({ details, set }) {
+  const add = (label = "") => set((f) => ({ details: [...f.details, { key: newKey(), label, value: "" }] }));
+  const change = (key, patch) => set((f) => ({ details: f.details.map((d) => (d.key === key ? { ...d, ...patch } : d)) }));
+  const taken = details.map((d) => d.label.trim().toLowerCase());
   return (
-    <li className="rounded-xl border border-line p-4">
-      <div className="flex items-start gap-3">
-        <div className="grid min-w-0 flex-1 gap-3 sm:grid-cols-[1fr_9rem]">
-          <Field label={`Option ${n}`}><Input value={o.variant_name} onChange={(variant_name) => change({ variant_name })} required maxLength={200} placeholder="for example Small" /></Field>
-          <Field label="Price (₹)"><Input type="number" min="1" step="0.01" value={o.price} onChange={(value) => change({ price: value })} placeholder={Number(price) ? `Same (${Number(price)})` : ""} /></Field>
-        </div>
-        <IconButton label={`Remove option ${n}`} icon={FiX} onClick={remove} className="mt-6" />
+    <div>
+      <p className="mb-1.5 text-[0.8rem] font-semibold text-muted">More details</p>
+      {details.length > 0 && (
+        <ul className="mb-3 space-y-4 sm:space-y-2">
+          {details.map((d) => (
+            <li key={d.key} className="grid grid-cols-[1fr_auto] gap-2 sm:grid-cols-[11rem_1fr_auto]">
+              <Input aria-label="Name of this detail" value={d.label} onChange={(label) => change(d.key, { label })} required maxLength={60} autoFocus={!d.label} placeholder="for example Lining" />
+              <Input aria-label={`Text for ${d.label.trim() || "this detail"}`} value={d.value} onChange={(value) => change(d.key, { value })} required maxLength={500} autoFocus={Boolean(d.label) && !d.value} placeholder="for example Soft cotton inside" className="order-1 col-span-2 sm:order-none sm:col-span-1" />
+              <IconButton label={`Remove ${d.label.trim() || "this detail"}`} icon={FiX} onClick={() => set((f) => ({ details: f.details.filter((x) => x.key !== d.key) }))} />
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="flex flex-wrap gap-2">
+        {IDEAS.filter((idea) => !taken.includes(idea.toLowerCase())).map((idea) => <Chip key={idea} onClick={() => add(idea)}>{idea}</Chip>)}
+        <Chip main onClick={() => add()}>Another detail</Chip>
       </div>
-      <div className="mt-3">
-        {o.image_url
-          ? <Photos photos={[o.image_url]} size="h-20 w-20" className="" onRemove={() => change({ image_url: null, image_public_id: null })} />
-          : <UploadBox compact up={up} multiple={false} />}
-      </div>
-    </li>
+    </div>
   );
 }
