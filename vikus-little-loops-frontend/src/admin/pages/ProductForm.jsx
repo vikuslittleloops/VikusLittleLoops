@@ -9,8 +9,9 @@ import { useUnsaved } from "@/admin/lib/unsaved";
 import { Area, Button, Chip, Field, Heading, IconButton, Input, Loaded, PageTitle, Panel, Select, Toggle, notify } from "@/admin/components/AdminUI";
 import { ChoiceLists } from "@/admin/components/ChoiceLists";
 import { Photos, UploadBox, toFront, useUpload, without } from "@/admin/components/Photos";
+import { GIFT_PAGES, giftTags, onGiftPage } from "@/content/collections";
 import { priceRange } from "@/lib/blocks";
-import { productDescription, productTitle } from "@/lib/seoContent";
+import { GIFTS, productDescription, productTitle } from "@/lib/seoContent";
 
 export default function ProductForm({ slug }) {
   // Always the newest version from the server, never one that was loaded earlier.
@@ -40,6 +41,7 @@ const toForm = (p = { is_published: true }) => ({
   discount_percent: number(p.discount_percent),
   stock: p.stock === undefined ? "" : String(Math.max(0, p.stock)),
   category_id: String(p.category_id || ""),
+  tags: p.tags || [], // also holds the gift pages chosen by hand
   images: [...(p.images || [])].sort((a, b) => b.is_primary - a.is_primary), // the main photo first
   details: (p.details || []).map((d) => ({ ...d, key: newKey() })),
 });
@@ -52,6 +54,7 @@ const toPayload = (form) => ({
   discount_percent: Number(form.discount_percent),
   stock: Number(form.stock),
   category_id: Number(form.category_id) || null,
+  tags: form.tags,
   images: form.images.map((im, i) => ({ url: im.url, public_id: im.public_id || null, alt_text: im.alt_text || null, is_primary: i === 0, sort_order: i })),
   details: form.details.map((d) => ({ label: d.label.trim(), value: d.value.trim() })),
 });
@@ -97,6 +100,7 @@ function Form({ product }) {
   const choices = data.options.length > 0;
   const priced = pricedList(form.lists);
   const [low, high] = priceRange(data);
+  const piece = { ...data, category: categories.data?.find((c) => c.id === data.category_id) || product?.category };
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
@@ -158,6 +162,13 @@ function Form({ product }) {
             <Toggle label="Best seller" hint="Also shown in “Viku's picks” on the homepage" checked={form.is_best_seller} onChange={(is_best_seller) => set({ is_best_seller })} />
             <Toggle label="Trending" checked={form.is_trending} onChange={(is_trending) => set({ is_trending })} />
             <Toggle label="Featured" hint="Comes first in the shop" checked={form.is_featured} onChange={(is_featured) => set({ is_featured })} />
+          </Panel>
+
+          <Panel>
+            <Heading hint="Tick where this piece should also be shown. “Gifts under ₹500” fills itself by price.">Gift pages</Heading>
+            {GIFT_PAGES.map((page) => (
+              <Toggle key={page.slug} label={GIFTS.find((g) => g.slug === page.slug)?.label || page.h1} checked={onGiftPage(page, piece)} onChange={(on) => set({ tags: giftTags(page, piece, on) })} />
+            ))}
           </Panel>
 
           <Panel className="space-y-4">
