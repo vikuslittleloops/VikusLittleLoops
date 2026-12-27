@@ -23,20 +23,27 @@
     <!-- Google Search Console ownership (vikuslittleloops@gmail.com) -->
     <meta name="google-site-verification" content="tfvNDn0S4akV-q-6LhK8SHidU2R8R50k5ve8Qc-CWzs" />
     <!-- Google Analytics 4. Page changes inside the app are counted by GA's
-         enhanced measurement ("page changes based on browser history events"). -->
+         enhanced measurement ("page changes based on browser history events").
+         Only shoppers are counted: not the admin panel, not test copies of the shop, and
+         not a device that has signed in to the admin panel (AuthContext.jsx marks it). -->
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-EZ5B7PD0W2');
-      // Fetched once the shop's own code has run, so it doesn't slow the first
-      // visit. Anything recorded before then waits in dataLayer and is sent.
-      document.addEventListener('DOMContentLoaded', function () {
-        var s = document.createElement('script');
-        s.async = true;
-        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-EZ5B7PD0W2';
-        document.head.appendChild(s);
-      });
+      (function () {
+        var own = location.hostname !== 'vikuslittleloops.com' || /^\/admin(\/|$)/.test(location.pathname);
+        try { own = own || !!(localStorage.getItem('vll_no_stats') || localStorage.getItem('vll_token')); } catch (e) {}
+        if (own) return; // without window.gtag, src/lib/analytics.js stays silent too
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { dataLayer.push(arguments); };
+        gtag('js', new Date());
+        gtag('config', 'G-EZ5B7PD0W2');
+        // Fetched once the shop's own code has run, so it doesn't slow the first
+        // visit. Anything recorded before then waits in dataLayer and is sent.
+        document.addEventListener('DOMContentLoaded', function () {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=G-EZ5B7PD0W2';
+          document.head.appendChild(s);
+        });
+      })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
