@@ -280,6 +280,7 @@ class ProductListOut(BaseModel):
     discount_percent: int
     short_description: str | None = None
     stock: int
+    tags: list[str] | None = None  # also says which gift pages a piece was added to
     is_featured: bool
     is_trending: bool
     is_best_seller: bool
