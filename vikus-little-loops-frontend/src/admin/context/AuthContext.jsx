@@ -21,6 +21,11 @@ export function AuthProvider({ children }) {
   });
   useEffect(() => { if (check.data) setAdmin(check.data); }, [check.data]);
 
+  // The shop's own device: index.html leaves it out of Google Analytics, also after signing out.
+  useEffect(() => {
+    if (admin) try { localStorage.setItem("vll_no_stats", "1"); } catch { /* storage blocked */ }
+  }, [admin]);
+
   useEffect(() => whenSignedOut(() => {
     localStorage.removeItem(TOKEN_KEY);
     setToken(null);
