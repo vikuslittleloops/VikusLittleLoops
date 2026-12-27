@@ -105,6 +105,11 @@ class Product(Base, TimestampMixin):
     weight: Mapped[str | None] = mapped_column(String(60))
     dimensions: Mapped[str | None] = mapped_column(String(120))
     care_instructions: Mapped[str | None] = mapped_column(Text)
+    # More facts for the product page: [{"label": "Flowers", "value": "5 roses"}]
+    details: Mapped[list | None] = mapped_column(JSON)
+    # What shoppers choose from, list by list (shape: OptionList in schemas/catalog.py).
+    # Every combination that can be bought is a ProductVariant.
+    options: Mapped[list | None] = mapped_column(JSON)
 
     is_featured: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     is_trending: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
@@ -149,10 +154,12 @@ class ProductVariant(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     product_id: Mapped[int] = mapped_column(ForeignKey("products.id", ondelete="CASCADE"))
-    # Human-readable name — e.g. "Red Rose Bag", "Pink Rose Bag"
+    # What was chosen, for people to read: "Small", or "Small, Pink"
     variant_name: Mapped[str] = mapped_column(String(200), nullable=False, default="")
-    # Free-text color label — e.g. "Dusty Rose", "Sage Green" (not tied to any Color table)
+    # What is being chosen: "Size", or "Size & Colour"
     color_label: Mapped[str | None] = mapped_column(String(80))
+    # One value from each of the product's options, in their order: ["Small", "Pink"]
+    picks: Mapped[list | None] = mapped_column(JSON)
     # Optional variant-specific photo
     image_url: Mapped[str | None] = mapped_column(String(500))
     image_public_id: Mapped[str | None] = mapped_column(String(255))
