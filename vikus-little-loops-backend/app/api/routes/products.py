@@ -7,6 +7,7 @@ from app.core.database import get_db
 from app.models.admin import Admin
 from app.models.catalog import Inventory, Product, ProductImage, ProductVariant
 from app.schemas.catalog import (
+    OptionList,
     Paginated,
     ProductCreate,
     ProductOut,
@@ -108,12 +109,20 @@ def _check(db: Session, product: Product) -> None:
         raise HTTPException(status_code=422, detail="Set a price first, or hide the piece from the shop until it has one.")
 
 
-def _save_options(db: Session, product: Product, wanted: list[ProductVariantIn]) -> None:
-    """Make the product's options exactly this list. The ones that stay keep their id,
-    because shoppers' carts and past orders point at it."""
+def _save_options(db: Session, product: Product, lists: list[OptionList] | None, wanted: list[ProductVariantIn]) -> None:
+    """Make what shoppers can choose exactly this: the lists on the product page (none: one
+    list, made of the variants themselves) and every combination that can be bought.
+    Variants that stay keep their id, because shoppers' carts and past orders point at it."""
     names = [w.variant_name.casefold() for w in wanted]
     if len(set(names)) < len(names):
         raise HTTPException(status_code=422, detail="Two options have the same name. Please give each one its own name.")
+    lists = lists if wanted and lists else []
+    answers = [{value.name for value in one.values} for one in lists]
+    for w in wanted:
+        picks = (w.picks or []) if lists else []
+        if len(picks) != len(lists) or any(pick not in known for pick, known in zip(picks, answers)):
+            raise HTTPException(status_code=422, detail=f"The option “{w.variant_name}” doesn't match the lists. Please reload this page and try again.")
+    product.options = [one.model_dump(exclude_none=True) for one in lists] or None
     sent = {w.id for w in wanted}
     stay = {}
     for option in list(product.variants):
@@ -124,7 +133,7 @@ def _save_options(db: Session, product: Product, wanted: list[ProductVariantIn])
             product.variants.remove(option)
     db.flush()
     for w in wanted:
-        data = w.model_dump(exclude_unset=True, exclude={"id", "quantity"})
+        data = w.model_dump(exclude_unset=True, exclude={"id", "quantity"}) | {"picks": w.picks if lists else None}
         option = stay.pop(w.id, None)
         if option:
             for field, value in data.items():
@@ -139,7 +148,7 @@ def create_product(
     db: Session = Depends(get_db),
     _: Admin = Depends(get_current_admin),
 ):
-    data = payload.model_dump(exclude={"images", "variants"})
+    data = payload.model_dump(exclude={"images", "options", "variants"})
     product = Product(**data)
     _check(db, product)
     db.add(product)
@@ -147,7 +156,7 @@ def create_product(
 
     for img in payload.images:
         db.add(ProductImage(product_id=product.id, **img.model_dump()))
-    _save_options(db, product, payload.variants)
+    _save_options(db, product, payload.options, payload.variants)
 
     db.commit()
     product = db.scalar(select(Product).options(*_loaders).where(Product.id == product.id))
@@ -165,7 +174,7 @@ def update_product(
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
 
-    data = payload.model_dump(exclude_unset=True, exclude={"variants"})
+    data = payload.model_dump(exclude_unset=True, exclude={"options", "variants"})
     new_images = data.pop("images", None)
     for field, value in data.items():
         setattr(product, field, value)
@@ -180,7 +189,7 @@ def update_product(
             payload_img = {**img, "sort_order": img.get("sort_order", i)}
             db.add(ProductImage(product_id=product.id, **payload_img))
     if payload.variants is not None:
-        _save_options(db, product, payload.variants)
+        _save_options(db, product, payload.options, payload.variants)
 
     db.commit()
     product = db.scalar(select(Product).options(*_loaders).where(Product.id == product_id))

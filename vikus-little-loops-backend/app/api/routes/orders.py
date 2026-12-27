@@ -4,7 +4,7 @@ import json
 import logging
 import secrets
 from datetime import datetime, timezone
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 import razorpay
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
@@ -130,12 +130,13 @@ def create_order(
         base = variant.price_override if variant and variant.price_override is not None else product.price
         unit = Decimal(str(base))
         if product.discount_percent:
-            unit = (unit * (Decimal(100) - product.discount_percent) / Decimal(100)).quantize(Decimal("0.01"))
+            # Whole rupees, rounded like the website does, so shoppers pay what they saw.
+            unit = (unit * (Decimal(100) - product.discount_percent) / Decimal(100)).quantize(Decimal(1), ROUND_HALF_UP)
         subtotal += unit * item.quantity
         order_items.append(OrderItem(
             product_id=product.id,
             variant_id=variant.id if variant else None,
-            product_name=f"{product.name} — {variant.variant_name}" if variant else product.name,
+            product_name=(f"{product.name} — {variant.variant_name}" if variant else product.name)[:200],
             unit_price=unit,
             quantity=item.quantity,
         ))
