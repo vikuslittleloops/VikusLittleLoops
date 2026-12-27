@@ -26,5 +26,12 @@
 /refund-policy /return-policy 301
 /shipping-policy /return-policy 301
 /cancellation-policy /return-policy 301
+# Short links for the Instagram bio, WhatsApp and YouTube. Analytics then shows where visitors came
+# from. The first three lead to the Valentine's page: after 14 February, point them at /collections instead.
+/insta /collections/valentines-day-gifts?utm_source=instagram&utm_medium=social&utm_campaign=valentine 302
+/wa /collections/valentines-day-gifts?utm_source=whatsapp&utm_medium=social&utm_campaign=valentine 302
+/yt /collections/valentines-day-gifts?utm_source=youtube&utm_medium=social&utm_campaign=valentine 302
+/insta/:piece /product/:piece?utm_source=instagram&utm_medium=social&utm_campaign=valentine 302
+/wa/:piece /product/:piece?utm_source=whatsapp&utm_medium=social&utm_campaign=valentine 302
 # Every address inside the admin panel opens the admin app.
 /admin/* /admin 200
