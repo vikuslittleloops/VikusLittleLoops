@@ -1,7 +1,7 @@
 import { PHOTOS } from "../content/photos.js";
+import { priceFor } from "./choices.js";
 
-// Currency in INR.
-export const inr = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
+export { inr } from "./money.js";
 
 // Smaller image formats. Shop photos in /ig/ also exist as .webp (about half
 // the size); Cloudinary uploads get automatic format + quality, never wider
@@ -26,9 +26,9 @@ export function photo(url, width = 480) {
   return img(url, width);
 }
 
-// Every different photo of a product, options included, once each.
+// Every different photo of a product, those of its sizes and colours included, once each.
 export const gallery = (p, width = 800) =>
-  [...new Set([...(p?.images || []).map((i) => i.url), ...(p?.variants || []).map((v) => v.image_url)].filter(Boolean).map((u) => photo(u, width)))];
+  [...new Set([...(p?.images || []).map((i) => i.url), ...[...(p?.options || []).flatMap((o) => o.values), ...(p?.variants || [])].map((v) => v.image_url)].filter(Boolean).map((u) => photo(u, width)))];
 
 // Soft gradient fallback when a product has no image yet.
 const GRADIENTS = [
@@ -45,9 +45,8 @@ const EMOJI = ["🌷", "🌸", "🧺", "💍", "🎀", "🎁"];
 // Normalize an API product into the shape the storefront UI expects.
 export function productView(p) {
   if (!p) return null;
-  const price = Number(p.price);
+  const { price, varies, before } = priceFor(p);
   const hasDiscount = p.discount_percent > 0;
-  const salePrice = hasDiscount ? Math.round(price * (1 - p.discount_percent / 100)) : price;
   const primary = p.images?.find((i) => i.is_primary) || p.images?.[0];
   const idx = (p.id || 0) % GRADIENTS.length;
 
@@ -63,9 +62,9 @@ export function productView(p) {
     imageBig: photo(primary?.url, 800) || null,
     emoji: p.category?.emoji || EMOJI[idx],
     gradient: GRADIENTS[idx],
-    displayPrice: salePrice,
-    oldPrice: hasDiscount ? price : null,
-    discountBadge: hasDiscount ? `-${p.discount_percent}%` : null,
+    displayPrice: price,
+    priceVaries: varies, // "From": some sizes or colours cost more
+    oldPrice: before,
     badge,
     categoryName: p.category?.name || "Handmade",
   };

@@ -14,6 +14,7 @@
 // Inside text, [words](/link) and **bold** work, and {slug} becomes that piece's
 // price today ({slug^} its dearest option). When a piece leaves the shop, the
 // sentence, row or photo about it disappears by itself.
+import { pricesOf } from "./choices.js";
 import { photo } from "./format.js";
 import { CATEGORY_SEO, categoryPath } from "./seoContent.js";
 
@@ -24,9 +25,7 @@ export const money = (n) => `₹${Number(n).toLocaleString("en-IN", { maximumFra
 
 /** Lowest and highest price a shopper can pay for a piece. */
 export function priceRange(p) {
-  const off = (n) => (p.discount_percent > 0 ? Math.round(n * (1 - p.discount_percent / 100)) : n);
-  const options = (p.variants || []).filter((v) => v.variant_name);
-  const all = (options.length ? options.map((v) => v.price_override ?? p.price) : [p.price]).map((n) => off(Number(n)));
+  const all = pricesOf(p);
   return [Math.min(...all), Math.max(...all)];
 }
 

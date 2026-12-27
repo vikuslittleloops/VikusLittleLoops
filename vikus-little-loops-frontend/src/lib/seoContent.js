@@ -42,9 +42,14 @@ export const CATEGORY_SEO = {
     intro: "Ready-to-gift crochet hampers with flowers, charms and jewellery inside. Handmade to order, wrapped free and easy to personalise for a birthday, a friend or someone you love.",
   },
   "charms-phone-cases": {
-    title: "Crochet Phone Covers, Bag Charms & Keyrings — Handmade",
-    h1: "Crochet Phone Cases, Bag Charms & Keyrings",
-    intro: "Crochet mobile covers with bows and sunflowers, made for your exact phone, plus bag charms, keyrings and an earbuds case. Handmade to order in the colours you like.",
+    title: "Crochet Phone Covers — Handmade Mobile Cases, Your Model",
+    h1: "Crochet Phone Cases",
+    intro: "Crochet mobile covers with bows and sunflowers, made for your exact phone, plus an earbuds case and a cable organiser. Handmade to order in the colours you like.",
+  },
+  "bagcharms-phone-charms": {
+    title: "Crochet Keychains, Bag Charms & Phone Charms — Handmade",
+    h1: "Crochet Keyrings & Charms",
+    intro: "Crochet keyrings, bag charms and phone charms: octopus, cactus, tulips, bows, sunflowers and musical notes. Small handmade gifts, made to order in the colours you like.",
   },
   "bags-pouches": {
     title: "Crochet Bags Online — Handmade Totes, Sling Bags & Pouches",
@@ -96,14 +101,14 @@ export const GIFTS = [
   { slug: "gifts-for-her", name: "Gifts for her", label: "Gifts for her", note: "Girlfriend, sister, mum, friend", cover: "cherry-blossom-earrings" },
   { slug: "gifts-for-him", name: "Gifts for him", label: "Gifts for him", note: "Boyfriend, husband, brother, dad", cover: "crochet-beanie" },
   { slug: "gifts-under-500", name: "Under ₹500", label: "Gifts under ₹500", note: "Sorted by budget", cover: "tulip-pot" },
-  { slug: "crochet-keychains", name: "Keychains & charms", label: "Crochet keychains", note: "Tulips, octopus, bows and more", cover: "octopus-keyring" },
+  { slug: "crochet-keychains", name: "Keychains & charms", label: "Crochet keychains", note: "Octopus, cactus, bows and more", cover: "octopus-charm" },
   { slug: "crochet-sunflowers", name: "Sunflowers", label: "Crochet sunflowers", note: "Pots, jewellery, hampers", cover: "sunflower-pot" },
   { slug: "crochet-tulips", name: "Tulips", label: "Crochet tulips", note: "Bouquets, pots and keychains", cover: "forever-tulip" },
 ];
 export const GUIDES = [
   { slug: "what-is-crochet", name: "What is crochet?", note: "Meaning, crochet vs knitting, how to start", cover: "sakura-headband-choker" },
   { slug: "crochet-price-in-india", name: "What crochet costs in India", note: "Real prices and what decides them", cover: "rose-bag" },
-  { slug: "crochet-flowers-vs-real-flowers", name: "Crochet or real flowers?", note: "Cost, care and which to gift", cover: "crochet-rose" },
+  { slug: "crochet-flowers-vs-real-flowers", name: "Crochet or real flowers?", note: "Cost, care and which to gift", cover: "two-tulip-bouquet" },
   { slug: "how-to-wash-crochet", name: "How to wash crochet", note: "Caps, bags, coasters and toys", cover: "crochet-coaster" },
   { slug: "what-is-amigurumi", name: "What is amigurumi?", note: "The art behind crochet dolls", cover: "baby-krishna" },
 ];
