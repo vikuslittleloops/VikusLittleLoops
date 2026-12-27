@@ -16,6 +16,7 @@
 // plain single-page app, exactly as before.
 
 import { createHash } from "node:crypto";
+import { statSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -102,9 +103,17 @@ const showEmail = (html) => `<!--email_off-->${html}<!--/email_off-->`;
 
 const withName = (title) => (title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`);
 
+// The picture shown when someone shares a link. A small JPG where there is one,
+// because not every chat app shows WebP or large files.
+const sharePicture = (url) => {
+  const jpg = url.replace(/^\/photos\/(.+)-(?:480|800)\.webp$/, "/ig/$1.jpg");
+  return jpg !== url && statSync(join(DIST, jpg), { throwIfNoEntry: false })?.size < 300_000 ? jpg : url;
+};
+
 function render(template, { path, title, description, image = "/og-image.jpg", type = "website", jsonld = [], body, noindex = false, root, extraHead = "" }) {
   const url = SITE_URL + path;
   const name = withName(title);
+  const picture = abs(sharePicture(image));
   const tag = 'data-prerender=""';
   const head = [
     `<title ${tag}>${esc(name)}</title>`,
@@ -119,11 +128,11 @@ function render(template, { path, title, description, image = "/og-image.jpg", t
           `<meta ${tag} property="og:type" content="${type}" />`,
           `<meta ${tag} property="og:url" content="${esc(url)}" />`,
           `<meta ${tag} property="og:locale" content="en_IN" />`,
-          `<meta ${tag} property="og:image" content="${esc(abs(image))}" />`,
+          `<meta ${tag} property="og:image" content="${esc(picture)}" />`,
           `<meta ${tag} name="twitter:card" content="summary_large_image" />`,
           `<meta ${tag} name="twitter:title" content="${esc(name)}" />`,
           `<meta ${tag} name="twitter:description" content="${esc(description)}" />`,
-          `<meta ${tag} name="twitter:image" content="${esc(abs(image))}" />`,
+          `<meta ${tag} name="twitter:image" content="${esc(picture)}" />`,
         ]),
     ...pageCode(path),
     ...jsonld.map(ld),
@@ -414,7 +423,7 @@ function giftPage(c, products) {
   const groups = collectionGroups(c, products);
   const trail = [["Home", "/"], ["Gift ideas", "/collections"], [name, path]];
   return {
-    path, title: c.title, description: c.intro, image: photo(photoOf(products.find((p) => p.slug === cover)), 800) || undefined, priority: "0.9",
+    path, title: c.title, description: c.intro, image: c.share || photo(photoOf(products.find((p) => p.slug === cover)), 800) || undefined, priority: "0.9",
     body: `<main class="${PAGE}">${pageHeader({ trail, eyebrow: "Handmade crochet", h1: c.h1, intro: c.intro })}${groups.map((g, i) =>
       `<section${i ? ' class="mt-14"' : ""}>${g.title ? `<h2 class="heading-display mb-5 text-[clamp(1.35rem,3.4vw,1.9rem)] sm:mb-7">${esc(g.title)}</h2>` : ""}${productCards(g.products)}</section>`).join("")}${guide(c.blocks, c.faqs, products)}<h2 class="${H2}">More gift ideas</h2>${linkTiles(giftTiles(products, c.slug))}</main>`,
     jsonld: [collectionLd(c.h1, path, c.intro, groups.flatMap((g) => g.products)), breadcrumbs(trail), ...faqLd(plainFaqs(c.faqs, products))],
