@@ -1,11 +1,12 @@
 import { Suspense, lazy, useEffect } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Navigate, Routes, Route, useLocation } from "react-router-dom";
 import { AnimatePresence, m as motion } from "framer-motion";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import ScrollWidgets from "@/components/ui/ScrollWidgets";
 import Seo from "@/components/Seo";
 import { PAGES } from "@/pages";
+import { MOVED } from "@/content/moved";
 // The admin panel loads only when someone opens /admin, so shoppers never download it.
 const AdminApp = lazy(() => import("@/admin/AdminApp"));
 import CartDrawer from "@/components/cart/CartDrawer";
@@ -33,6 +34,7 @@ function PageLoading() {
 
 function AnimatedRoutes() {
   const location = useLocation();
+  if (MOVED[location.pathname]) return <Navigate to={MOVED[location.pathname] + location.search} replace />;
   // Fade in only: waiting for the old page to fade out first delayed every
   // click, and could get stuck when a page redirects while it is loading.
   return (
