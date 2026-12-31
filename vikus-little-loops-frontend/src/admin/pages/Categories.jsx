@@ -76,8 +76,8 @@ function CategoryForm({ category, close, saved, last }) {
 
   const save = useMutation({
     mutationFn: () => {
-      const { slug, ...rest } = { ...form, emoji: form.emoji.trim() || null, image_url: form.image_url || null, sort_order: Number(form.sort_order) || 0 };
-      return isNew ? createCategory({ ...rest, slug: slugify(slug || form.name) }) : updateCategory(category.id, rest);
+      const data = { ...form, slug: slugify(form.slug || form.name), emoji: form.emoji.trim() || null, image_url: form.image_url || null, sort_order: Number(form.sort_order) || 0 };
+      return isNew ? createCategory(data) : updateCategory(category.id, data);
     },
     onSuccess: () => { saved(); notify.ok(`${form.name} is saved.`); close(); },
     onError: notify.error,
@@ -93,8 +93,8 @@ function CategoryForm({ category, close, saved, last }) {
             <Field label="Emoji" hint="Shown when there is no photo"><Input value={form.emoji} onChange={(emoji) => set({ emoji })} placeholder="🌷" maxLength={8} /></Field>
             <Field label="Position" hint="1 comes first"><Input type="number" min="0" step="1" value={form.sort_order} onChange={(sort_order) => set({ sort_order })} required /></Field>
           </div>
-          <Field label="Web address" hint={isNew ? "Made from the name. Best left as it is." : "Stays the same, so links from Google keep working."}>
-            <Input value={isNew ? form.slug || slugify(form.name) : form.slug} onChange={(slug) => set({ slug: slug.toLowerCase().replace(/[^a-z0-9-]+/g, "-") })} disabled={!isNew} required maxLength={120} />
+          <Field label="Web address" hint={isNew ? "Made from the name. Best left as it is." : "Best left as it is."} error={!isNew && form.slug !== start.slug && "Careful: links to the old address, for example from Google or Instagram, stop working."}>
+            <Input value={form.slug || slugify(form.name)} onChange={(slug) => set({ slug: slug.toLowerCase().replace(/[^a-z0-9-]+/g, "-") })} required maxLength={120} />
           </Field>
           <Toggle label="Show in the shop" checked={form.is_active} onChange={(is_active) => set({ is_active })} />
           <div className="lg:col-span-2">
