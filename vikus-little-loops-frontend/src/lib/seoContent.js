@@ -41,12 +41,12 @@ export const CATEGORY_SEO = {
     h1: "Crochet Gift Hampers & Combos",
     intro: "Ready-to-gift crochet hampers with flowers, charms and jewellery inside. Handmade to order, wrapped free and easy to personalise for a birthday, a friend or someone you love.",
   },
-  "charms-phone-cases": {
+  "phone-cases": {
     title: "Crochet Phone Covers — Handmade Mobile Cases, Your Model",
     h1: "Crochet Phone Cases",
     intro: "Crochet mobile covers with bows and sunflowers, made for your exact phone, plus an earbuds case and a cable organiser. Handmade to order in the colours you like.",
   },
-  "bagcharms-phone-charms": {
+  "keyrings-charms": {
     title: "Crochet Keychains, Bag Charms & Phone Charms — Handmade",
     h1: "Crochet Keyrings & Charms",
     intro: "Crochet keyrings, bag charms and phone charms: octopus, cactus, tulips, bows, sunflowers and musical notes. Small handmade gifts, made to order in the colours you like.",
@@ -125,8 +125,10 @@ export const footerColumns = (categories) => [
 ];
 
 /** "Rose Bag" -> "Crochet Rose Bag": the name with the word people search for. */
-export const crochetName = (name = "") =>
-  /crochet/i.test(name) ? name.replace(/^the\s+/i, "") : `Crochet ${name.replace(/^(the|handmade)\s+/i, "")}`;
+export const crochetName = (text = "") => {
+  const name = text.replace(/\s+/g, " ").replace(/^combo\s*[-–:]\s*(.+)$/i, "$1 Combo"); // "Combo- Muffler & Beanie"
+  return /crochet/i.test(name) ? name.replace(/^the\s+/i, "") : `Crochet ${name.replace(/^(the|handmade)\s+/i, "")}`;
+};
 
 // What else shoppers call a piece, added to its title when the name lacks it.
 const ALSO_CALLED = [
