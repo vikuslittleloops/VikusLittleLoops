@@ -29,13 +29,13 @@ export const CATEGORY_CONTENT = {
     ],
   },
 
-  "charms-phone-cases": {
+  "phone-cases": {
     blocks: [
       ["h2", "Crochet mobile covers, made for your phone"],
-      ["p", "Pick [cherry red with a cream bow](/product/cherry-bow-phone-case), [baby blue with pink edges](/product/baby-blue-bow-phone-case), [pink with a white bow](/product/pinteresty-phone-case) or [sunflowers on a midnight sky](/product/midnight-sunflowers-phone-case). Each cover is {cherry-bow-phone-case} and made to order, so write your exact phone model (for example iPhone 15 or Galaxy A55) in the order notes at checkout."],
-      ["p", "Want something to hang on it? See our [keyrings and charms](/category/bagcharms-phone-charms)."],
+      ["p", "Pick [cherry red with a cream bow](/product/cherry-bow-phone-case), [baby blue with pink edges](/product/baby-blue-bow-phone-case), [pink with a white bow](/product/bow-phone-case) or [sunflowers on a midnight sky](/product/midnight-sunflowers-phone-case). Each cover is {cherry-bow-phone-case} and made to order, so write your exact phone model (for example iPhone 15 or Galaxy A55) in the order notes at checkout."],
+      ["p", "Want something to hang on it? See our [keyrings and charms](/category/keyrings-charms)."],
       ["h2", "Phone cover prices"],
-      ["prices", ["cherry-bow-phone-case", "baby-blue-bow-phone-case", "pinteresty-phone-case", "midnight-sunflowers-phone-case", "spiderman-earbuds-case", "narutomaki-cable-organiser"]],
+      ["prices", ["cherry-bow-phone-case", "baby-blue-bow-phone-case", "bow-phone-case", "midnight-sunflowers-phone-case", "spider-earbuds-case", "cable-organiser"]],
     ],
     faqs: [
       ["How much does a crochet phone cover cost?", "Our crochet phone covers are {cherry-bow-phone-case} each, made to order for your phone model."],
@@ -45,13 +45,13 @@ export const CATEGORY_CONTENT = {
     ],
   },
 
-  "bagcharms-phone-charms": {
+  "keyrings-charms": {
     blocks: [
       ["h2", "Keychains, bag charms and phone charms"],
-      ["p", "These are the little things people clip on to everything: a [cactus keyring](/product/cactus-keyring), a beaded [baby octopus](/product/octopus-charm), [musical notes](/product/musical-note-charm), [bows](/product/star-bow-bag-charm), [tulips](/product/tulip-bagcharm) and [sunflowers](/product/versatile-bag-charm). See them together on our [crochet keychains page](/collections/crochet-keychains)."],
-      ["p", "Every charm is made after you order, so write the colours you want in the order notes at checkout. Looking for a cover to go with it? See our [crochet phone cases](/category/charms-phone-cases)."],
+      ["p", "These are the little things people clip on to everything: a [cactus keyring](/product/cactus-keyring), a beaded [baby octopus](/product/octopus-charm), [musical notes](/product/musical-note-charm), [bows](/product/star-bow-bag-charm), [tulips](/product/tulip-bag-charm) and [sunflowers](/product/versatile-bag-charm). See them together on our [crochet keychains page](/collections/crochet-keychains)."],
+      ["p", "Every charm is made after you order, so write the colours you want in the order notes at checkout. Looking for a cover to go with it? See our [crochet phone cases](/category/phone-cases)."],
       ["h2", "Keyring and charm prices"],
-      ["prices", ["musical-note-charm", "mini-luffy-hat-bagcharm", "cross-bookmark-bagcharm", "whimsy-bow-phone-charm", "tulip-bagcharm", "star-bow-bag-charm", "versatile-bag-charm", "cactus-keyring", "octopus-charm"]],
+      ["prices", ["musical-note-charm", "mini-luffy-hat-bag-charm", "cross-bookmark-bag-charm", "whimsy-bow-phone-charm", "tulip-bag-charm", "star-bow-bag-charm", "versatile-bag-charm", "cactus-keyring", "octopus-charm"]],
     ],
     faqs: [
       ["What is the difference between a bag charm and a keychain?", "A bag charm has a clasp that clips to a strap or zip. A keychain has a ring or a ball chain for keys. Plenty of people use them both ways."],
@@ -71,7 +71,7 @@ export const CATEGORY_CONTENT = {
       ]],
       ["p", "Bags are made after you order, so you can ask for another colour. Need a different size or shape? Send a [custom order request](/custom-order)."],
       ["h2", "Crochet bag price list"],
-      ["prices", ["rose-bag", "popcorn-tote", "phone-bag", "garden-phone-bag", "evil-eye-zipper-pouch", "hello-kitty-specs-holder", "card-wallet", "specs-case", "bow-pouch", "tomato-drawstring-pouch", "cutesy-drawstring-pouch", "mini-drawstring-pouch"]],
+      ["prices", ["rose-bag", "popcorn-tote", "phone-bag", "garden-phone-bag", "evil-eye-zipper-pouch", "kitty-specs-holder", "card-wallet", "specs-case", "bow-pouch", "tomato-drawstring-pouch", "cutesy-drawstring-pouch", "mini-drawstring-pouch"]],
     ],
     faqs: [
       ["What is the price of a handmade crochet bag?", "Our crochet phone bags are {phone-bag}. The rose bag runs from {rose-bag} (small) to {rose-bag^} (large), and the popcorn stitch tote is {popcorn-tote}. Small pouches start at {mini-drawstring-pouch}."],
@@ -111,15 +111,15 @@ export const CATEGORY_CONTENT = {
       ["ul", [
         "**Scrunchies:** a puffy [tulip stitch scrunchie](/product/tulip-scrunchie) or a ruffled [two-colour scrunchie](/product/two-color-scrunchie), {tulip-scrunchie} each.",
         "**Headbands and bandanas:** a lacy [mesh headband](/product/mesh-headband), a [hairband that doubles as a jeans belt](/product/hairband-jeans-belt) and a [2-in-1 bandana](/product/two-in-one-bandana).",
-        "**Clips and ties:** [bow clips](/product/bow-hairclip), [sakura clips](/product/sakura-hair-clips) and a [hanging sunflower hair tie](/product/sunflower-hanging-hairtie).",
+        "**Clips and ties:** [bow clips](/product/bow-hair-clip), [sakura clips](/product/sakura-hair-clips) and a [hanging sunflower hair tie](/product/sunflower-hanging-hair-tie).",
         "**A ready set:** [sunflower clips with a matching headband](/product/sunflower-clips-headband-set) ({sunflower-clips-headband-set}).",
       ]],
       ["p", "All of these make easy small gifts, and gift wrapping is free. Tell us a school, team or outfit colour and we'll match it."],
       ["h2", "Crochet hair accessory prices"],
-      ["prices", ["bow-hairclip", "mini-luffy-hat-hairclip", "tulip-scrunchie", "two-color-scrunchie", "hairband-jeans-belt", "sunflower-hanging-hairtie", "sakura-hair-clips", "mesh-headband", "sunflower-clips-headband-set", "two-in-one-bandana"]],
+      ["prices", ["bow-hair-clip", "mini-luffy-hat-hair-clip", "tulip-scrunchie", "two-color-scrunchie", "hairband-jeans-belt", "sunflower-hanging-hair-tie", "sakura-hair-clips", "mesh-headband", "sunflower-clips-headband-set", "two-in-one-bandana"]],
     ],
     faqs: [
-      ["How much do crochet hair accessories cost?", "A crochet bow clip is {bow-hairclip} and a scrunchie is {tulip-scrunchie}. Headbands and bandanas run from {hairband-jeans-belt} to {two-in-one-bandana}."],
+      ["How much do crochet hair accessories cost?", "A crochet bow clip is {bow-hair-clip} and a scrunchie is {tulip-scrunchie}. Headbands and bandanas run from {hairband-jeans-belt} to {two-in-one-bandana}."],
       ["Will a crochet headband fit me?", "Crochet has a natural stretch, and our tie-up styles, such as the mesh headband and the hairband, are knotted to fit your head."],
       ["Are crochet scrunchies kinder to hair than rubber bands?", "Usually, yes. The yarn sits between your hair and the elastic, so it grips softly instead of cutting in."],
       ["How do I wash a crochet scrunchie or bandana?", WASH],
@@ -130,17 +130,18 @@ export const CATEGORY_CONTENT = {
     blocks: [
       ["h2", "Handmade crochet winter wear"],
       ["ul", [
-        "**Caps and beanies:** a ribbed [crochet cap](/product/crochet-cap) ({crochet-cap}), a slouchy [crochet beanie](/product/crochet-beanie) ({crochet-beanie}) and a fluffy [cat ear beanie](/product/cat-ear-fur-beanie) from {cat-ear-fur-beanie}.",
-        "**Muffler:** a long [winter muffler](/product/handmade-winter-muffler) that matches the cap ({handmade-winter-muffler}).",
+        "**Beanies:** a slouchy [crochet beanie](/product/crochet-beanie) ({crochet-beanie}), a ribbed [cat ear beanie](/product/cat-ear-beanie) from {cat-ear-beanie} and a fluffy [cat ear fur beanie](/product/cat-ear-fur-beanie) from {cat-ear-fur-beanie}.",
+        "**Muffler:** a long ribbed [winter muffler](/product/handmade-winter-muffler) from {handmade-winter-muffler}.",
+        "**Matching sets:** a [muffler and beanie](/product/muffler-beanie-combo) ({muffler-beanie-combo}) or a [muffler and wrist warmers](/product/muffler-wrist-warmers-combo) ({muffler-wrist-warmers-combo}) in one colour.",
         "**Shawl:** the [fuzzy shell shawl](/product/fuzzy-shell-shawl), soft and wide enough to wrap up in ({fuzzy-shell-shawl}).",
         "**Wrist warmers:** [fingerless warmers](/product/wrist-warmers) that leave your fingers free to type ({wrist-warmers}).",
       ]],
-      ["p", "A cap and muffler in the same colour make an easy winter gift. Tell us the shade in the order notes and we'll make them as a pair."],
-      ["h2", "Crochet cap, muffler and shawl prices"],
-      ["prices", ["crochet-cap", "crochet-beanie", "cat-ear-fur-beanie", "handmade-winter-muffler", "wrist-warmers", "fuzzy-shell-shawl"]],
+      ["p", "A muffler and beanie in the same colour make an easy winter gift, and they come as a ready set. Need a special shade? Tell us in the order notes."],
+      ["h2", "Crochet beanie, muffler and shawl prices"],
+      ["prices", ["wrist-warmers", "crochet-beanie", "cat-ear-beanie", "handmade-winter-muffler", "cat-ear-fur-beanie", "muffler-wrist-warmers-combo", "muffler-beanie-combo", "fuzzy-shell-shawl"]],
     ],
     faqs: [
-      ["How much does a crochet cap or muffler cost?", "Our crochet cap is {crochet-cap}, the beanie is {crochet-beanie} and the muffler is {handmade-winter-muffler}. The cat ear fur beanie starts at {cat-ear-fur-beanie}."],
+      ["How much does a crochet cap or muffler cost?", "Our crochet beanie is {crochet-beanie} and the muffler starts at {handmade-winter-muffler}. A matching muffler and beanie set is {muffler-beanie-combo}. The cat ear fur beanie starts at {cat-ear-fur-beanie}."],
       ["Is crochet winter wear warm?", "Yes. Close crochet stitches trap warm air, and that is what keeps you warm. For very cold places, layer a thicker piece like the fur beanie or the fuzzy shawl."],
       ["What size will I get?", "Everything is made to order. Add your head measurement, or the length you'd like, in the order notes at checkout."],
       ["Can I choose the colour?", "Yes. Write your colour in the order notes, or message us on Instagram or WhatsApp to talk it over first."],

@@ -27,7 +27,7 @@ export const COLLECTIONS = [
     share: "/share-valentines.jpg", // the picture shown when the link is sent on WhatsApp
     groups: [
       ["Our Valentine's picks", ["rose-bag", "rose-bag-red", "cherry-bow-phone-case", "forever-flowers-bouquet", "cherry-blossom-earrings"]],
-      ["Valentine's gifts under ₹300", ["crochet-rose", "forever-tulip", "rose-bud-bouquet", "bear-coasters-pair", "red-pearls-earrings", "sakura-ring", "tulip-keyring", "cactus-keyring", "sakura-bracelet", "morpankh-earrings"]],
+      ["Valentine's gifts under ₹300", ["crochet-rose", "forever-tulip", "rose-bucket-coaster", "bear-coasters-pair", "red-pearls-earrings", "sakura-ring", "tulip-keyring", "cactus-keyring", "sakura-bracelet", "morpankh-earrings"]],
       ["Valentine's gifts from ₹300 to ₹750", ["two-tulip-bouquet", "tulip-pot", "sunflower-pot", "cherry-blossom-ring-bracelet", "micro-crochet-ring", "baby-blue-bow-phone-case"]],
       ["The big surprise", ["sunflower-hamper", "handmade-winter-muffler", "fuzzy-shell-shawl"]],
     ],
@@ -48,9 +48,9 @@ export const COLLECTIONS = [
     ],
     faqs: [
       ["What can I gift my girlfriend on Valentine's Day?", "A crochet rose or bouquet is the classic, because it never wilts. If she likes things she can use, pick a rose bag, a bow phone case or cherry blossom earrings. For one bigger box, the sunflower hamper has a bag charm, earrings, clips, a pouch, a choker and a coaster."],
-      ["What can I gift my boyfriend on Valentine's Day?", "Something he'll really use: a crochet cap, a muffler, an earbuds case, a musical note keychain or a cable organiser. A sunflower or tulip pot brightens his desk."],
+      ["What can I gift my boyfriend on Valentine's Day?", "Something he'll really use: a crochet beanie, a muffler, an earbuds case, a musical note keychain or a cable organiser. A sunflower or tulip pot brightens his desk."],
       ["Are crochet roses a good Valentine's gift?", "Yes. A fresh rose lasts a few days, while a crochet rose stays for years. Our crochet rose clip for the hair is {crochet-rose}, with free gift wrapping."],
-      ["What are good Valentine's gifts under ₹500?", "Try a crochet rose clip ({crochet-rose}), a rose bucket coaster ({rose-bud-bouquet}), a two tulip bouquet ({two-tulip-bouquet}), a tulip pot ({tulip-pot}) or crochet earrings (from {red-pearls-earrings})."],
+      ["What are good Valentine's gifts under ₹500?", "Try a crochet rose clip ({crochet-rose}), a rose bucket coaster ({rose-bucket-coaster}), a two tulip bouquet ({two-tulip-bouquet}), a tulip pot ({tulip-pot}) or crochet earrings (from {red-pearls-earrings})."],
       ["By when should I order for Valentine's Day?", `By ${VALENTINE_ORDER_BY}. Pieces take 2–3 weeks to make and a few more days to reach you.`],
     ],
   },
@@ -94,17 +94,17 @@ export const COLLECTIONS = [
       "Handmade crochet gifts for girls and women: rose bags, bow phone cases, sakura and sunflower jewellery, scrunchies and " +
       "bouquets that never wilt. Made to order in her colours, with free gift wrapping.",
     groups: [
-      ["Bags and phone cases", ["rose-bag", "rose-bag-red", "garden-phone-bag", "cherry-bow-phone-case", "pinteresty-phone-case"]],
+      ["Bags and phone cases", ["rose-bag", "rose-bag-red", "garden-phone-bag", "cherry-bow-phone-case", "bow-phone-case"]],
       ["Jewellery and hair", ["sakura-earrings", "sunflower-earrings-choker-set", "cherry-blossom-ring-bracelet", "aurora-headband-choker", "sunflower-clips-headband-set", "tulip-scrunchie", "two-in-one-bandana", "pearl-noir-earrings", "morpankh-earrings"]],
       ["Flowers and little luxuries", ["forever-flowers-bouquet", "two-tulip-bouquet", "daisy-lace-top", "fuzzy-shell-shawl"]],
-      ["Small gifts for friends", ["tulip-bagcharm", "cactus-keyring", "bow-hairclip", "card-wallet", "tomato-drawstring-pouch"]],
+      ["Small gifts for friends", ["tulip-bag-charm", "cactus-keyring", "bow-hair-clip", "card-wallet", "tomato-drawstring-pouch"]],
     ],
     blocks: [
       ["h2", "Gift ideas by who she is"],
       ["ul", [
         "**Girlfriend or wife:** a [rose bag](/product/rose-bag), a [forever flowers bouquet](/product/forever-flowers-bouquet) or a [micro crochet ring](/product/micro-crochet-ring).",
         "**Best friend:** matching [keychains](/collections/crochet-keychains) or [scrunchies](/category/hair-accessories), one for each of you.",
-        "**Sister:** a [bow phone case](/product/pinteresty-phone-case) in her colour, or the [sunflower hamper](/product/sunflower-hamper).",
+        "**Sister:** a [bow phone case](/product/bow-phone-case) in her colour, or the [sunflower hamper](/product/sunflower-hamper).",
         "**Mum:** the [fuzzy shell shawl](/product/fuzzy-shell-shawl), a [tulip pot](/product/tulip-pot) or a [baby Krishna](/product/baby-krishna) for the mandir shelf.",
         "**Doctor or medical student:** the [stethoscope lippie pouch](/product/stethoscope-lippie-pouch-charm).",
         "**Teacher:** a [morpankh bookmark](/product/morpankh-bookmark) or a [sunflower pot](/product/sunflower-pot) for her desk.",
@@ -113,7 +113,7 @@ export const COLLECTIONS = [
     faqs: [
       ["What are good crochet gifts for girls?", "Crochet keychains, scrunchies, earrings and bow phone cases are easy wins. For something bigger, a rose bag or a forever flowers bouquet feels very special."],
       ["What handmade gift can I give my girlfriend?", "A crochet rose or bouquet that never wilts, a rose bag, or sakura jewellery in her favourite colour. Everything is made to order, so tell us her colours."],
-      ["Which crochet gifts for her cost under ₹300?", "Sunflower earrings ({sunflower-earrings}), a tulip scrunchie ({tulip-scrunchie}), a crochet rose clip ({crochet-rose}), a tulip bag charm ({tulip-bagcharm}) and sakura earrings ({sakura-earrings})."],
+      ["Which crochet gifts for her cost under ₹300?", "Sunflower earrings ({sunflower-earrings}), a tulip scrunchie ({tulip-scrunchie}), a crochet rose clip ({crochet-rose}), a tulip bag charm ({tulip-bag-charm}) and sakura earrings ({sakura-earrings})."],
       ["Can I ask for a custom colour?", "Yes. Write it in the order notes at checkout or message us on Instagram."],
     ],
   },
@@ -126,24 +126,24 @@ export const COLLECTIONS = [
       "Crochet gifts for men that get used, not shelved: beanies, caps and mufflers, an earbuds case, a cable organiser, desk " +
       "buddies and coasters. Handmade to order in his colours and wrapped free.",
     groups: [
-      ["To wear", ["crochet-beanie", "crochet-cap", "handmade-winter-muffler", "wrist-warmers"]],
-      ["For his desk, bag and car", ["spiderman-earbuds-case", "narutomaki-cable-organiser", "musical-note-charm", "cactus-keyring", "hanuman-ji-car-hanging", "specs-case", "sunflower-pot", "mini-octopus-deskmate", "mini-luffy-hat"]],
+      ["To wear", ["crochet-beanie", "muffler-beanie-combo", "handmade-winter-muffler", "wrist-warmers"]],
+      ["For his desk, bag and car", ["spider-earbuds-case", "cable-organiser", "musical-note-charm", "cactus-keyring", "hanuman-ji-car-hanging", "specs-case", "sunflower-pot", "mini-octopus-deskmate", "mini-luffy-hat"]],
       ["For chai, coffee and books", ["crochet-coaster", "bear-coasters-pair", "fruit-coasters", "morpankh-bookmark"]],
     ],
     blocks: [
       ["h2", "Gift ideas by who he is"],
       ["ul", [
-        "**Boyfriend or husband:** a [cap](/product/crochet-cap) and [muffler](/product/handmade-winter-muffler) in the same colour.",
-        "**Brother:** the [spider earbuds case](/product/spiderman-earbuds-case) or a [mini straw hat](/product/mini-luffy-hat) if he loves anime.",
+        "**Boyfriend or husband:** a [muffler and beanie set](/product/muffler-beanie-combo) in his colour.",
+        "**Brother:** the [spider earbuds case](/product/spider-earbuds-case) or a [mini straw hat](/product/mini-luffy-hat) if he loves anime.",
         "**Dad:** a [Hanuman ji car hanging](/product/hanuman-ji-car-hanging), a [specs case](/product/specs-case) or [coasters](/product/crochet-coaster) for his chai.",
         "**Musician:** a [musical note keychain](/product/musical-note-charm).",
-        "**Colleague:** a [cable organiser](/product/narutomaki-cable-organiser), small, useful and only {narutomaki-cable-organiser}.",
+        "**Colleague:** a [cable organiser](/product/cable-organiser), small, useful and only {cable-organiser}.",
       ]],
     ],
     faqs: [
-      ["What crochet gifts can I give a man?", "Go for things he'll use every day: a crochet beanie ({crochet-beanie}), a muffler ({handmade-winter-muffler}), an earbuds case ({spiderman-earbuds-case}) or a cable organiser ({narutomaki-cable-organiser})."],
-      ["What is a good handmade gift for my boyfriend?", "A cap and muffler set in his favourite colour is warm and personal. For a small surprise, try a musical note keychain or an earbuds case."],
-      ["Which crochet gifts for men are under ₹500?", "The earbuds case ({spiderman-earbuds-case}), wrist warmers ({wrist-warmers}), specs case ({specs-case}), a coaster (from {crochet-coaster}) and the cable organiser ({narutomaki-cable-organiser})."],
+      ["What crochet gifts can I give a man?", "Go for things he'll use every day: a crochet beanie ({crochet-beanie}), a muffler ({handmade-winter-muffler}), an earbuds case ({spider-earbuds-case}) or a cable organiser ({cable-organiser})."],
+      ["What is a good handmade gift for my boyfriend?", "A muffler and beanie set in his favourite colour is warm and personal. For a small surprise, try a musical note keychain or an earbuds case."],
+      ["Which crochet gifts for men are under ₹500?", "The earbuds case ({spider-earbuds-case}), a musical note keyring ({musical-note-charm}), the specs case ({specs-case}), a coaster (from {crochet-coaster}) and the cable organiser ({cable-organiser})."],
       ["Do you make crochet gifts in plain or dark colours?", "Yes. Everything is made to order, so ask for black, grey, navy or any colour he likes in the order notes."],
     ],
   },
@@ -157,7 +157,7 @@ export const COLLECTIONS = [
     groups: [
       ["Gifts under ₹100", [], between(0, 100), 8],
       ["Gifts from ₹101 to ₹200", ["crochet-rose", "forever-tulip", "sunflower-earrings", "tulip-keyring"], between(101, 200), 8],
-      ["Gifts from ₹201 to ₹300", ["rose-bud-bouquet", "octopus-keyring", "bear-coasters-pair", "morpankh-bookmark"], between(201, 300), 8],
+      ["Gifts from ₹201 to ₹300", ["rose-bucket-coaster", "octopus-keyring", "bear-coasters-pair", "morpankh-bookmark"], between(201, 300), 8],
       ["Gifts from ₹301 to ₹500", ["two-tulip-bouquet", "tulip-pot", "sunflower-pot", "gift-combo"], between(301, 500), 8],
     ],
     blocks: [
@@ -169,7 +169,7 @@ export const COLLECTIONS = [
       ]],
     ],
     faqs: [
-      ["What crochet gifts can I buy under ₹100?", "A mini Luffy hat ({mini-luffy-hat}), a cable organiser ({narutomaki-cable-organiser}), a musical note keyring ({musical-note-charm}), a bow hair clip ({bow-hairclip}) and lemon, sunflower or snowflake coasters ({crochet-coaster})."],
+      ["What crochet gifts can I buy under ₹100?", "A mini Luffy hat ({mini-luffy-hat}), a cable organiser ({cable-organiser}), a musical note keyring ({musical-note-charm}), a bow hair clip ({bow-hair-clip}) and lemon, sunflower or snowflake coasters ({crochet-coaster})."],
       ["What crochet gifts can I buy under ₹200?", "A crochet rose clip ({crochet-rose}), a forever tulip ({forever-tulip}), sunflower earrings ({sunflower-earrings}) and a scrunchie ({tulip-scrunchie})."],
       ["What are good handmade gifts under ₹500?", "A two tulip bouquet ({two-tulip-bouquet}), a tulip or sunflower pot ({tulip-pot}), an evil eye pouch ({evil-eye-zipper-pouch}), a butterfly wind chime ({butterfly-wind-chime}) or the sunflower gift combo ({gift-combo})."],
       ["Do you make crochet return gifts in bulk?", "Yes, as a custom order. Tell us how many you need, your budget per piece and the date, and we'll reply with a price and time."],
@@ -183,24 +183,24 @@ export const COLLECTIONS = [
       "Cute handmade crochet keychains and bag charms: tulips, a baby octopus, sunflowers, bows and musical notes. Clip one to your " +
       "keys, tote or phone, or gift a matching pair. Each one is made to order, so you can choose the colours.",
     groups: [
-      [null, ["tulip-keyring", "octopus-keyring", "musical-note-charm", "sunflower-bagcharm", "star-bow-bag-charm", "tulip-bagcharm", "mini-luffy-hat-bagcharm", "octopus-charm", "versatile-bag-charm", "whimsy-bow-phone-charm", "cross-bookmark-bagcharm", "stethoscope-lippie-pouch-charm"], named(/key ?(ring|chain)|charm/i), 40],
+      [null, ["tulip-keyring", "octopus-keyring", "musical-note-charm", "sunflower-bag-charm", "star-bow-bag-charm", "tulip-bag-charm", "mini-luffy-hat-bag-charm", "octopus-charm", "versatile-bag-charm", "whimsy-bow-phone-charm", "cross-bookmark-bag-charm", "stethoscope-lippie-pouch-charm"], named(/key ?(ring|chain)|charm/i), 40],
     ],
     blocks: [
       ["h2", "Which crochet keychain should you gift?"],
       ["ul", [
-        "**Flower lovers:** the [tulip bag charm](/product/tulip-bagcharm) or a [sunflower charm](/product/versatile-bag-charm).",
+        "**Flower lovers:** the [tulip bag charm](/product/tulip-bag-charm) or a [sunflower charm](/product/versatile-bag-charm).",
         "**Anyone who likes cute things:** the squishy [baby octopus](/product/octopus-charm).",
         "**Musicians:** the [musical note](/product/musical-note-charm), as a keyring, phone charm or bag charm.",
-        "**Anime fans:** the [mini straw hat](/product/mini-luffy-hat-bagcharm).",
+        "**Anime fans:** the [mini straw hat](/product/mini-luffy-hat-bag-charm).",
         "**Doctors and nurses:** the [stethoscope lippie pouch](/product/stethoscope-lippie-pouch-charm).",
         "**Bow girls:** the [star bow charm](/product/star-bow-bag-charm) for a bag or the [whimsy bow](/product/whimsy-bow-phone-charm) for a phone.",
       ]],
       ["h2", "Crochet keychain prices"],
-      ["prices", ["musical-note-charm", "mini-luffy-hat-bagcharm", "cross-bookmark-bagcharm", "whimsy-bow-phone-charm", "tulip-keyring", "tulip-bagcharm", "star-bow-bag-charm", "octopus-keyring", "sunflower-bagcharm", "versatile-bag-charm", "stethoscope-lippie-pouch-charm", "octopus-charm"]],
+      ["prices", ["musical-note-charm", "mini-luffy-hat-bag-charm", "cross-bookmark-bag-charm", "whimsy-bow-phone-charm", "tulip-keyring", "tulip-bag-charm", "star-bow-bag-charm", "octopus-keyring", "sunflower-bag-charm", "versatile-bag-charm", "stethoscope-lippie-pouch-charm", "octopus-charm"]],
       ["p", "Want an initial, a pet or a lucky evil eye on a keychain? Describe it on the [custom order page](/custom-order). We already make an [evil eye pouch](/product/evil-eye-zipper-pouch)."],
     ],
     faqs: [
-      ["How much does a crochet keychain cost?", "Ours start at {musical-note-charm} for a musical note keyring. A tulip bag charm is {tulip-bagcharm} and a cactus keyring is {cactus-keyring}."],
+      ["How much does a crochet keychain cost?", "Ours start at {musical-note-charm} for a musical note keyring. A tulip bag charm is {tulip-bag-charm} and a cactus keyring is {cactus-keyring}."],
       ["Which keychain is lucky?", "In India many people choose the evil eye, or nazar, to keep bad luck away. We make it as a [zipper pouch](/product/evil-eye-zipper-pouch), and can make an evil eye keychain as a custom order."],
       ["Do crochet keychains get dirty?", "A little, like any fabric. Hand wash it gently in cold water with a little mild soap, press it in a towel and let it dry fully before you clip it back on."],
       ["Can I get matching keychains for couples or best friends?", "Yes. Order two and tell us the colours in the order notes, for example one tulip in blue and one in pink."],
@@ -215,14 +215,14 @@ export const COLLECTIONS = [
       "Everything sunflower, crocheted by hand: a smiling sunflower pot for the desk, earrings, hair clips, bag charms, a phone case " +
       "and a full sunflower hamper. Bright, cheerful and in bloom all year.",
     groups: [
-      [null, ["sunflower-pot", "sunflower-hamper", "gift-combo", "sunflower-earrings", "sunflower-earrings-choker-set", "sunflower-clips-headband-set", "sunflower-hanging-hairtie", "midnight-sunflowers-phone-case", "versatile-bag-charm", "sunflower-bagcharm", "sunflower-bouquet-coaster", "popcorn-tote", "crochet-coaster", "specs-case"], named(/sunflower/i), 40],
+      [null, ["sunflower-pot", "sunflower-hamper", "gift-combo", "sunflower-earrings", "sunflower-earrings-choker-set", "sunflower-clips-headband-set", "sunflower-hanging-hair-tie", "midnight-sunflowers-phone-case", "versatile-bag-charm", "sunflower-bag-charm", "sunflower-bouquet-coaster", "popcorn-tote", "crochet-coaster", "specs-case"], named(/sunflower/i), 40],
     ],
     blocks: [
       ["h2", "Sunflower gift ideas"],
       ["ul", [
         "**For a desk:** the [sunflower pot](/product/sunflower-pot) ({sunflower-pot}) has a smiley face and never needs water.",
         "**To wear:** [sunflower earrings](/product/sunflower-earrings) ({sunflower-earrings}) or the [earrings and choker set](/product/sunflower-earrings-choker-set) ({sunflower-earrings-choker-set}).",
-        "**For hair:** [clips with a headband](/product/sunflower-clips-headband-set) ({sunflower-clips-headband-set}) or a [hanging hair tie](/product/sunflower-hanging-hairtie) ({sunflower-hanging-hairtie}).",
+        "**For hair:** [clips with a headband](/product/sunflower-clips-headband-set) ({sunflower-clips-headband-set}) or a [hanging hair tie](/product/sunflower-hanging-hair-tie) ({sunflower-hanging-hair-tie}).",
         "**The whole garden:** the [sunflower hamper](/product/sunflower-hamper) ({sunflower-hamper}) with a bag charm, earrings, clips, a pouch, a choker and a coaster.",
       ]],
       ["p", "Sunflowers stand for warmth, loyalty and happiness, so they suit a best friend, a teacher or someone who needs cheering up."],
@@ -242,7 +242,7 @@ export const COLLECTIONS = [
       "Handmade crochet tulips that never wilt: a single wrapped tulip, a two tulip bouquet, a smiling tulip pot, and tulip " +
       "keychains, bag charms and scrunchies. Choose any colour, even blue, a shade fresh tulips don't grow in.",
     groups: [
-      [null, ["forever-tulip", "two-tulip-bouquet", "tulip-pot", "forever-flowers-bouquet", "tulip-keyring", "tulip-bagcharm", "tulip-scrunchie"], named(/tulip/i), 40],
+      [null, ["forever-tulip", "two-tulip-bouquet", "tulip-pot", "forever-flowers-bouquet", "tulip-keyring", "tulip-bag-charm", "tulip-scrunchie"], named(/tulip/i), 40],
     ],
     blocks: [
       ["h2", "What tulip colours mean"],
@@ -256,7 +256,7 @@ export const COLLECTIONS = [
       ]],
       ["p", "Meanings change from place to place, so their favourite colour is always the best answer. Write it in the order notes at checkout."],
       ["h2", "Crochet tulip prices"],
-      ["prices", ["forever-tulip", "two-tulip-bouquet", "tulip-pot", "forever-flowers-bouquet", "tulip-keyring", "tulip-bagcharm", "tulip-scrunchie"]],
+      ["prices", ["forever-tulip", "two-tulip-bouquet", "tulip-pot", "forever-flowers-bouquet", "tulip-keyring", "tulip-bag-charm", "tulip-scrunchie"]],
     ],
     faqs: [
       ["How much does a crochet tulip cost?", "A single wrapped forever tulip is {forever-tulip}. The two tulip bouquet is {two-tulip-bouquet} and the tulip pot is {tulip-pot}."],
