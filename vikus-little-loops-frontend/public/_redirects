@@ -19,11 +19,36 @@
 /product/rose-bag-large /product/rose-bag 301
 /product/cat-ear-fur-beanie-white /product/cat-ear-fur-beanie 301
 /product/cozy-cloud-stole /category/winter-wear 302
+# Pages that got a better address on 31 December 2026 (the same list is in src/content/moved.js).
+/product/crochet-cap /product/muffler-beanie-combo 301
+/product/combo-muffler-wrist-warmer /product/muffler-wrist-warmers-combo 301
+/product/rose-bud-bouquet /product/rose-bucket-coaster 301
+/product/pinteresty-phone-case /product/bow-phone-case 301
+/product/hello-kitty-specs-holder /product/kitty-specs-holder 301
+/product/spiderman-earbuds-case /product/spider-earbuds-case 301
+/product/narutomaki-cable-organiser /product/cable-organiser 301
+/product/tulip-bagcharm /product/tulip-bag-charm 301
+/product/sunflower-bagcharm /product/sunflower-bag-charm 301
+/product/musical-note-bagcharm /product/musical-note-bag-charm 301
+/product/cross-bookmark-bagcharm /product/cross-bookmark-bag-charm 301
+/product/mini-luffy-hat-bagcharm /product/mini-luffy-hat-bag-charm 301
+/product/bow-hairclip /product/bow-hair-clip 301
+/product/mini-luffy-hat-hairclip /product/mini-luffy-hat-hair-clip 301
+/product/sunflower-hanging-hairtie /product/sunflower-hanging-hair-tie 301
+/category/charms-phone-cases /category/phone-cases 301
+/category/bagcharms-phone-charms /category/keyrings-charms 301
 # Other addresses people try for the return policy.
 /returns /return-policy 301
 /refund-policy /return-policy 301
 /shipping-policy /return-policy 301
 /cancellation-policy /return-policy 301
+# Addresses people type or guess.
+/products /shop 301
+/product /shop 301
+/category /shop 301
+/categories /shop 301
+/products/* /product/:splat 301
+/categories/* /category/:splat 301
 # Short links for the Instagram bio, WhatsApp and YouTube. Analytics then shows where visitors came
 # from. The first three lead to the Valentine's page: after 14 February, point them at /collections instead.
 /insta /collections/valentines-day-gifts?utm_source=instagram&utm_medium=social&utm_campaign=valentine 302
