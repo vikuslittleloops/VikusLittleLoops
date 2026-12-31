@@ -48,7 +48,7 @@ export const CUSTOM = {
     ["ul", [
       "A small doll of your pet or a favourite character, like our [amigurumi pieces](/guides/what-is-amigurumi)",
       "A [flower bouquet](/category/flowers-bouquets) in your wedding or party colours",
-      "A [phone cover](/category/charms-phone-cases) for your exact model, to match an outfit",
+      "A [phone cover](/category/phone-cases) for your exact model, to match an outfit",
       "Caps, mufflers and [winter wear](/category/winter-wear) in your size",
       "Return gifts, bridesmaid favours or [keychains](/collections/crochet-keychains) in one colour theme",
       "A [gift hamper](/category/gifts-hampers) built around one person and one budget",
